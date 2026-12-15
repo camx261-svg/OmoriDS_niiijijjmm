@@ -388,14 +388,11 @@ class LauncherActivity : Activity() {
             if (!GameSession.hasGame(a) || !GameSession.keyWorks(a) || preparingMods) return
             preparingMods = true
             // Mods with text/images/data: prepare their files first (slow only the first time).
-            val toast = runCatching { android.widget.Toast.makeText(a, "Preparing mods...", android.widget.Toast.LENGTH_LONG) }.getOrNull()
+            runOnUiThread { android.widget.Toast.makeText(a, "Preparing mods...", android.widget.Toast.LENGTH_SHORT).show() }
             Thread {
-                val slow = Thread { Thread.sleep(400); if (preparingMods) runOnUiThread { toast?.show() } }.apply { start() }
                 runCatching { ModOverlay.ensure(a) }.onFailure { Log.w(TAG, "mods: ${it.javaClass.simpleName}: ${it.message}") }
                 preparingMods = false
-                slow.interrupt()
                 runOnUiThread {
-                    toast?.cancel()
                     GameSession.refresh(a)
                     if (!a.isFinishing) startActivity(Intent(a, GameActivity::class.java))
                 }

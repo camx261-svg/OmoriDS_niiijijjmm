@@ -15,7 +15,7 @@ import javax.crypto.spec.SecretKeySpec
  *   data/       *.json  -> www/data/<name>.KEL            (encrypted like the game's own)
  *   data_pluto/ *.yaml  -> www/data/<name>.PLUTO
  *   text/       *.yml   -> www/languages/en/<name>.HERO
- *   assets      img/**.png -> .rpgmvp (encrypted images), audio/**.ogg -> .rpgmvo,
+ *   assets      .png under img/ -> .rpgmvp (encrypted images), .ogg under audio/ -> .rpgmvo,
  *               anything else (fonts, movies) as is, at the same path under www/
  *   plugins     a file with the same name as one of the game's js/plugins replaces it
  *               (new plugins are still injected by mods.js)
