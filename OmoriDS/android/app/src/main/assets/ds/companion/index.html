@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>OMORI DS menu</title>
+<link rel="stylesheet" href="companion.css">
+</head>
+<body>
+  <!-- Shown before a save is loaded, and during cutscenes -->
+  <div id="idle" class="idle">
+    <button class="cog cog-idle" id="cogIdle" aria-label="Settings (hold)"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="currentColor"/></svg><i></i></button>
+    <canvas id="logo"></canvas>
+    <div class="idle-text" id="idleText">WAITING FOR GAME</div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <div class="status-line">
+      <span id="where"></span>
+      <span class="status-right">
+        <span class="clams"><span id="clams">0</span> CLAMS</span>
+        <!-- Settings: needs a press-and-hold so it can't be opened by accident -->
+        <button class="cog" id="cog" aria-label="Settings (hold)"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="currentColor"/></svg><i id="cogFill"></i></button>
+      </span>
+    </div>
+
+    <nav class="win tabs" id="tabs">
+      <button data-tab="map"><span>MAP</span></button>
+      <button data-tab="snacks"><span>SNACKS</span></button>
+      <button data-tab="toys"><span>TOYS</span></button>
+      <button data-tab="important"><span>KEY</span></button>
+      <button data-tab="skills"><span>SKILLS</span></button>
+      <button data-tab="equip"><span>EQUIP</span></button>
+    </nav>
+
+    <div class="content" id="content">
+      <section class="win list" id="list"></section>
+      <section class="win detail" id="detail">
+        <div class="detail-head" id="detailHead"></div>
+        <div class="desc" id="desc"></div>
+        <div class="actions" id="actions"></div>
+      </section>
+      <section class="win mapview hidden" id="mapview">
+        <div class="map-title" id="mapName"></div>
+        <div class="map-wrap"><canvas id="mapCanvas"></canvas><div class="map-hint" id="mapHint">TAP TO MAKE IT BIGGER</div><button class="lock hidden" id="lockMini">LOCK ON</button></div>
+      </section>
+    </div>
+
+    <!-- Battle: the game's command menu, lists and energy bar, moved down here -->
+    <section class="battle hidden" id="battle">
+      <canvas id="energy" class="energy"></canvas>
+      <div class="battle-main" id="battleMain"></div>
+    </section>
+
+    <!-- Party: OMORI-style status boxes -->
+    <section id="party" class="party"></section>
+  </div>
+
+  <!-- Big map -->
+  <div id="mapFull" class="overlay mapfull hidden">
+    <div class="win mapfull-box">
+      <div class="map-title" id="mapFullName"></div>
+      <div class="map-wrap"><canvas id="mapFullCanvas"></canvas><div class="map-hint">TAP TO GO BACK</div><button class="lock hidden" id="lockFull">LOCK ON</button></div>
+    </div>
+  </div>
+
+  <!-- Who to use it on: the party cards come up to the middle -->
+  <div id="picker" class="overlay picker hidden">
+    <div class="win picker-title" id="pickerTitle"></div>
+    <div class="picker-cards" id="pickerCards"></div>
+    <div class="picker-hint">TAP SOMEWHERE ELSE TO CANCEL</div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="overlay settings hidden">
+    <div class="win settings-box">
+      <div class="settings-title">COMPANION SETTINGS</div>
+      <div id="settingsRows"></div>
+      <button class="win settings-done cursor-always" id="settingsDone">DONE</button>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  <div id="achievements" class="overlay settings hidden">
+    <div class="win settings-box ach-box">
+      <div class="settings-title">ACHIEVEMENTS</div>
+      <div class="ach-summary" id="achSummary"></div>
+      <div class="ach-list" id="achList"></div>
+      <button class="win settings-done cursor-always" id="achDone">DONE</button>
+    </div>
+  </div>
+
+  <!-- Are you sure? -->
+  <div id="confirm" class="overlay confirm hidden">
+    <div class="win confirm-box">
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="confirm-buttons">
+        <button class="win" id="confirmYes">QUIT</button>
+        <button class="win" id="confirmNo">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="win toast hidden"></div>
+  <script src="companion.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>OMORI</title>
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+  <div class="stage">
+    <!-- Placeholder until the real logo can be drawn from the game's own files. -->
+    <div class="logo-area"><canvas id="logo" class="hidden"></canvas><div id="logoText" class="logo-text">OMORI</div></div>
+
+    <nav class="win menu" id="menu">
+      <button class="item" data-act="play" id="play"><span>PLAY</span><span class="val" id="playVal"></span></button>
+      <button class="item" data-act="files"><span>GAME FILES</span><span class="val" id="filesVal"></span></button>
+      <button class="item" data-act="steam"><span>STEAM</span><span class="val" id="steamVal"></span></button>
+      <button class="item" data-act="mods"><span>MODS</span><span class="val" id="modsVal"></span></button>
+      <button class="item" data-act="updates"><span>UPDATES</span><span class="val" id="updatesVal"></span></button>
+      <button class="item" data-act="bug"><span>REPORT A BUG</span><span class="val"></span></button>
+      <button class="item" data-act="exit"><span>EXIT</span><span class="val"></span></button>
+    </nav>
+
+    <div class="foot"><span id="hint"></span><span id="version"></span></div>
+  </div>
+
+  <!-- First start: where does the game come from? -->
+  <div class="layer hidden" id="setupLayer" data-modal="1">
+    <div class="win panel">
+      <div class="title">WELCOME</div>
+      <div class="text">To play, this app needs your copy of OMORI. How do you want to get it?</div>
+      <div class="choices">
+        <button class="item two-line" data-act="setupFolder"><span class="label"><span>SELECT OMORI FOLDER</span><span class="sub">You already copied the OMORI folder from your PC to this device</span></span><span class="val"></span></button>
+        <button class="item two-line" data-act="setupSteam" id="setupSteamBtn"><span class="label"><span>DOWNLOAD OMORI</span><span class="sub">Downloads it from Steam (requires a Steam sign-in, about 1.8 GB)</span></span><span class="val" id="setupSteamVal"></span></button>
+        <button class="item" data-act="exit"><span>EXIT</span><span class="val"></span></button>
+      </div>
+      <div class="text small">Setup needs an internet connection once, to unlock the game files with Steam. You don't need a Steam account for that. After that you can play offline.</div>
+      <div class="text small msg" id="setupNet"></div>
+    </div>
+  </div>
+
+  <!-- Where the game goes (first setup) -->
+  <div class="layer hidden" id="storageLayer">
+    <div class="win panel">
+      <div class="title">WHERE SHOULD OMORI GO?</div>
+      <div class="text">Keep the game in a folder you can see: <b>Internal storage/OmoriDS/OMORI</b>. Then you can copy saves in and out and add mods with any file manager or from a PC.</div>
+      <div class="text small">Android will ask you to allow "All files access" for OmoriDS. It's only used for that folder.</div>
+      <div class="text small msg" id="storageMsg"></div>
+      <div class="buttons stack">
+        <button class="item btn" data-act="storagePublic">USE A VISIBLE FOLDER (RECOMMENDED)</button>
+        <button class="item btn" data-act="storagePrivate">KEEP IT HIDDEN IN THE APP</button>
+        <button class="item btn" data-act="close">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game files: copy the OMORI folder in, or get/update it from Steam -->
+  <div class="layer hidden" id="filesLayer">
+    <div class="win panel">
+      <div class="title">GAME FILES</div>
+      <div class="text" id="filesText">Copy the OMORI folder from your PC onto this device (for example into Download), then choose it here: the folder with OMORI.exe and www in it. It gets copied into the app (about 2 GB). Your saves on this device are backed up first.</div>
+      <div class="progress hidden" id="progress"><i id="progressBar"></i></div>
+      <div class="text small" id="progressText"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="pick" id="pickBtn">CHOOSE FOLDER</button>
+        <button class="item btn" data-act="moveGame" id="moveBtn">MOVE TO VISIBLE FOLDER</button>
+        <button class="item btn" data-act="close">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-time key lookup -->
+  <div class="layer hidden" id="unlockLayer">
+    <div class="win panel">
+      <div class="title">ALMOST READY</div>
+      <div class="text" id="unlockText">Unlocking the game files with Steam...</div>
+      <div class="buttons">
+        <button class="item btn" data-act="retryKey" id="retryKeyBtn">TRY AGAIN</button>
+        <button class="item btn" data-act="close">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steam: signed out / signed in -->
+  <div class="layer hidden" id="steamLayer">
+    <div class="win panel">
+      <div class="title">STEAM</div>
+      <div id="steamOut">
+        <div class="text">Signing in is optional. It lets you download OMORI and unlock your Steam achievements.</div>
+        <div class="text small">Your sign-in is kept only on this device, encrypted, and is never backed up. Your password is never saved. You can sign out (and delete it) any time.</div>
+      </div>
+      <div id="steamIn" class="hidden">
+        <div class="text" id="steamWho"></div>
+        <div class="text small" id="steamAch"></div>
+      </div>
+      <div class="text small msg" id="steamMsg"></div>
+      <div class="buttons stack" id="steamOutBtns">
+        <button class="item btn" data-act="qr">SCAN QR CODE</button>
+        <button class="item btn" data-act="password">USERNAME &amp; PASSWORD</button>
+        <button class="item btn" data-act="achievements" id="achOutBtn">ACHIEVEMENTS</button>
+        <button class="item btn" data-act="close">BACK</button>
+      </div>
+      <div class="buttons stack hidden" id="steamInBtns">
+        <button class="item btn" data-act="steamDownload" id="steamDownloadBtn">DOWNLOAD OMORI</button>
+        <button class="item btn" data-act="achievements">ACHIEVEMENTS</button>
+        <button class="item btn" data-act="sync" id="syncBtn">SYNC ACHIEVEMENTS</button>
+        <button class="item btn" data-act="reconnect" id="reconnectBtn">RECONNECT</button>
+        <button class="item btn" data-act="signOut">SIGN OUT</button>
+        <button class="item btn" data-act="close">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign in with the Steam app -->
+  <div class="layer hidden" id="qrLayer">
+    <div class="win panel">
+      <div class="title">SIGN IN WITH THE STEAM APP</div>
+      <div class="qr-row">
+        <canvas id="qr" class="qr"></canvas>
+        <div class="text">Open the Steam app on your phone, tap the <b>Steam Guard</b> shield, then <b>Scan a QR code</b>, and point it here.</div>
+      </div>
+      <div class="text small msg" id="qrMsg"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="qrRetry" id="qrRetryBtn">NEW CODE</button>
+        <button class="item btn" data-act="cancelLogin">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign in with username + password -->
+  <div class="layer hidden" id="passLayer">
+    <div class="win panel">
+      <div class="title">SIGN IN TO STEAM</div>
+      <input id="user" class="item field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Steam account name">
+      <input id="pass" class="item field" type="password" autocomplete="off" placeholder="Password">
+      <div class="text small">Use the account name you sign in with, not your profile name. Your password goes straight to Steam and is never saved on this device.</div>
+      <div class="text small msg" id="passMsg"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="signIn" id="signInBtn">SIGN IN</button>
+        <button class="item btn" data-act="cancelLogin">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steam Guard -->
+  <div class="layer hidden" id="guardLayer">
+    <div class="win panel">
+      <div class="title">STEAM GUARD</div>
+      <div class="text" id="guardText"></div>
+      <input id="guardCode" class="item field code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE">
+      <div class="text small msg" id="guardMsg"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="guardSubmit" id="guardSubmitBtn">OK</button>
+        <button class="item btn" data-act="cancelLogin">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download from Steam -->
+  <div class="layer hidden" id="dlLayer">
+    <div class="win panel">
+      <div class="title">DOWNLOAD OMORI</div>
+      <div class="text" id="dlText"></div>
+      <div class="progress hidden" id="dlProgress"><i id="dlBar"></i></div>
+      <div class="text small" id="dlSub"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="dlStart" id="dlStartBtn">DOWNLOAD</button>
+        <button class="item btn" data-act="dlPause" id="dlPauseBtn">PAUSE</button>
+        <button class="item btn" data-act="close" id="dlBackBtn">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  <div class="layer hidden" id="achLayer">
+    <div class="win panel ach-panel">
+      <div class="title">ACHIEVEMENTS</div>
+      <div class="text small" id="achSummary"></div>
+      <div class="ach-list" id="achList"></div>
+      <div class="buttons"><button class="item btn" data-act="close">BACK</button></div>
+    </div>
+  </div>
+
+  <!-- Mods -->
+  <div class="layer hidden" id="modsLayer">
+    <div class="win panel">
+      <div class="title">MODS</div>
+      <div class="text small">Mods live in OMORI/www/mods on this device. Only mods made of plugins are supported for now.</div>
+      <div id="modList" class="mod-list"></div>
+      <div class="buttons"><button class="item btn" data-act="close">BACK</button></div>
+    </div>
+  </div>
+
+  <!-- App updates -->
+  <div class="layer hidden" id="updateLayer">
+    <div class="win panel">
+      <div class="title">UPDATES</div>
+      <div class="text" id="updText"></div>
+      <div class="notes text small" id="updNotes"></div>
+      <div class="progress hidden" id="updProgress"><i id="updBar"></i></div>
+      <div class="text small msg" id="updMsg"></div>
+      <div class="buttons">
+        <button class="item btn" data-act="updInstall" id="updInstallBtn">INSTALL</button>
+        <button class="item btn" data-act="updCheck" id="updCheckBtn">CHECK NOW</button>
+        <button class="item btn" data-act="close" id="updBackBtn">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="launcher.js"></script>
+</body>
+</html>
