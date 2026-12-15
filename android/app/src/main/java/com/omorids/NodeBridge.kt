@@ -18,23 +18,25 @@ import java.util.Base64
 class NodeBridge(private val activity: Activity, private val fs: GameFs) {
 
     private fun file(p: String): File? = fs.resolve(p)
+    /** Reads see files prepared from enabled mods; writes always go to the real game folder. */
+    private fun readFile(p: String): File? = fs.resolveRead(p)
 
     @JavascriptInterface
-    fun exists(p: String): Boolean = file(p)?.exists() == true
+    fun exists(p: String): Boolean = readFile(p)?.exists() == true
 
     @JavascriptInterface
     fun readB64(p: String): String? = try {
-        file(p)?.takeIf { it.isFile }?.let { Base64.getEncoder().encodeToString(it.readBytes()) }
+        readFile(p)?.takeIf { it.isFile }?.let { Base64.getEncoder().encodeToString(it.readBytes()) }
     } catch (e: Exception) { err("readB64", p, e); null }
 
     @JavascriptInterface
     fun readText(p: String): String? = try {
-        file(p)?.takeIf { it.isFile }?.readText(Charsets.UTF_8)
+        readFile(p)?.takeIf { it.isFile }?.readText(Charsets.UTF_8)
     } catch (e: Exception) { err("readText", p, e); null }
 
     @JavascriptInterface
     fun stat(p: String): String? {
-        val f = file(p)?.takeIf { it.exists() } ?: return null
+        val f = readFile(p)?.takeIf { it.exists() } ?: return null
         return JSONObject()
             .put("file", f.isFile)
             .put("dir", f.isDirectory)
@@ -46,7 +48,8 @@ class NodeBridge(private val activity: Activity, private val fs: GameFs) {
     @JavascriptInterface
     fun readdir(p: String): String? {
         val names = file(p)?.takeIf { it.isDirectory }?.list() ?: return null
-        return JSONArray(names.sorted()).toString()
+        val extra = fs.overlayNames(p).filter { n -> names.none { it.equals(n, true) } }
+        return JSONArray((names.toList() + extra).sorted()).toString()
     }
 
     @JavascriptInterface

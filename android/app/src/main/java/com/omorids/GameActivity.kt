@@ -42,7 +42,7 @@ class GameActivity : Activity() {
             finish()
             return
         }
-        val fs = GameFs(GameSession.gameDir(this))
+        val fs = GameSession.gameFs(this)
         val server = GameSession.refresh(this)
         CompanionBus.gameActivity = this
         Steam.start(this)

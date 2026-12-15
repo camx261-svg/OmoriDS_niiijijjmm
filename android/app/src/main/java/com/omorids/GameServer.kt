@@ -41,7 +41,7 @@ class GameServer(
                 if (f != null && f.isFile) serveFile(f, req) else notFound()
             }
             path.startsWith("/www/") -> {
-                val f = fs?.resolve("/${GameFs.VROOT}$path")
+                val f = fs?.resolveRead("/${GameFs.VROOT}$path")
                 if (f != null && f.isFile) serveFile(f, req) else notFound()
             }
             else -> notFound()

@@ -2,9 +2,9 @@
  * OMORI DS: minimal loader for OneLoader-style mods (www/mods/<id>/mod.json).
  * Runs after js/main.js, i.e. after all game plugins, like OneLoader's plugin injection.
  *
- * Supported for now: "files.plugins" (JS plugins). Asset/data/map replacements and image
- * deltas are not applied yet; mods that need them are loaded for their plugins only and
- * the rest is logged.
+ * Here: "files.plugins" (new JS plugins, files or folders). Replacements of data, data_pluto,
+ * text, assets and of the game's own plugins are prepared by the app (ModOverlay.kt) and
+ * read in place of the game's files. Map patches and image deltas are not supported yet.
  * Disable a mod by setting its id to false in www/save/mods.json (same file OneLoader uses).
  */
 (function () {
@@ -29,7 +29,27 @@
         if (id === 'oneloader' || enabled[id] === false) return;
 
         var files = manifest.files || {};
-        var plugins = files.plugins || [];
+        // Entries can be single files or folders ("js/"): expand folders to their .js files.
+        var plugins = [];
+        (files.plugins || []).forEach(function (rel) {
+            var full = root + '/' + String(rel).replace(/\/+$/, '');
+            var st = null;
+            try { st = fs.statSync(full); } catch (e) { }
+            if (st && st.isDirectory()) {
+                try {
+                    fs.readdirSync(full).forEach(function (n) {
+                        if (/\.js$/i.test(n)) plugins.push(String(rel).replace(/\/+$/, '') + '/' + n);
+                    });
+                } catch (e) { }
+            } else plugins.push(rel);
+        });
+        // A plugin with the same name as one of the game's own replaces it: the app already
+        // serves the mod's version in its place (ModOverlay.kt), so it must not run twice.
+        plugins = plugins.filter(function (rel) {
+            var name = String(rel).split('/').pop();
+            if (fs.existsSync(base + '/js/plugins/' + name)) { log('replaced ' + id + ': ' + name); return false; }
+            return true;
+        });
         // The app has its own widescreen (widescreen.js). Another widescreen plugin on top of it
         // would shift everything twice, so those are skipped.
         plugins = plugins.filter(function (rel) {
@@ -48,7 +68,8 @@
                 log('failed ' + id + ': ' + rel + ' (' + e.message + ')');
             }
         });
-        ['assets', 'files', 'maps', 'text', 'data'].forEach(function (k) {
+        // data, data_pluto, text and assets are applied by the app (ModOverlay.kt).
+        ['files', 'maps'].forEach(function (k) {
             if (files[k] && files[k].length) log(id + ': "' + k + '" entries are not supported yet, skipped');
         });
         if (manifest.image_deltas && manifest.image_deltas.length) log(id + ': image deltas not supported yet, skipped');

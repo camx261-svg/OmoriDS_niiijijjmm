@@ -136,13 +136,16 @@ object GameSession {
     /** (Re)builds the server; without a game it still serves our own pages. */
     fun refresh(ctx: Context): GameServer {
         keyCache = null
-        val fs = if (hasGame(ctx)) GameFs(gameDir(ctx)) else null
+        val fs = if (hasGame(ctx)) gameFs(ctx) else null
         val key = key(ctx)
         return GameServer(ctx.assets, fs, if (key.isEmpty()) emptyList() else listOf("--$key"),
             File(ctx.filesDir, "achicons")).also { server = it }
     }
 
     fun server(ctx: Context): GameServer = server ?: refresh(ctx)
+
+    /** The game folder, seen through the files prepared from enabled mods (if any). */
+    fun gameFs(ctx: Context) = GameFs(gameDir(ctx), ModOverlay.active)
 }
 
 /** Opening the bottom-screen companion (from the launcher or the game). */

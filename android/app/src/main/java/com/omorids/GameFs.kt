@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
  * `/game/www/data/System.KEL`. OMORI was written for Windows, so lookups are
  * case-insensitive (the code asks for `/Languages/` while the folder is `languages`).
  */
-class GameFs(val root: File) {
+class GameFs(val root: File, private val overlay: ModOverlay.Overlay? = null) {
 
     /** dir absolute path -> (lowercase name -> real name) */
     private val listings = ConcurrentHashMap<String, Map<String, String>>()
@@ -45,6 +45,23 @@ class GameFs(val root: File) {
             return f
         }
         return cur
+    }
+
+    /** Like [resolve], but files prepared from enabled mods ([ModOverlay]) win. For reading only. */
+    fun resolveRead(virtual: String): File? {
+        val o = overlay
+        if (o != null) {
+            val segs = segments(virtual)
+            if (segs != null && segs.isNotEmpty()) o.files[segs.joinToString("/").lowercase()]?.let { return it }
+        }
+        return resolve(virtual)
+    }
+
+    /** Names that enabled mods add to the folder at [virtual] (files the game doesn't have yet). */
+    fun overlayNames(virtual: String): Set<String> {
+        val o = overlay ?: return emptySet()
+        val segs = segments(virtual) ?: return emptySet()
+        return o.dirs[segs.joinToString("/").lowercase()].orEmpty()
     }
 
     private fun listing(dir: File): Map<String, String>? {
