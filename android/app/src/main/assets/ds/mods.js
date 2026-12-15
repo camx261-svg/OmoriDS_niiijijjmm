@@ -9,6 +9,25 @@
  */
 (function () {
     'use strict';
+
+    // Some mods were made on PC with OneLoader/GOMORI, whose options menu has a "Mods" tab
+    // (Window_OmoMenuOptionsMods). Mods that edited the title screen there expect it to exist:
+    // provide an empty one so their title screen still opens.
+    if (typeof window.Window_OmoMenuOptionsMods === 'undefined' && typeof Window_Command === 'function') {
+        var W = function () { this.initialize.apply(this, arguments); };
+        W.prototype = Object.create(Window_Command.prototype);
+        W.prototype.constructor = W;
+        W.prototype.initialize = function () {
+            Window_Command.prototype.initialize.call(this, 0, 0);
+            this.deactivate();
+            this.visible = false;
+        };
+        W.prototype.windowWidth = function () { return 400; };
+        W.prototype.numVisibleRows = function () { return 1; };
+        W.prototype.makeCommandList = function () { };
+        window.Window_OmoMenuOptionsMods = W;
+    }
+
     var fs = require('fs');
     var path = require('path');
     var base = path.dirname(process.mainModule.filename);
