@@ -91,8 +91,8 @@ class GameActivity : Activity() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                 val line = "${m.message()} (${m.sourceId()?.substringAfterLast('/')}:${m.lineNumber()})"
                 when (m.messageLevel()) {
-                    ConsoleMessage.MessageLevel.ERROR -> Log.e(TAG, line)
-                    ConsoleMessage.MessageLevel.WARNING -> Log.w(TAG, line)
+                    ConsoleMessage.MessageLevel.ERROR -> { Log.e(TAG, line); DsLog.write("ERROR $line") }
+                    ConsoleMessage.MessageLevel.WARNING -> { Log.w(TAG, line); DsLog.write("WARN  $line") }
                     else -> Log.i(TAG, line)
                 }
                 return true

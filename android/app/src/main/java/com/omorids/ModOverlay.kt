@@ -54,11 +54,15 @@ object ModOverlay {
             out.deleteRecursively()
             out.mkdirs()
             val b = Builder(game, out, key, imageKey)
-            for (e in entries) runCatching { b.add(e) }.onFailure { Log.w(TAG, "skipped ${e.rel}: ${it.message}") }
+            for (e in entries) runCatching { b.add(e) }.onFailure { Log.w(TAG, "skipped ${e.rel}: ${it.message}"); DsLog.write("MODS  skipped ${e.rel}: ${it.message}") }
             stampFile.writeText(stamp)
             Log.i(TAG, "prepared ${b.count} file(s) from ${entries.size} mod file(s)")
         }
-        return index(out).also { active = it }
+        return index(out).also {
+            active = it
+            DsLog.write("MODS  ${entries.size} mod file(s) -> ${it.files.size} prepared; imageKey=${imageKey.isNotEmpty()}")
+            it.files.keys.sorted().forEach { k -> DsLog.write("MODS    $k") }
+        }
     }
 
     /** Enabled mods' files, in folder order (a later mod wins on the same file). */

@@ -109,7 +109,7 @@ class NodeBridge(private val activity: Activity, private val fs: GameFs) {
     }
 
     @JavascriptInterface
-    fun log(msg: String) { if (BuildConfig.DEBUG) Log.i(TAG, msg) }
+    fun log(msg: String) { if (BuildConfig.DEBUG) Log.i(TAG, msg); if (msg.startsWith("[mods]")) DsLog.write(msg) }
 
     /** The game unlocked a Steam achievement (already saved locally by nwshim.js): sync it if
      *  signed in, and return what the pop-up should show ("" = no pop-up, Steam already had it). */
@@ -150,7 +150,7 @@ class NodeBridge(private val activity: Activity, private val fs: GameFs) {
         }
     }
 
-    private fun err(op: String, p: String, e: Exception) = Log.w(TAG, "$op $p failed", e)
+    private fun err(op: String, p: String, e: Exception) { Log.w(TAG, "$op $p failed", e); DsLog.write("FS    $op $p failed: ${e.javaClass.simpleName}: ${e.message}") }
 
     companion object { const val TAG = "OmoriFs" }
 }

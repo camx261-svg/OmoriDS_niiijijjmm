@@ -37,3 +37,15 @@ object Disk {
     fun gb(bytes: Long): String = "%.1f GB".format(bytes / 1_073_741_824.0)
     fun mb(bytes: Long): String = "${bytes / 1_048_576} MB"
 }
+
+/** Troubleshooting log anyone can send: <OmoriDS folder>/omorids-log.txt (game errors, mod setup). */
+object DsLog {
+    @Volatile private var file: File? = null
+    fun start(ctx: android.content.Context) {
+        file = runCatching { File(GameSession.baseDir(ctx), "omorids-log.txt").apply { writeText("OmoriDS ${BuildConfig.VERSION_NAME}\n") } }.getOrNull()
+    }
+    @Synchronized fun write(line: String) {
+        val f = file ?: return
+        runCatching { if (f.length() < 2_000_000) f.appendText(line + "\n") }
+    }
+}

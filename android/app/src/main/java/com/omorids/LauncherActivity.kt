@@ -389,8 +389,9 @@ class LauncherActivity : Activity() {
             preparingMods = true
             // Mods with text/images/data: prepare their files first (slow only the first time).
             runOnUiThread { android.widget.Toast.makeText(a, "Preparing mods...", android.widget.Toast.LENGTH_SHORT).show() }
+            DsLog.start(a)
             Thread {
-                runCatching { ModOverlay.ensure(a) }.onFailure { Log.w(TAG, "mods: ${it.javaClass.simpleName}: ${it.message}") }
+                runCatching { ModOverlay.ensure(a) }.onFailure { Log.w(TAG, "mods: ${it.javaClass.simpleName}: ${it.message}"); DsLog.write("MODS  failed: $it") }
                 preparingMods = false
                 runOnUiThread {
                     GameSession.refresh(a)
