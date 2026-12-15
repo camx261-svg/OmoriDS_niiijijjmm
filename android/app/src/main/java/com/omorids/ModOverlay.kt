@@ -54,6 +54,10 @@ object ModOverlay {
             out.deleteRecursively()
             out.mkdirs()
             val b = Builder(game, out, key, imageKey)
+            File(game, "www/js/plugins").list()?.let { names ->
+                DsLog.write("MODS  game js/plugins: ${names.size} file(s), types " +
+                    names.groupingBy { it.substringAfterLast('.', "").lowercase() }.eachCount())
+            }
             for (e in entries) runCatching { b.add(e) }.onFailure { Log.w(TAG, "skipped ${e.rel}: ${it.message}"); DsLog.write("MODS  skipped ${e.rel}: ${it.message}") }
             stampFile.writeText(stamp)
             Log.i(TAG, "prepared ${b.count} file(s) from ${entries.size} mod file(s)")
@@ -92,7 +96,7 @@ object ModOverlay {
     private fun stampOf(entries: List<Entry>, key: String, imageKey: String): String {
         val a = JSONArray()
         for (e in entries) a.put("${e.category}|${e.src.path}|${e.src.length()}|${e.src.lastModified()}")
-        return JSONObject().put("v", 1).put("key", key.hashCode()).put("img", imageKey.hashCode()).put("files", a).toString()
+        return JSONObject().put("v", 2).put("key", key.hashCode()).put("img", imageKey.hashCode()).put("files", a).toString()
     }
 
     private fun index(out: File): Overlay {
@@ -125,8 +129,15 @@ object ModOverlay {
                 "data_pluto" -> if (ext == "yaml" || ext == "yml") encrypted(e.src, "www/data", base, "PLUTO")
                 "text" -> if (ext == "yaml" || ext == "yml") encrypted(e.src, "www/languages/en", base, "HERO")
                 "plugins" -> if (ext == "js") {
-                    // Only replacements of the game's own plugins; new ones are injected by mods.js.
-                    if (findInGame("www/js/plugins", base) { it.equals("js", true) } != null) plain(e.src, "www/js/plugins/$name")
+                    // Only replacements of the game's own plugins (any file type: the game may keep
+                    // them encrypted); new ones are injected by mods.js.
+                    val existing = findInGame("www/js/plugins", base) { true }
+                    when {
+                        existing == null -> {}
+                        existing.extension.equals("js", true) -> plain(e.src, "www/js/plugins/${existing.name}")
+                        else -> encrypted(e.src, "www/js/plugins", base, existing.extension)
+                    }
+                    DsLog.write("MODS  plugin $name -> ${existing?.name ?: "(new, injected)"}")
                 }
                 "assets" -> asset(e)
             }
@@ -156,12 +167,26 @@ object ModOverlay {
             val target = target(dir, existing?.name ?: "$base.$defaultExt")
             val plain = src.readBytes()
             if (existing != null && looksPlain(existing)) { target.writeBytes(plain); count++; return }
+            if (existing != null && !opensWithKey(existing)) {
+                DsLog.write("MODS  skipped ${src.name}: ${existing.name} is in a format this app doesn't know")
+                return
+            }
             val iv = ByteArray(16).also { random.nextBytes(it) }
             val c = Cipher.getInstance("AES/CTR/NoPadding")
             c.init(Cipher.ENCRYPT_MODE, aes, IvParameterSpec(iv))
             target.outputStream().use { it.write(iv); it.write(c.doFinal(plain)) }
             count++
         }
+
+        /** Decrypting the start of the game's own file with the key gives readable text. */
+        private fun opensWithKey(f: File): Boolean = runCatching {
+            val head = f.inputStream().use { s -> ByteArray(16 + 64).let { b -> b.copyOf(s.read(b).coerceAtLeast(0)) } }
+            if (head.size <= 16) return false
+            val c = Cipher.getInstance("AES/CTR/NoPadding")
+            c.init(Cipher.DECRYPT_MODE, aes, IvParameterSpec(head.copyOfRange(0, 16)))
+            val text = c.doFinal(head, 16, head.size - 16)
+            text.count { it == 9.toByte() || it == 10.toByte() || it == 13.toByte() || it.toInt() in 32..126 || it < 0 } >= text.size * 9 / 10
+        }.getOrDefault(false)
 
         /** The game's file isn't encrypted after all (plain JSON/YAML): keep the mod's as is. */
         private fun looksPlain(f: File): Boolean {

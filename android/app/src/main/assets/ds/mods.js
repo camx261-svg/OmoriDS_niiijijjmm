@@ -45,9 +45,14 @@
         });
         // A plugin with the same name as one of the game's own replaces it: the app already
         // serves the mod's version in its place (ModOverlay.kt), so it must not run twice.
+        // The game's plugin list ($plugins, from js/plugins.js) is the authority: if it already
+        // loads a plugin by that name, injecting the mod's copy too would declare everything twice.
+        var gameNames = {};
+        try { (window.$plugins || []).forEach(function (p) { if (p && p.name) gameNames[String(p.name).toLowerCase()] = true; }); } catch (e) { }
         plugins = plugins.filter(function (rel) {
             var name = String(rel).split('/').pop();
-            if (fs.existsSync(base + '/js/plugins/' + name)) { log('replaced ' + id + ': ' + name); return false; }
+            var baseName = name.replace(/\.js$/i, '').toLowerCase();
+            if (gameNames[baseName] || fs.existsSync(base + '/js/plugins/' + name)) { log('replaced ' + id + ': ' + name); return false; }
             return true;
         });
         // The app has its own widescreen (widescreen.js). Another widescreen plugin on top of it
