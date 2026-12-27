@@ -2,7 +2,9 @@ package com.thor.noirpanel;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -279,6 +281,116 @@ final class Finder {
         }
         if (out.isEmpty() && !only.isEmpty()) out.add(only);
         return chosen;
+    }
+
+    // ---- What a section offers
+
+    static final String RUN_SEARCH = "Ejecutar búsqueda";
+
+    /** A card on NoirTV's screen. */
+    static final class Spot {
+        final UiNode node, picture;
+        final Shelf.Card card;
+        /** The part of the picture in view, and how much of it that is. */
+        int top, bottom;
+        float share = 1;
+
+        Spot(UiNode node, UiNode picture, Shelf.Card card) {
+            this.node = node;
+            this.picture = picture;
+            this.card = card;
+            top = picture.top;
+            bottom = picture.bottom;
+        }
+    }
+
+    /** Films, series and channels in view. NoirTV gives each picture the title as its description. */
+    static List<Spot> cards(List<UiNode> nodes, int width, int height) {
+        Map<UiNode, List<UiNode>> inside = new LinkedHashMap<>();
+        int barTop = Integer.MAX_VALUE;
+        for (UiNode n : nodes) {
+            if (!n.visible()) continue;
+            UiNode t = n.target();
+            if (t.clickable) inside.computeIfAbsent(t, k -> new ArrayList<>()).add(n);
+        }
+        UiNode home = nav(nodes, NAV[0]);
+        // Only a bar along the bottom edge lies over the cards.
+        if (home != null && home.top > height * 3 / 4) barTop = home.top;
+        List<Spot> out = new ArrayList<>();
+        Set<String> keys = new HashSet<>();
+        for (Map.Entry<UiNode, List<UiNode>> e : inside.entrySet()) {
+            UiNode box = e.getKey();
+            if (box.area() * 1000 < 6L * width * height || box.area() * 10 > 3L * width * height) continue;
+            Spot s = card(box, e.getValue(), width, height);
+            if (s != null && s.top < barTop && keys.add(s.card.key())) out.add(s);
+        }
+        for (Spot s : out) {
+            int full = 0, wide = s.picture.right - s.picture.left;
+            for (Spot o : out) {
+                if (Math.abs(o.picture.right - o.picture.left - wide) <= wide / 25) {
+                    full = Math.max(full, o.picture.bottom - o.picture.top);
+                }
+            }
+            s.bottom = Math.min(s.bottom, barTop);
+            s.share = full == 0 ? 0 : (float) (s.bottom - s.top) / full;
+        }
+        return out;
+    }
+
+    private static Spot card(UiNode box, List<UiNode> parts, int width, int height) {
+        List<String> texts = new ArrayList<>();
+        for (UiNode n : parts) if (!n.text.isEmpty()) texts.add(n.text);
+        for (UiNode n : parts) {
+            if (n.desc.isEmpty() || !n.text.isEmpty() || n == box) continue;
+            boolean named = false;
+            for (String t : texts) named |= t.contains(n.desc);
+            boolean large = n.area() * 100 >= box.area() * 35 && box.bottom - box.top >= height * 12 / 100;
+            if (!large && !(named && box.right - box.left >= width * 12 / 100)) continue;
+            String number = "";
+            StringBuilder detail = new StringBuilder();
+            for (String t : texts) {
+                if (number.isEmpty() && t.matches("\\d{1,5}")) {
+                    // A year is not a channel's number.
+                    if (!named || !t.matches("(19|20)\\d\\d")) {
+                        number = t;
+                        continue;
+                    }
+                }
+                if (t.equals("·") || t.equals("•") || t.contains(n.desc)) continue;
+                if (detail.length() > 0) detail.append(" · ");
+                detail.append(t);
+            }
+            boolean tall = (n.bottom - n.top) * 100 > (n.right - n.left) * 115;
+            return new Spot(box, n, new Shelf.Card(n.desc, detail.toString(), tall ? "" : number, tall));
+        }
+        return null;
+    }
+
+    /** The section's categories: a row of small buttons with nothing but a name, above the cards. */
+    static List<UiNode> categories(List<UiNode> nodes, int height) {
+        List<UiNode> best = new ArrayList<>();
+        for (UiNode first : nodes) {
+            if (!category(first, height)) continue;
+            List<UiNode> row = new ArrayList<>();
+            for (UiNode n : nodes) {
+                if (category(n, height) && n.target().scroller() == first.target().scroller()
+                        && Math.abs(n.cy() - first.cy()) < 12) row.add(n);
+            }
+            if (row.size() >= 3 && (best.isEmpty() || row.get(0).top < best.get(0).top)) best = row;
+        }
+        return best;
+    }
+
+    private static boolean category(UiNode n, int height) {
+        if (!n.visible() || n.text.isEmpty() || n.text.length() > 28) return false;
+        UiNode t = n.target(), list = t.scroller();
+        return t.clickable && list != null && !list.vertical && t.bottom - t.top < height / 9;
+    }
+
+    /** Where NoirTV takes writing. */
+    static UiNode field(List<UiNode> nodes) {
+        for (UiNode n : nodes) if (n.visible() && n.editable) return n;
+        return null;
     }
 
     /** Where to tap the video, as {x, y}: a spot with no button under it. Null if there is none. */

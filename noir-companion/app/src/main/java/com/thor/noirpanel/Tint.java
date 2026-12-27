@@ -30,6 +30,16 @@ final class Tint {
         }
     }
 
+    /** All of about the same colour: a picture that has not loaded. */
+    static boolean flat(int[] px) {
+        int low = 255, high = 0;
+        for (int p : px) {
+            low = Math.min(low, luma(p));
+            high = Math.max(high, luma(p));
+        }
+        return high - low < 12;
+    }
+
     /** What only one pixel in twenty is brighter than. */
     private static int bright(int[] px) {
         int[] count = new int[256];

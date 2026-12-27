@@ -60,9 +60,12 @@ public final class PanelActivity extends Activity {
     private ListPage list; // on screen while NoirTV has a list open
     private boolean reading; // NoirTV's list is being scrolled to read the rest of it
     private Runnable afterReading; // what the user pressed meanwhile
+    private FrameLayout front; // of the page with the garden
+    private View corner; // the button that shares its corner with the chosen section's icon
+    private ShelfPage shelfPage; // kept while the user looks at something from it
     private boolean stale; // the page should change, but not under the user's finger
 
-    private interface Request { void send(NoirService s, Consumer<String> done); }
+    private interface Request { boolean send(NoirService s, Consumer<String> done); }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -142,7 +145,10 @@ public final class PanelActivity extends Activity {
             paint(s.art);
             list.update(s.menu, accent());
             readOn();
-        } else if (list == null && !wantsList(s) && s.showing.equals(built) && (art == null) == (s.art == null)) paint(s.art);
+        } else if (list == null && !wantsList(s) && s.showing.equals(built) && (art == null) == (s.art == null)) {
+            paint(s.art);
+            arrange();
+        }
         else show();
     }
 
@@ -198,7 +204,10 @@ public final class PanelActivity extends Activity {
         else garden.enter();
         garden.setOverPicture(!browsing);
         page.addView(garden, new FrameLayout.LayoutParams(-1, -1));
-        View back = chip(R.drawable.ic_back, "", "Volver", -1, false, ask(NoirService::back));
+        View back = chip(R.drawable.ic_back, "", "Volver", -1, false, v -> {
+            say("…");
+            insist(NoirService::back, this::say);
+        });
         View other = browsing
                 ? chip(R.drawable.ic_more, "", "Más", -1, false, v -> open(tools()))
                 : chip(R.drawable.ic_player, "", "Mando", -1, false, v -> {
@@ -211,7 +220,111 @@ public final class PanelActivity extends Activity {
         right.setMargins(0, dp(6), dp(6), 0);
         page.addView(back, left);
         page.addView(other, right);
+        front = page;
+        corner = other;
+        arrange();
         return page;
+    }
+
+    /** Puts what the chosen section offers in front of its colour, as soon as there is something. */
+    private void arrange() {
+        NoirService s = NoirService.instance;
+        if (s == null || front == null || garden.getParent() != front) return;
+        Shelf shelf = s.showing.mode == Showing.Mode.BROWSING ? s.shelf : null;
+        boolean known = shelf != null && shelfPage != null && shelfPage.section == shelf.section;
+        // Once there, the page stays while NoirTV loads something else.
+        boolean fits = shelf != null && shelf.section == garden.taken() && (known || !shelf.empty());
+        garden.setAside(fits);
+        corner.setVisibility(fits ? View.GONE : View.VISIBLE);
+        if (!fits) {
+            if (shelfPage != null && shelfPage.getParent() == front) front.removeView(shelfPage);
+            return;
+        }
+        if (!known) {
+            if (shelfPage != null) front.removeView(shelfPage);
+            shelfPage = new ShelfPage(this, shelf.section, new Browsing());
+            // It waits for the big icon to be on its way to the corner.
+            shelfPage.setAlpha(0);
+            shelfPage.animate().alpha(1).setStartDelay(220).setDuration(250);
+        }
+        if (shelfPage.getParent() != front) {
+            if (shelfPage.getParent() != null) ((ViewGroup) shelfPage.getParent()).removeView(shelfPage);
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1);
+            p.topMargin = dp(68);
+            front.addView(shelfPage, p);
+        }
+        shelfPage.update(shelf, s.pictures);
+    }
+
+    private final class Browsing implements ShelfPage.Listener {
+        private boolean fetching;
+
+        @Override public void card(Shelf.Card card) {
+            ShelfPage from = shelfPage;
+            from.waitFor(card.key());
+            insist((s, done) -> s.openCard(card, done), text -> {
+                from.waitFor(null);
+                tell(text);
+            });
+        }
+
+        @Override public void category(String name) {
+            shelfPage.clear();
+            insist((s, done) -> s.openCategory(name, done), this::tell);
+        }
+
+        @Override public void more() {
+            NoirService s = NoirService.instance;
+            if (fetching || !started || s == null) return;
+            ShelfPage from = shelfPage;
+            // A pause leaves room for what the user asks for in between.
+            fetching = s.moreCards(text -> ticker.postDelayed(() -> {
+                fetching = false;
+                if (current == PanelActivity.this && from == shelfPage && from.getParent() == front) arrange();
+            }, 300));
+            if (!fetching) {
+                fetching = true;
+                ticker.postDelayed(() -> {
+                    fetching = false;
+                    if (from == shelfPage && from.getParent() == front) arrange();
+                }, 500);
+            }
+        }
+
+        @Override public void start() { insist(NoirService::startFilm, this::tell); }
+
+        @Override public void typed(String text, boolean search) {
+            ticker.removeCallbacks(typing);
+            typing = () -> insist((s, done) -> s.write(text, search, done), this::tell);
+            // NoirTV gets the letters in groups, as fast as it can take them.
+            if (search) typing.run();
+            else ticker.postDelayed(typing, 350);
+        }
+
+        /** Only what went wrong; what went well can be seen. */
+        private void tell(String text) {
+            if (!text.startsWith("✓")) garden.notice(text);
+        }
+    }
+
+    private Runnable typing = () -> { };
+    private int insisting; // tells the latest request from those it replaces
+
+    /** Repeats a request until NoirTV is free for it, unless the user asks for something else first. */
+    private void insist(Request request, Consumer<String> done) { insist(request, done, ++insisting, 0); }
+
+    private void insist(Request request, Consumer<String> done, int turn, int tries) {
+        NoirService s = NoirService.instance;
+        if (s == null || turn != insisting) {
+            done.accept("✓");
+            return;
+        }
+        boolean accepted = request.send(s, text -> {
+            if (current == this) done.accept(text);
+        });
+        if (accepted) return;
+        if (tries > 60) done.accept("NoirTV tarda en responder");
+        else ticker.postDelayed(() -> insist(request, done, turn, tries + 1), 100);
     }
 
     private Section wanted; // the last section asked for; null once NoirTV has it
@@ -220,6 +333,9 @@ public final class PanelActivity extends Activity {
     /** The user chose a section in the garden, or went back home. */
     private void go(Section section) {
         wanted = section;
+        insisting++;
+        shelfPage = null;
+        if (NoirService.instance != null) NoirService.instance.follow(null);
         garden.setState("Abriendo…");
         if (!going) goOn();
     }
@@ -246,7 +362,10 @@ public final class PanelActivity extends Activity {
             wanted = null;
             say(text);
             if (garden.taken() != to) return;
-            if (text.startsWith("✓")) garden.setState("Listo, mira arriba");
+            if (text.startsWith("✓")) {
+                garden.setState("Listo, mira arriba");
+                s.follow(to);
+            }
             else garden.release();
         });
         if (!accepted) ticker.postDelayed(this::goOn, 200); // something else is being carried out
@@ -344,6 +463,7 @@ public final class PanelActivity extends Activity {
         View sections = chip(R.drawable.ic_menu, "", "Menú", -1, false, v -> {
             menu = true;
             garden.reset();
+            if (NoirService.instance != null) NoirService.instance.follow(null);
             show();
         });
         top.addView(back, new LinearLayout.LayoutParams(dp(56), -1));

@@ -30,7 +30,7 @@ final class GardenView extends View {
 
     private static final Section[] ALL = Section.values();
     private static final long IDLE_FRAME_MS = 33, NOTICE_MS = 3500;
-    private static final float PETAL = 43, HOME = 60, BIG = 300, TRICK_S = 0.9f;
+    private static final float PETAL = 43, HOME = 60, BIG = 300, SMALL = 40, TRICK_S = 0.9f;
 
     private final Listener listener;
     private final Icons icons = new Icons();
@@ -45,6 +45,7 @@ final class GardenView extends View {
     private final float[] trick = new float[ALL.length]; // 1: at rest
     private final Shader[] skin = new Shader[ALL.length], glow = new Shader[ALL.length], sheet = new Shader[ALL.length];
     private final Spring take = new Spring(0, 90, 0.28f); // 1: the chosen section fills the screen
+    private final Spring aside = new Spring(0, 110, 0.3f); // 1: its icon and name make room for its page
     private Section taken; // stays while the screen is given back
     private boolean open; // the chosen section has the screen, or is on its way
 
@@ -86,6 +87,8 @@ final class GardenView extends View {
         taken = null;
         take.target = 0;
         take.settle();
+        aside.target = 0;
+        aside.settle();
     }
 
     /** The size of the flower in the middle, in pixels; 0 when it is not in sight. */
@@ -105,8 +108,16 @@ final class GardenView extends View {
         wake();
     }
 
+    /** The chosen section has a page to show: its icon goes to the corner, where it still leads home. */
+    void setAside(boolean on) {
+        if (aside.target == (on ? 1 : 0)) return;
+        aside.target = on ? 1 : 0;
+        wake();
+    }
+
     void release() {
         open = false;
+        aside.target = 0;
         take.target = 0;
         wake();
     }
@@ -126,6 +137,7 @@ final class GardenView extends View {
                 press[i].settle();
             }
             take.settle();
+            aside.settle();
         }
         postInvalidateOnAnimation();
     }
@@ -145,9 +157,11 @@ final class GardenView extends View {
     }
 
     /** The middle of the chosen section's icon. */
-    private float bigX() { return getWidth() - 0.40f * BIG * u; }
+    private float bigX() { return mix(getWidth() - 0.40f * BIG * u, getWidth() - 36 * u); }
 
-    private float bigY() { return getHeight() - 0.36f * BIG * u; }
+    private float bigY() { return mix(getHeight() - 0.36f * BIG * u, 35 * u); }
+
+    private float mix(float whole, float small) { return whole + (small - whole) * aside.value; }
 
     private float radius(int i) { return (i == 0 ? HOME : PETAL) * u; }
 
@@ -190,7 +204,7 @@ final class GardenView extends View {
     }
 
     private boolean step(long now, float dt) {
-        boolean busy = sparks.step(dt) | take.step(dt);
+        boolean busy = sparks.step(dt) | take.step(dt) | aside.step(dt);
         for (int i = 0; i < ALL.length; i++) {
             busy |= press[i].step(dt);
             if (now >= enteredAt + i * 45L) busy |= grown[i].step(dt);
@@ -291,10 +305,10 @@ final class GardenView extends View {
         line.setColor(0xCCFFFFFF);
         c.drawPath(path, line);
 
-        float big = BIG * u, ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t;
-        iy += 4 * u * k * (float) Math.sin(seconds * 1.4);
+        float big = mix(BIG, SMALL) * u, ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t;
+        iy += 4 * u * k * (1 - aside.value) * (float) Math.sin(seconds * 1.4);
         // A flower of light turns behind the icon.
-        StageView.flower(path, ix, iy, 190 * u * t, s.petals, s.depth, seconds * 0.12f);
+        StageView.flower(path, ix, iy, mix(190, 28) * u * t, s.petals, s.depth, seconds * 0.12f);
         fill.setColor(0x1FFFFFFF);
         c.drawPath(path, fill);
         float small = radius(i) * (i == 0 ? 0.95f : 1.02f);
@@ -307,8 +321,11 @@ final class GardenView extends View {
         if (alpha == 0) return;
         text.setTextAlign(Paint.Align.LEFT);
         text.setAlpha(alpha);
-        text.setTextSize(54 * u);
-        c.drawText(s.label, 26 * u - 40 * u * (1 - k), 122 * u, text);
+        text.setTextSize(mix(54, 26) * u);
+        c.drawText(s.label, mix(26, 68) * u - 40 * u * (1 - k), mix(122, 43) * u, text);
+        // The rest is only for the empty page.
+        alpha = (int) (alpha * Math.max(0, Math.min(1, 1 - 2 * aside.value)));
+        text.setAlpha(alpha);
         text.setTextSize(16 * u);
         c.drawText(state, 29 * u, 150 * u, text);
         text.setTextSize(13 * u);
@@ -320,7 +337,7 @@ final class GardenView extends View {
     private void drawNotice(Canvas c) {
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(15 * u);
-        float half = Math.min(getWidth() / 2f - 8 * u, text.measureText(notice) / 2 + 18 * u), y = getHeight() - 30 * u;
+        float half = Math.min(getWidth() / 2f - 8 * u, text.measureText(notice) / 2 + 18 * u), y = aside.target == 1 ? 35 * u : getHeight() - 30 * u;
         fill.setColor(0xF01C1C22);
         c.drawRoundRect(cx() - half, y - 21 * u, cx() + half, y + 21 * u, 21 * u, 21 * u, fill);
         c.drawText(notice, cx(), y + 5 * u, text);
@@ -354,7 +371,7 @@ final class GardenView extends View {
             if (action == MotionEvent.ACTION_UP) {
                 if (open) {
                     trick[taken.ordinal()] = 0;
-                    if (Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < BIG * 0.55f * u) {
+                    if (Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < mix(BIG * 0.55f, 40) * u) {
                         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                         release();
                         listener.chosen(Section.HOME);
@@ -375,6 +392,8 @@ final class GardenView extends View {
         }
         taken = ALL[i];
         open = true;
+        aside.target = 0;
+        aside.settle();
         state = "";
         noticeUntil = 0;
         take.target = 0;

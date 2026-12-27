@@ -23,8 +23,11 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
@@ -38,6 +41,7 @@ public final class NoirService extends AccessibilityService {
     private static final int MAX_NODES = 4000;
     private static final long SETTLE_MS = 250, POLL_MS = 1500;
     private static final int LOOK_SOON = 1;
+    private static final long SHOT_EVERY = 1100;
 
     /** Non-null while the user has the service switched on. Main thread only. */
     static NoirService instance;
@@ -62,6 +66,21 @@ public final class NoirService extends AccessibilityService {
     private final Detector detector = new Detector(); // worker thread only
     private Timeline time; // worker thread only
     private final Backdrop<Art> backdrop = new Backdrop<>(); // worker thread only
+    /** What the section the user is in has to offer; null when there is none. Main thread only. */
+    Shelf shelf;
+    /** The cards' pictures, by key. Kept in memory only. */
+    final Map<String, Bitmap> pictures = new ConcurrentHashMap<>();
+
+    private boolean searching; // main thread only
+    private Section following; // worker thread only, like the rest of these
+    private final Stock stock = new Stock();
+    private final Map<String, Float> shares = new HashMap<>(); // how much of each card its picture shows
+    private final Map<String, Integer> shots = new HashMap<>();
+    private Shelf.Card opened;
+    private Shelf current;
+    private long followedAt, lastShot;
+    private int changes;
+
     private final Roll roll = new Roll(); // worker thread only
     private final StringBuilder trace = new StringBuilder(); // worker thread only
     private final Runnable look = this::look;
@@ -123,6 +142,7 @@ public final class NoirService extends AccessibilityService {
     /** Only while the panel is on screen; the rest of the time NoirTV is not read at all. */
     void watch(boolean on) {
         watching = on;
+        keyboard();
         if (worker == null) return;
         worker.removeCallbacks(look);
         if (on) worker.post(look);
@@ -145,6 +165,7 @@ public final class NoirService extends AccessibilityService {
         publishTime();
         Menu list = remember(s);
         if (s.present) illustrate(s, seen);
+        stockUp(s);
         Art behind = backdrop.shown();
         main.post(() -> {
             if (instance != this) return;
@@ -173,6 +194,7 @@ public final class NoirService extends AccessibilityService {
         if (shot == Backdrop.Shot.COVER) part.bottom = start.top;
         Handler here = worker;
         if (here == null) return;
+        lastShot = SystemClock.uptimeMillis();
         takeScreenshot(s.displayId, here::post, new TakeScreenshotCallback() {
             @Override public void onSuccess(ScreenshotResult result) {
                 Art made = null;
@@ -221,6 +243,261 @@ public final class NoirService extends AccessibilityService {
         main.post(() -> timeline = t);
     }
 
+    // ---- What a section offers
+
+    /** The section NoirTV has been taken to, whose cards the panel wants; null for none. */
+    void follow(Section section) {
+        shelf = null;
+        if (worker == null) return;
+        searching = section == Section.SEARCH;
+        keyboard();
+        worker.post(() -> {
+            following = section;
+            followedAt = SystemClock.uptimeMillis();
+            opened = null;
+            current = null;
+            forgetCards();
+        });
+        lookIn(SETTLE_MS);
+    }
+
+    /** Typing happens on the panel; Android's own keyboard would only cover NoirTV. */
+    private void keyboard() {
+        getSoftKeyboardController().setShowMode(watching && searching ? SHOW_MODE_HIDDEN : SHOW_MODE_AUTO);
+    }
+
+    private void forgetCards() {
+        stock.clear();
+        pictures.clear();
+        shares.clear();
+        shots.clear();
+    }
+
+    /** Reads what is in view of the section the panel follows. */
+    private void stockUp(Screen s) {
+        if (following == null || !s.present || detector.inPlayer() || s.menuWindow) return;
+        UiNode start = Finder.browsing(s.nodes) ? null : Finder.startButton(s.nodes);
+        if (start != null) {
+            String says = "";
+            for (UiNode n : s.nodes) if (says.isEmpty() && n.target() == start) says = n.text;
+            publishShelf(new Shelf(following, stock.cards(), new ArrayList<>(), "", false, false, says, opened, changes));
+            return;
+        }
+        List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
+        stock.look(cards(spots), SystemClock.uptimeMillis() - followedAt < 2500);
+        if (!spots.isEmpty()) opened = null;
+        publishShelf(shelfFrom(s));
+        photograph(s, spots, false);
+        publishShelf(shelfFrom(s));
+    }
+
+    private static List<Shelf.Card> cards(List<Finder.Spot> spots) {
+        List<Shelf.Card> out = new ArrayList<>();
+        for (Finder.Spot p : spots) out.add(p.card);
+        return out;
+    }
+
+    private Shelf shelfFrom(Screen s) {
+        List<String> tabs = new ArrayList<>();
+        String tab = "";
+        for (UiNode n : Finder.categories(s.nodes, s.bounds.height())) {
+            if (!tabs.contains(n.text)) tabs.add(n.text);
+            if (n.selected || n.target().selected) tab = n.text;
+        }
+        // Scrolled out of view, they are still there.
+        if (tabs.isEmpty() && current != null && !stock.cards().isEmpty()) {
+            tabs = new ArrayList<>(current.tabs);
+            tab = current.tab;
+        }
+        return new Shelf(following, stock.cards(), tabs, tab, !stock.bottom, Finder.field(s.nodes) != null, "", null, changes);
+    }
+
+    private void publishShelf(Shelf next) {
+        if (next.equals(current)) return;
+        current = next;
+        main.post(() -> {
+            if (instance != this) return;
+            shelf = next;
+            PanelActivity.showingChanged();
+        });
+    }
+
+    /**
+     * Cuts the cards' pictures out of a screenshot.
+     *
+     * @param wait whether to wait until Android allows another one; it limits them to about one a second
+     */
+    private void photograph(Screen s, List<Finder.Spot> spots, boolean wait) {
+        List<Finder.Spot> wanted = new ArrayList<>();
+        for (Finder.Spot p : spots) {
+            String key = p.card.key();
+            Float had = shares.get(key);
+            // Twice, because the first time it may still have been loading.
+            if (p.share >= 0.45f && (had == null || p.share > had + 0.05f || shots.getOrDefault(key, 0) < 2)
+                    && shots.getOrDefault(key, 0) < 8) wanted.add(p);
+        }
+        if (wanted.isEmpty()) return;
+        long rest = lastShot + SHOT_EVERY - SystemClock.uptimeMillis();
+        if (rest > 0) {
+            if (!wait) {
+                main.post(() -> lookIn(rest));
+                return;
+            }
+            SystemClock.sleep(rest);
+        }
+        Bitmap screen = shoot(s.displayId);
+        if (screen == null) return;
+        // Whatever moved in the meantime is not where its picture was cut from.
+        Map<String, Finder.Spot> after = new HashMap<>();
+        for (Finder.Spot p : Finder.cards(fresh().nodes, s.bounds.width(), s.bounds.height())) after.put(p.card.key(), p);
+        for (Finder.Spot p : wanted) {
+            String key = p.card.key();
+            shots.merge(key, 1, Integer::sum);
+            Finder.Spot now = after.get(key);
+            if (now == null || now.picture.top != p.picture.top || now.picture.left != p.picture.left) continue;
+            Bitmap b = Art.cut(screen, new Rect(p.picture.left, p.top, p.picture.right, p.bottom));
+            if (b == null || shares.getOrDefault(key, 0f) > p.share + 0.05f) continue;
+            pictures.put(key, b);
+            shares.put(key, p.share);
+            changes++;
+        }
+    }
+
+    /** A picture of NoirTV's screen, or null. Waits for it. */
+    private Bitmap shoot(int displayId) {
+        lastShot = SystemClock.uptimeMillis();
+        CountDownLatch over = new CountDownLatch(1);
+        Bitmap[] taken = new Bitmap[1];
+        // The answer is handled wherever it arrives: this thread is the one waiting.
+        takeScreenshot(displayId, Runnable::run, new TakeScreenshotCallback() {
+            @Override public void onSuccess(ScreenshotResult result) {
+                try (HardwareBuffer buffer = result.getHardwareBuffer()) {
+                    Bitmap b = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
+                    if (b != null) taken[0] = b.copy(Bitmap.Config.ARGB_8888, false);
+                } finally {
+                    over.countDown();
+                }
+            }
+
+            @Override public void onFailure(int error) { over.countDown(); }
+        });
+        try {
+            return over.await(1500, TimeUnit.MILLISECONDS) ? taken[0] : null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+    }
+
+    /** Scrolls NoirTV down for more cards. */
+    boolean moreCards(Consumer<String> done) {
+        return run(() -> {
+            Screen s = fresh();
+            List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
+            if (following == null || spots.isEmpty()) return "";
+            photograph(s, spots, true); // the last chance to see these
+            if (!scroll(spots.get(0).node.page(), true, NoirService::cardsInView)) {
+                stock.bottom = true;
+            } else {
+                SystemClock.sleep(250); // for the pictures to load
+                s = fresh();
+                spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
+                stock.below(cards(spots));
+                publishShelf(shelfFrom(s));
+                photograph(s, spots, true);
+            }
+            publishShelf(shelfFrom(s));
+            return "";
+        }, done);
+    }
+
+    private static String cardsInView(Screen s) {
+        StringBuilder b = new StringBuilder();
+        for (Finder.Spot p : Finder.cards(s.nodes, s.bounds.width(), s.bounds.height())) {
+            b.append(p.card.key()).append('@').append(p.node.top).append(' ');
+        }
+        return b.toString();
+    }
+
+    boolean openCard(Shelf.Card card, Consumer<String> done) {
+        return run(() -> {
+            begin(card.title);
+            for (int step = 0; step < 60; step++) {
+                Screen s = fresh();
+                if (!s.present) return notOpen();
+                List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
+                for (Finder.Spot p : spots) {
+                    if (!p.card.key().equals(card.key())) continue;
+                    opened = card;
+                    return press(p.node, s.displayId, card.title);
+                }
+                if (spots.isEmpty() || !scroll(spots.get(0).node.page(), !stock.above(card.key(), cards(spots)),
+                        NoirService::cardsInView)) break;
+            }
+            return notFound(card.title);
+        }, done);
+    }
+
+    boolean openCategory(String name, Consumer<String> done) {
+        return run(() -> {
+            begin(name);
+            for (int step = 0; step < 40; step++) {
+                Screen s = fresh();
+                for (UiNode n : Finder.categories(s.nodes, s.bounds.height())) {
+                    if (!n.text.equals(name)) continue;
+                    String r = press(n.target(), s.displayId, name);
+                    if (r.startsWith("✓")) {
+                        forgetCards();
+                        followedAt = SystemClock.uptimeMillis();
+                    }
+                    return r;
+                }
+                // They are at the top of the page.
+                List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
+                if (spots.isEmpty() || !scroll(spots.get(0).node.page(), false, NoirService::cardsInView)) break;
+            }
+            return notFound(name);
+        }, done);
+    }
+
+    /** Presses the button that starts the film whose page is open. */
+    boolean startFilm(Consumer<String> done) {
+        return run(() -> {
+            begin("Empezar");
+            Screen s = fresh();
+            UiNode n = Finder.startButton(s.nodes);
+            return n == null ? notFound("el botón de reproducir") : press(n, s.displayId, "Reproducir");
+        }, done);
+    }
+
+    /** Writes in NoirTV's search box, and searches if asked to. */
+    boolean write(String text, boolean search, Consumer<String> done) {
+        return run(() -> {
+            Screen s = fresh();
+            UiNode field = Finder.field(s.nodes);
+            if (field == null) return "NoirTV no tiene abierto el buscador";
+            Bundle args = new Bundle();
+            args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+            AccessibilityNodeInfo info = (AccessibilityNodeInfo) field.source;
+            if (!info.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {
+                // Some boxes only take text once they have been touched.
+                press(field, s.displayId, "campo");
+                SystemClock.sleep(200);
+                if (!info.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return "NoirTV no aceptó el texto";
+            }
+            if (!search) return "✓";
+            begin("Buscar " + text);
+            SystemClock.sleep(150);
+            s = fresh();
+            forgetCards();
+            followedAt = SystemClock.uptimeMillis();
+            UiNode go = Finder.byLabel(s.nodes, Finder.RUN_SEARCH);
+            if (go != null) return press(go, s.displayId, "Buscar");
+            boolean ok = info.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
+            return ok ? "✓ Buscar" : notFound("el botón de buscar");
+        }, done);
+    }
+
     // ---- Requests from the panel (main thread). The result is a line of text for the user.
 
     /** @return false when another request is still being carried out */
@@ -235,8 +512,8 @@ public final class NoirService extends AccessibilityService {
         }, done);
     }
 
-    void playPause(Consumer<String> done) {
-        run(() -> {
+    boolean playPause(Consumer<String> done) {
+        return run(() -> {
             String r = player("Pausa / Reproducir", Finder::playPause);
             if (r.startsWith("✓") && time != null) {
                 time = time.toggled(SystemClock.uptimeMillis());
@@ -255,8 +532,8 @@ public final class NoirService extends AccessibilityService {
                 (s, bar) -> moveTo(bar, target, duration)), done);
     }
 
-    void playerButton(String label, String name, Consumer<String> done) {
-        run(() -> player(name, nodes -> Finder.byLabel(nodes, label)), done);
+    boolean playerButton(String label, String name, Consumer<String> done) {
+        return run(() -> player(name, nodes -> Finder.byLabel(nodes, label)), done);
     }
 
     /** Scrolls NoirTV's list a little to read more of it. The result is empty once all of it is known. */
@@ -268,10 +545,10 @@ public final class NoirService extends AccessibilityService {
 
     boolean chooseSeason(String name, Consumer<String> done) { return run(() -> pickSeason(name), done); }
 
-    void back(Consumer<String> done) { run(this::goBack, done); }
+    boolean back(Consumer<String> done) { return run(this::goBack, done); }
 
-    void diagnose(Consumer<String> done) {
-        run(() -> {
+    boolean diagnose(Consumer<String> done) {
+        return run(() -> {
             String report = describe();
             trace.setLength(0);
             return report;
@@ -393,20 +670,22 @@ public final class NoirService extends AccessibilityService {
     }
 
     /** Scrolls a list of NoirTV by about a screenful. False when it was already at the end. */
-    private boolean scroll(UiNode list, boolean forward) {
+    private boolean scroll(UiNode list, boolean forward) { return scroll(list, forward, NoirService::inView); }
+
+    private boolean scroll(UiNode list, boolean forward, Function<Screen, String> view) {
         if (list == null) return false;
         AccessibilityNodeInfo info = (AccessibilityNodeInfo) list.source;
         AccessibilityNodeInfo.AccessibilityAction action = forward
                 ? AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD
                 : AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD;
         if (!info.getActionList().contains(action)) return false;
-        String before = inView(fresh());
+        String before = view.apply(fresh());
         if (!info.performAction(action.getId())) return false;
-        if (!waitUntil(s -> !inView(s).equals(before), 900)) return false;
+        if (!waitUntil(s -> !view.apply(s).equals(before), 900)) return false;
         // Until it stops: a press on something that moves can land on its neighbour.
         String[] last = {""};
         waitUntil(s -> {
-            String now = inView(s);
+            String now = view.apply(s);
             boolean still = now.equals(last[0]);
             last[0] = now;
             return still;
@@ -722,6 +1001,13 @@ public final class NoirService extends AccessibilityService {
         }
         n.selected = info.isSelected() || info.isChecked();
         n.scrollable = info.isScrollable();
+        n.editable = info.isEditable();
+        if (n.scrollable) {
+            // Its class only tells for the plainest of lists.
+            List<AccessibilityNodeInfo.AccessibilityAction> can = info.getActionList();
+            n.vertical = can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN)
+                    || can.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP);
+        }
         out.add(n);
         for (int i = 0; i < info.getChildCount(); i++) {
             AccessibilityNodeInfo c = info.getChild(i);
@@ -738,6 +1024,11 @@ public final class NoirService extends AccessibilityService {
                 .append("\npanel=").append(detector.observe(s.nodes, true, s.area()).mode)
                 .append(" título=").append(Finder.title(s.nodes))
                 .append("\nlista=").append(s.menu == null ? "no" : s.menu.kind + " " + s.menu.items.size() + " " + s.menu.tabs + " " + s.menu.tab)
+                .append("\nestante=").append(following).append(" a la vista=")
+                .append(Finder.cards(s.nodes, s.bounds.width(), s.bounds.height()).size())
+                .append(" total=").append(stock.cards().size()).append(" fotos=").append(pictures.size())
+                .append(" categorías=").append(Finder.categories(s.nodes, s.bounds.height()).size())
+                .append(" campo=").append(Finder.field(s.nodes) != null)
                 .append("\nficha=").append(Finder.startButton(s.nodes) != null)
                 .append(" menú=").append(Finder.browsing(s.nodes))
                 .append(" controles=").append(Finder.playerControlsVisible(s.nodes))
@@ -746,7 +1037,7 @@ public final class NoirService extends AccessibilityService {
                 .append(" elementos=").append(s.nodes.size()).append('\n');
         for (UiNode n : s.nodes) {
             if (!n.clickable && !n.scrollable && n.text.isEmpty() && n.desc.isEmpty() && n.max == 0) continue;
-            b.append(n.clickable ? "[●] " : "[ ] ").append(n.selected ? "elegido " : "").append(n.scrollable ? "lista " : "");
+            b.append(n.clickable ? "[●] " : "[ ] ").append(n.selected ? "elegido " : "").append(n.scrollable ? n.vertical ? "lista " : "fila " : "").append(n.editable ? "campo " : "");
             if (!n.text.isEmpty()) b.append('"').append(n.text).append("\" ");
             if (!n.desc.isEmpty()) b.append('<').append(n.desc).append("> ");
             if (n.max != 0) b.append("barra ").append(n.value).append('/').append(n.max).append(' ');

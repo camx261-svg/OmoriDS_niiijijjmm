@@ -11,7 +11,9 @@ final class UiNode {
     final Object source;
     /** Of a slider: its value and the highest it can take. Zero for everything else. */
     float value, max;
-    boolean selected, scrollable;
+    boolean selected, scrollable, editable;
+    /** Of a list: it moves up and down, not sideways. */
+    boolean vertical;
 
     UiNode(UiNode parent, CharSequence text, CharSequence desc, boolean clickable,
            int left, int top, int right, int bottom, Object source) {
@@ -42,6 +44,12 @@ final class UiNode {
     /** The list it is in. */
     UiNode scroller() {
         for (UiNode n = parent; n != null; n = n.parent) if (n.scrollable) return n;
+        return null;
+    }
+
+    /** The page it is on, which moves up and down. */
+    UiNode page() {
+        for (UiNode n = parent; n != null; n = n.parent) if (n.scrollable && n.vertical) return n;
         return null;
     }
 

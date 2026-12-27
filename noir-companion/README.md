@@ -10,6 +10,10 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
   están ocultos, el panel calcula el minuto por el tiempo transcurrido.
 - El menú (`GardenView`) es el Inicio de NoirTV con sus secciones alrededor; la elegida ocupa la
   pantalla, y al tocar su icono se vuelve a Inicio. Los iconos están dibujados en `Icons`.
+- Dentro de una sección, el panel muestra lo que ofrece (`Shelf`, `ShelfPage`): carátulas, canales y
+  categorías, o un teclado propio en Buscar. También aquí solo se lee lo que NoirTV tiene a la vista: al
+  deslizar abajo, el panel desplaza NoirTV y va sumando (`Stock`). Las imágenes se recortan de una
+  captura de NoirTV y solo se guardan en memoria.
 - Si NoirTV abre una lista (episodios, audio, subtítulos, calidad o «¿Continuar viendo?»), el panel la
   muestra (`Menu`, `ListPage`). Solo se puede leer lo que está a la vista, así que el panel desplaza la
   lista de NoirTV y junta los trozos (`Roll`).

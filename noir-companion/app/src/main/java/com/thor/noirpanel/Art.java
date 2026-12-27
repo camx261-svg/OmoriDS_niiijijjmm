@@ -52,6 +52,15 @@ final class Art {
         return new Art(frame, Tint.accent(px, RED), Tint.dim(px));
     }
 
+    /** A card's picture out of a screenshot. Null when there is nothing in it yet. */
+    static Bitmap cut(Bitmap screen, Rect part) {
+        Rect r = new Rect(part);
+        if (!r.intersect(0, 0, screen.getWidth(), screen.getHeight()) || r.width() < 24 || r.height() < 24) return null;
+        Bitmap b = Bitmap.createBitmap(screen, r.left, r.top, r.width(), r.height());
+        if (Tint.flat(pixels(shrink(b, 24)))) return null;
+        return b.copy(Bitmap.Config.RGB_565, false);
+    }
+
     private static Bitmap shrink(Bitmap b, int width) {
         int height = Math.max(16, width * b.getHeight() / b.getWidth());
         // By halves, so that every pixel counts and not only a few of them.
