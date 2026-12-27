@@ -26,3 +26,8 @@ Boceto: `escenas.jpg`; `escenas.js` genera los fotogramas (Node con Playwright).
 
 Las categorías de cada sección como pétalos alrededor de su icono; al tocar una, NoirTV va a ella.
 Descartado por ahora. Boceto: `minijardin.js`.
+
+## Los personajes
+
+Los iconos gigantes como personajes que hablan con la cabeza partida. Diálogos en `dialogos.md`; boceto
+animado en `personajes.js` (Node con Playwright). Elegidos, todavía sin pasar a la app.
