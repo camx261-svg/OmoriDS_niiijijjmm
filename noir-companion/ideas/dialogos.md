@@ -1,6 +1,6 @@
 # Los diálogos de los personajes
 
-50 por personaje, y desde el 51 los de Re:Zero. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
+50 por personaje, y 31 más de Re:Zero para Michi. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
 Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, octavos del Mundial 2026.
 
 ## Michi
@@ -56,6 +56,10 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 ¡Los gatos vemos de noche! ¡Tú no! ¡Duérmete! ¡O ponle otro!
 49. 🌙 ¡Hasta Goku duerme! ¡Bueno, entrena! ¡Mal ejemplo!
 50. 💤 ¿Hola? ¿HOLA? ¡¿ERES TÚ EL DEL RELLENO?!
+
+### Especial Re:Zero
+*Solo Michi · 📖 cuenta algo de los arcos 6 y 7*
+
 51. ¡¡RE:ZERO!! ¡¡PEAK FICTION!! ¡¡NO ACEPTO PREGUNTAS!!
 52. ¡Subaru salió por unas papas y acabó en OTRO MUNDO! ¡Yo no salgo!
 53. ¡E-M-T! ¡EMILIA-TAN ES UN ÁNGEL! ¡Dilo conmigo! ¡E-M-T!
@@ -71,41 +75,22 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 63. ¡Otto le dio un puñetazo de AMISTAD! ¡El mejor golpe del anime!
 64. ¡El Gran Conejo! ¡Tan esponjadito! ¡¡CORRE!!
 65. ¡Regulus lleva media hora hablando de SUS DERECHOS! ¡¡YA CÁLLATE!!
-66. ¡En la torre, Subaru olvidó a Subaru! ¡¡LEÍ ESO CON UNA ALMOHADA ENCIMA!!
-67. ¡Reid te gana con unos PALILLOS! ¡Yo ni el sushi agarro!
-68. ¡Shaula lo esperó siglos! ¡"¡Maestro!"! ¡¡NO ME HABLES DEL FINAL!!
-69. ¡Natsumi Schwartz conquistó una ciudad CON PELUCA! ¡¡REINA!!
-70. ¡Rem despertó! ¡¡Y LE ROMPIÓ LOS DEDOS!! ¡El amor es hermoso!
-71. ¿Que si ya leí las novelas? ¡Volví de la muerte para leerlas OTRA VEZ!
-
-### Especial Re:Zero
-*Extra de Michi: se suman a sus 50*
-
-51. ¡¡RE:ZERO ES PEAK FICTION!! ¡¡PEAK!! ¡¡FICTION!!
-52. ¿Que quién es Rem? …¡¡¿QUE QUIÉN ES REM?!!
-53. ¡Emilia! ¡Rem! ¡NO ME HAGAS ELEGIR! …¡Puck! ¡Es gato!
-54. ¡Dijo "yo amo a Emilia"! ¡¡Y REM SONRIÓ!! ¡¡YO NO!!
-55. ¡Empecemos de cero! ¡No, desde CERO! ¡¡CAPÍTULO 18, LLORÉ!!
-56. ¡Mi cerebro TIEEEMBLA! ¡Ah, no, estoy ronroneando!
-57. ¡¿Eres… PEREZOSO?! ¡Sí! ¡Duermo dieciséis horas! ¡Soy gata!
-58. ¡Betelgeuse se come los dedos! ¡Y yo aquí con mis croquetas!
-59. ¡Subaru regresa al morir! ¡Yo tengo siete vidas! ¡Somos iguales!
-60. ¡No puede contarle a NADIE! ¡Yo no aguanto ni un spoiler!
-61. ¡Te amo, te amo, te amo! …¡Satella, suéltale el corazón!
-62. ¡Equidna te invita un té! ¡¡NO PREGUNTES DE QUÉ ES!!
-63. ¡Beatriz esperó cuatrocientos años! ¡¡ABRÁCENLA!! ¡"Supongo"!
-64. ¡"¡Elígeme, Betty!"! ¡¡Y ELLA LE DIO LA MANO!! ¡¡NOOO, MIS OJOS!!
-65. ¡Otto le dio un puñetazo a Subaru! ¡ESO es un amigo!
-66. ¡Regulus habla de sus derechos! ¡Y SIGUE! ¡¡YA CÁLLENLO!!
-67. ¡El conejo es chiquito y tierno! ¡¡NO ES TIERNO!! ¡¡CORRE!!
-68. ¡Se salta el opening para darte más historia! ¡SOLO A ÉL SE LO PERDONO!
-69. ¿Ya viste el anime? ¡Ahora las novelas! ¡Nos vemos el próximo año!
-70. ¡En la novela sufre MÁS! ¡¿Cómo que MÁS?! ¡¡SÍ, MÁS!!
-71. ¡Arco 6: una torre, un examen y CERO paz mental!
-72. ¡Shaula grita "¡Maestro!" y Subaru ni la conoce! ¡La amo!
-73. ¡Arco 7: Natsumi Schwartz! ¡¡QUÉ PORTE!! ¡¡QUÉ PELUCA!!
-74. ¡Tappei, déjalo descansar! ¡UN capítulo! ¡¡UNITO!!
-75. ¡Empezó como novela web en 2012! ¡Subaru no duerme desde entonces!
+66. 📖 ¡En la torre, Subaru olvidó a Subaru! ¡¡LEÍ ESO CON UNA ALMOHADA ENCIMA!!
+67. 📖 ¡Reid te gana con unos PALILLOS! ¡Yo ni el sushi agarro!
+68. 📖 ¡Shaula lo esperó siglos! ¡"¡Maestro!"! ¡¡NO ME HABLES DEL FINAL!!
+69. 📖 ¡Natsumi Schwartz conquistó una ciudad CON PELUCA! ¡¡REINA!!
+70. 📖 ¡Rem despertó! ¡¡Y LE ROMPIÓ LOS DEDOS!! ¡El amor es hermoso!
+71. ¡Emilia! ¡Rem! ¡NO ME HAGAS ELEGIR! …¡Puck! ¡Es gato!
+72. ¡Betelgeuse se come los dedos! ¡Y yo aquí con mis croquetas!
+73. ¡Te amo, te amo, te amo! …¡Satella, suéltale el corazón!
+74. ¡"¡Elígeme, Betty!"! ¡¡Y ELLA LE DIO LA MANO!! ¡¡NOOO, MIS OJOS!!
+75. ¡Se salta el opening para darte más historia! ¡SOLO A ÉL SE LO PERDONO!
+76. ¿Ya viste el anime? ¡Ahora las novelas! ¡Nos vemos el próximo año!
+77. ¡En la novela sufre MÁS! ¡¿Cómo que MÁS?! ¡¡SÍ, MÁS!!
+78. 📖 ¡Arco 6: una torre, un examen y CERO paz mental!
+79. ¡Tappei, déjalo descansar! ¡UN capítulo! ¡¡UNITO!!
+80. ¡Empezó como novela web en 2012! ¡Subaru no duerme desde entonces!
+81. ¿Que si ya leí las novelas? ¡Volví de la muerte para leerlas OTRA VEZ!
 
 ## Don Claqueta
 *Películas · el crítico insoportable*
@@ -160,7 +145,6 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Empezar una de tres horas a las dos de la mañana. Eso sí es terror.
 49. 🌙 Fundido a negro. Es decir: váyase a dormir.
 50. 💤 Plano fijo. Sin diálogo. Diez minutos. Por fin, cine de autor.
-51. Re:Zero. El protagonista sufre, muere y repite. …Diez de diez. No lo divulgue.
 
 ## Maratón
 *Series · sin dormir desde el martes*
@@ -215,7 +199,6 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Ya canta un pájaro. Ponle pausa al pájaro.
 49. 🌙 Vete a dormir. Uno de los dos tiene que lograrlo.
 50. 💤 zzz… zzz… ¡NO ESTABA DORMIDO! Descansaba los ojos.
-51. Regreso por muerte… yo regreso por café. Mismo capítulo, tercera vez… zzz.
 
 ## Golazo
 *Deportes · el enojón*
@@ -378,7 +361,6 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 La biblioteca cierra. Tus ojos también deberían.
 49. 🌙 Guarda esta para luego: dormir.
 50. 💤 Te quedaste viendo la lista. Otra vez. Lo anoto.
-51. Leíste todas las novelas de Re:Zero. …Bien. Hoy no te juzgo, supongo.
 
 ## Zapi
 *En Vivo · cambia de canal a mitad de frase*
@@ -433,4 +415,3 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Termina nuestra transmisión. / Himno. / Rayitas de colores.
 49. 🌙 Pronóstico para ti: ojeras… / con ráfagas de bostezo.
 50. 💤 ¿Hay alguien del otro lado? / Bajó el rating. / Era uno. Eras tú.
-51. ¡Mi cerebro tiembla! / ¡Magnitud seis punto dos! / ¡Con crema batida!
