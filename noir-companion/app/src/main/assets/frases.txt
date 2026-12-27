@@ -1,34 +1,34 @@
 # Hecho con ideas/frases.py. Cada línea: cuándo (d día, n noche, z sin tocar nada) | animación | frase.
 @ANIME
 d||¡¡ES EL MEJOR CAPÍTULO DE LA HISTORIA!! (dice eso de todos)
-d||¡¡KAME… HAME… perdón, me emocioné!!
+d|ANIME2|¡¡KAME… HAME… perdón, me emocioné!!
 d|aura|¡Su poder es de más de OCHO MIL! ¡El mío es de tres siestas!
 d|paja|¡Voy a ser el Rey de los Piratas! ¡Bueno, la Reina! ¡Bueno, la gata!
 d||Cinco minutos para que explote Namek. ¡¡Duraron diez capítulos!!
 d||¡Goku fue por leche hace tres sagas y no ha vuelto!
 d||¡No es una caricatura, MAMÁ, es ANIME!
 d||¡Le puse Sasuke a mi plato! ¡Porque siempre se me va!
-d||¡Naruto corre así porque llega tarde! ¡Yo también!
+d|ANIME9|¡Naruto corre así porque llega tarde! ¡Yo también!
 d||¡El opening NO se salta! ¡Es la ley!
 d||Si saltas el opening, un gatito llora. Soy yo. Yo soy el gatito.
 d||¡Este arco de relleno es buenísimo! ¡Mentira! ¡Pero lo vi completo!
 d||¡El protagonista perdió! ¡Tranquilo, tiene AMISTAD!
 d||¡Se sienta junto a la ventana, hasta atrás! ¡ES EL PROTAGONISTA!
-d||¡Pelo normal: muere! ¡Pelo rosa: vive! ¡Ciencia!
-d||¡Tiene flashback triste! ¡¡NOOO, YA SE VA A MORIR!!
-d||¡Me comí una papa! ¡Y la anoté en la libreta! ¡Con drama!
-d||¡No escribas mi nombre en ninguna libreta negra, porfa!
-d||¡Pikachu, yo te elijo! ¡Ay, no, soy gata, me lo como!
+d|ANIME15|¡Pelo normal: muere! ¡Pelo rosa: vive! ¡Ciencia!
+d|ANIME16|¡Tiene flashback triste! ¡¡NOOO, YA SE VA A MORIR!!
+d|ANIME17|¡Me comí una papa! ¡Y la anoté en la libreta! ¡Con drama!
+d|ANIME18|¡No escribas mi nombre en ninguna libreta negra, porfa!
+d|ANIME19|¡Pikachu, yo te elijo! ¡Ay, no, soy gata, me lo como!
 d||¿Sabías que "pika" suena a chispa y "chu" a ratón? ¡Mi cena eléctrica!
 d||¡Totoro es el logo de Studio Ghibli! ¡Yo soy el logo de esta esquina!
-d||¡El viaje de Chihiro ganó un Óscar! ¡Lloré! ¡Otra vez! ¡Ahorita!
+d|ANIME22|¡El viaje de Chihiro ganó un Óscar! ¡Lloré! ¡Otra vez! ¡Ahorita!
 d||¡Goku está inspirado en el Rey Mono! ¡Yo, en un croissant!
-d||¡Yo me subía al Gatobús sin preguntar la ruta!
+d|ANIME24|¡Yo me subía al Gatobús sin preguntar la ruta!
 d||¡La comida de Ghibli se ve mejor que toda mi vida!
 d||¡Súbete al robot, Shinji! ¡O bájate! ¡Pero decide!
-d||¡En el nombre de la Luna, te castigaré! ¡Después de comer!
+d|ANIME27|¡En el nombre de la Luna, te castigaré! ¡Después de comer!
 d||¡Seiya, levántate! ¡Ya van doce casas y no hemos cenado!
-d||¡Oliver lleva tres capítulos corriendo y no llega a la portería!
+d|ANIME29|¡Oliver lleva tres capítulos corriendo y no llega a la portería!
 d||¡Esa cancha es tan larga que se ve la curvatura de la Tierra!
 d||¡Subtitulado! ¡Doblado! ¡LOS DOS! ¡AL MISMO TIEMPO!
 d||¡La voz de Goku en latino me crió! ¡Gracias, Mario Castañeda!
@@ -36,44 +36,44 @@ d||¡One Piece pasa de los MIL capítulos! ¡Nos vemos en tres años!
 d||¿Que por dónde empiezas One Piece? ¡Por renunciar al trabajo!
 d||¡El manga es mejor! ¡No lo he leído! ¡PERO ES MEJOR!
 d||¡Ese villano mató a miles! ¡Pero es GUAPO! ¡Lo perdono!
-d||¡Se quitó las pesas! ¡¡SE QUITÓ LAS PESAS!!
+d|ANIME37|¡Se quitó las pesas! ¡¡SE QUITÓ LAS PESAS!!
 d||¡Explica su técnica en plena pelea! ¡Qué educado!
-d||¡Esta no es mi forma final! ¡Falta mi forma esponjada!
+d|ANIME39|¡Esta no es mi forma final! ¡Falta mi forma esponjada!
 d||¡Mi waifu es la señora que me da croquetas!
 d||¡NANI?! No sé qué dije, ¡pero lo dije con el corazón!
 d||¡Sugoi! ¡Kawaii! ¡Arigato! ¡Listo, ya sé japonés!
 d||¡Mínimo tres capítulos antes de juzgar! ¡O doscientos!
-d||¡No estoy llorando! ¡Son las cebollas ninja!
+d|ANIME44|¡No estoy llorando! ¡Son las cebollas ninja!
 d||¡Final abierto! ¡¡MI CORAZÓN TAMBIÉN!!
 d||¿Segunda temporada? ¡Anunciada! ¿Fecha? ¡JAJAJA! …¿fecha?
 n||¡Son las tres de la mañana! ¡HORA PERFECTA PARA 24 CAPÍTULOS!
-n||¡Los gatos vemos de noche! ¡Tú no! ¡Duérmete! ¡O ponle otro!
+n|ANIME48|¡Los gatos vemos de noche! ¡Tú no! ¡Duérmete! ¡O ponle otro!
 n||¡Hasta Goku duerme! ¡Bueno, entrena! ¡Mal ejemplo!
 z||¿Hola? ¿HOLA? ¡¿ERES TÚ EL DEL RELLENO?!
 d||¡¡RE:ZERO!! ¡¡PEAK FICTION!! ¡¡NO ACEPTO PREGUNTAS!!
-d||¡Subaru salió por unas papas y acabó en OTRO MUNDO! ¡Yo no salgo!
-d||¡E-M-T! ¡EMILIA-TAN ES UN ÁNGEL! ¡Dilo conmigo! ¡E-M-T!
-d||¿Quién es Rem? …¡¿CÓMO QUE QUIÉN ES REM?! ¡¡FUERA DE MI CASA!!
+d|ANIME52|¡Subaru salió por unas papas y acabó en OTRO MUNDO! ¡Yo no salgo!
+d|ANIME53|¡E-M-T! ¡EMILIA-TAN ES UN ÁNGEL! ¡Dilo conmigo! ¡E-M-T!
+d|ANIME54|¿Quién es Rem? …¡¿CÓMO QUE QUIÉN ES REM?! ¡¡FUERA DE MI CASA!!
 d||¡El capítulo 18! ¡Desde cero! ¡¡Yo también lloré DESDE CERO!!
 d||¡Él le abrió su corazón a Rem! ¡Y dijo "amo a Emilia"! ¡¡SUBARU!!
-d||¡Mi cerebro… TIEMBLA! ¡TIEMBLA! ¡¡TIEMBLAAA!!
+d|ANIME57|¡Mi cerebro… TIEMBLA! ¡TIEMBLA! ¡¡TIEMBLAAA!!
 d||¡Eres un PEREZOSO! ¡Lo dice Betelgeuse! ¡Yo también, soy gata!
 d|manos|¡Puedo volver de la muerte! ¡Pero si lo cuento, me…! ¡¡AY, MI CORAZÓN!!
 d||¡Yo tengo siete vidas! ¡Subaru: "principiante"!
 d||¡Beako esperó cuatrocientos años! ¡Tú no esperas ni el opening, supongo!
-d||¡Nunca, NUNCA aceptes el té de Echidna! ¡No preguntes de qué es!
+d|ANIME62|¡Nunca, NUNCA aceptes el té de Echidna! ¡No preguntes de qué es!
 d||¡Otto le dio un puñetazo de AMISTAD! ¡El mejor golpe del anime!
-d||¡El Gran Conejo! ¡Tan esponjadito! ¡¡CORRE!!
+d|ANIME64|¡El Gran Conejo! ¡Tan esponjadito! ¡¡CORRE!!
 d||¡Regulus lleva media hora hablando de SUS DERECHOS! ¡¡YA CÁLLATE!!
 d||¡En la torre, Subaru olvidó a Subaru! ¡¡LEÍ ESO CON UNA ALMOHADA ENCIMA!!
-d||¡Reid te gana con unos PALILLOS! ¡Yo ni el sushi agarro!
+d|ANIME67|¡Reid te gana con unos PALILLOS! ¡Yo ni el sushi agarro!
 d||¡Shaula lo esperó siglos! ¡"¡Maestro!"! ¡¡NO ME HABLES DEL FINAL!!
-d||¡Natsumi Schwartz conquistó una ciudad CON PELUCA! ¡¡REINA!!
+d|ANIME69|¡Natsumi Schwartz conquistó una ciudad CON PELUCA! ¡¡REINA!!
 d||¡Rem despertó! ¡¡Y LE ROMPIÓ LOS DEDOS!! ¡El amor es hermoso!
 d||¡Emilia! ¡Rem! ¡NO ME HAGAS ELEGIR! …¡Puck! ¡Es gato!
 d||¡Betelgeuse se come los dedos! ¡Y yo aquí con mis croquetas!
 d||¡Te amo, te amo, te amo! …¡Satella, suéltale el corazón!
-d||¡"¡Elígeme, Betty!"! ¡¡Y ELLA LE DIO LA MANO!! ¡¡NOOO, MIS OJOS!!
+d|ANIME74|¡"¡Elígeme, Betty!"! ¡¡Y ELLA LE DIO LA MANO!! ¡¡NOOO, MIS OJOS!!
 d||¡Se salta el opening para darte más historia! ¡SOLO A ÉL SE LO PERDONO!
 d||¿Ya viste el anime? ¡Ahora las novelas! ¡Nos vemos el próximo año!
 d||¡En la novela sufre MÁS! ¡¿Cómo que MÁS?! ¡¡SÍ, MÁS!!
@@ -86,34 +86,34 @@ d||Correcta. Le sobran dos horas… y los actores.
 d|padrino|Le haré una oferta que no podrá rechazar: apáguela.
 d||Vienes a mi casa… y me pides una película doblada.
 d||Deja el arma. Toma los cannoli. Y baja el volumen.
-d||El gato de El Padrino era callejero. El mejor actor de la escena.
+d|MOVIES5|El gato de El Padrino era callejero. El mejor actor de la escena.
 d||El Padrino III. No hablamos de eso en esta familia.
-d||"Luke, yo soy tu padre." Nadie dijo eso. Dijo "No, yo soy tu padre". De nada.
-d||En Casablanca nadie dice "Tócala otra vez, Sam". Llevo años sufriéndolo.
-d||Eres un mago, Harry. Lástima de guion.
+d|MOVIES7|"Luke, yo soy tu padre." Nadie dijo eso. Dijo "No, yo soy tu padre". De nada.
+d|MOVIES8|En Casablanca nadie dice "Tócala otra vez, Sam". Llevo años sufriéndolo.
+d|MOVIES9|Eres un mago, Harry. Lástima de guion.
 d||Harry Potter: ocho películas para que nadie revise el diario.
 d||Mis favoritos son los Slytherin. Al menos se visten bien.
-d||Diez puntos menos para Gryffindor. Por hacer ruido con la bolsa.
+d|MOVIES12|Diez puntos menos para Gryffindor. Por hacer ruido con la bolsa.
 d||Después de tanto tiempo… ¿siguen haciendo secuelas? Siempre.
-d||Cabían los dos en la puerta. No pienso discutirlo.
+d|MOVIES14|Cabían los dos en la puerta. No pienso discutirlo.
 d|titanic|Titanic. Tres horas y se hunde. Lo decía el título.
 d||Un anillo, tres películas, diecisiete finales.
-d||No puedes pasar… sin silenciar el teléfono.
+d|MOVIES17|No puedes pasar… sin silenciar el teléfono.
 d||Las águilas pudieron llevarlos. Shhh. Que no se enteren.
 d||El Retorno del Rey: once Óscar de once. Tolerable.
-d||La vida es como una caja de chocolates. Alguien ya se comió el bueno.
+d|MOVIES20|La vida es como una caja de chocolates. Alguien ya se comió el bueno.
 d||Corre, Forrest. Corre lejos de esta secuela.
 d||La primera regla del club: no contar el final.
-d||Veo gente muerta… de aburrimiento. En la tercera fila.
-d||"Volveré", dijo. Seis películas. Ya nos dimos cuenta.
-d||Houston, tenemos un problema: el tercer acto.
-d||Vamos a necesitar un bote más grande. Y un guionista.
+d|MOVIES23|Veo gente muerta… de aburrimiento. En la tercera fila.
+d|MOVIES24|"Volveré", dijo. Seis películas. Ya nos dimos cuenta.
+d|MOVIES25|Houston, tenemos un problema: el tercer acto.
+d|MOVIES26|Vamos a necesitar un bote más grande. Y un guionista.
 d||El tiburón mecánico no servía. Por eso casi no sale. Por eso es buena.
 d||Parque Jurásico: ¿qué podía salir mal? Seis secuelas.
-d||¿Por qué tan serio? Porque pagué la entrada completa.
+d|MOVIES29|¿Por qué tan serio? Porque pagué la entrada completa.
 d||Inception. La entendí. (No la entendí.)
-d||Un sueño dentro de un sueño. Yo tuve uno en la segunda hora.
-d||Rápidos y Furiosos. Empezaron robando DVD. Fueron al espacio.
+d|MOVIES31|Un sueño dentro de un sueño. Yo tuve uno en la segunda hora.
+d|MOVIES32|Rápidos y Furiosos. Empezaron robando DVD. Fueron al espacio.
 d||"Familia." Ahí está todo el guion. Se lo resumí.
 d||¿Basada en hechos reales? El hecho real es que hay un carro.
 d||El libro es mejor. No lo leí. Pero lo digo despacio.
@@ -123,22 +123,22 @@ d||La película la ve cualquiera. Yo leo los créditos.
 d||¿Remake? Qué original. Literalmente, no.
 d||Ese giro lo vi venir desde el tráiler. El tráiler lo contó todo.
 d||Suena un violín. Alguien va a morir. Predecible.
-d||No bajes al sótano. …Bajó al sótano.
+d|MOVIES42|No bajes al sótano. …Bajó al sótano.
 d||Terror: cinco amigos, una cabaña y cero neuronas.
 d||¿Palomitas? Yo solo consumo cine. …¿Tienen mantequilla?
-d||La vi en versión del director. Cuatro horas. El director necesita amigos.
+d|MOVIES45|La vi en versión del director. Cuatro horas. El director necesita amigos.
 d||Toy Story, 1995: el primer largo hecho todo por computadora. Lloré. No lo repita.
 n||A esta hora solo ven cine los vampiros y los críticos. ¿Cuál es usted?
 n||Empezar una de tres horas a las dos de la mañana. Eso sí es terror.
-n||Fundido a negro. Es decir: váyase a dormir.
+n|MOVIES49|Fundido a negro. Es decir: váyase a dormir.
 z||Plano fijo. Sin diálogo. Diez minutos. Por fin, cine de autor.
-d||Ganó La La Land. No, ganó Moonlight. Revisen el sobre antes de hablar.
-d||DiCaprio peleó con un oso para ganar un Óscar. Yo peleo con el control.
+d|MOVIES51|Ganó La La Land. No, ganó Moonlight. Revisen el sobre antes de hablar.
+d|MOVIES52|DiCaprio peleó con un oso para ganar un Óscar. Yo peleo con el control.
 d||"Con ustedes, Adele Dazeem." Travolta, 2014. El mejor guion de esa noche.
 d||¡No la golpeé! ¡No lo hice! …Ah, hola, Mark. The Room. Cine puro.
 d||¡Me estás destrozando, Lisa! …Shakespeare jamás se atrevió.
 d||"Es hora de morbiar." Nadie lo dijo en la película. Una pena.
-d||¡Las abejas no! ¡LAS ABEJAS NO! …Nicolas Cage. Método puro.
+d|MOVIES57|¡Las abejas no! ¡LAS ABEJAS NO! …Nicolas Cage. Método puro.
 d||Goncharov, de Scorsese, 1973. No existe. Aun así la vi. Magistral.
 d||El primer Sonic tenía dientes humanos. Yo no he vuelto a dormir igual.
 d||A Superman le borraron el bigote por computadora. Lo borraron mal.
@@ -147,12 +147,12 @@ d||El Batman con pezones. 1997. Hay trajes que no se perdonan.
 d||Barbie y Oppenheimer el mismo día. Lloré en las dos. En la equivocada.
 d||El balde de palomitas de Dune. No haré comentarios. Hay niños.
 d||Cats. La vi completa. Exijo una disculpa por escrito.
-d||Sharknado. Un tornado. Con tiburones. Por fin alguien con visión.
+d|MOVIES66|Sharknado. Un tornado. Con tiburones. Por fin alguien con visión.
 d||Aragorn pateó un casco y se rompió dos dedos. Ese grito es real. Oficio.
 d||Shrek compitió en Cannes. El ogro. En Cannes. Y lo merecía.
 d||Jessica, hija única, Illinois, Chicago… Ya se le pegó. De nada.
 d||"Rosebud." Dos horas para eso. …Y qué dos horas.
-d||¿Pastilla roja o azul? A mi edad, las dos, y después de comer.
+d|MOVIES71|¿Pastilla roja o azul? A mi edad, las dos, y después de comer.
 d||¡Torito! …No me hable de Pepe el Toro. Se me metió un foco en el ojo.
 d||Cantinflas habló diez minutos y no dijo nada. Hoy se llama pódcast.
 d||Michael Bay: explota el auto, explota el puente, explota la trama.
@@ -165,36 +165,36 @@ d||Solo termino la temporada. ¿Cuál? Todas.
 d|invierno|Se avecina el invierno… y yo sin cobija… zzz.
 d||Invierno, dragones, y luego… la octava. No, no quiero hablar.
 d||Yo no estoy en peligro. Yo soy el que no ha dormido.
-d||Di mi nombre. …No, en serio, ya no me acuerdo.
+d|SERIES8|Di mi nombre. …No, en serio, ya no me acuerdo.
 d||En Breaking Bad, la mercancía azul era dulce. Yo necesito café.
 d||¡Estábamos en un descanso! …Yo quiero un descanso… zzz.
 d||¿Cómo te va?… A mí, mal. No dormí.
 d||Dunder Mifflin, habla… zzz… ¡PAPEL! ¡Vendemos papel!
 d||Eso fue lo que ella… zzz… ¿qué estaba diciendo?
-d||¡Bazinga!… No sé por qué me reí. Llevo tres días despierto.
-d||Luz verde: baila. Luz roja: me quedo dormido parado.
+d|SERIES14|¡Bazinga!… No sé por qué me reí. Llevo tres días despierto.
+d|SERIES15|Luz verde: baila. Luz roja: me quedo dormido parado.
 d||Mañana es miércoles y vestimos… ¿hoy qué día es?
-d||Las luces de Navidad me están hablando… Ah, no. Es el router.
+d|SERIES17|Las luces de Navidad me están hablando… Ah, no. Es el router.
 d||Amigos no mienten. …Dije que era el último. Mentí.
-d||Un Demogorgon. Ah, no. Es mi ropa en la silla.
-d||¡Bella ciao, bella ciao!… zzz… ciao, ciao.
+d|SERIES19|Un Demogorgon. Ah, no. Es mi ropa en la silla.
+d|SERIES20|¡Bella ciao, bella ciao!… zzz… ciao, ciao.
 d||El plan del Profesor era perfecto. El mío era dormir ocho horas.
 d||Nunca es lupus… Es falta de sueño, doctor.
 d||Este es el camino… ¿a la cama? No. Al siguiente episodio.
 d||¿Lost? Sí, yo también estoy perdido. Desde la temporada tres.
-d||¡Hay que volver a la isla! …o a la cama… zzz.
-d||Zombis: caminan lento, ojeras, gruñen. Oye, soy yo.
+d|SERIES25|¡Hay que volver a la isla! …o a la cama… zzz.
+d|SERIES26|Zombis: caminan lento, ojeras, gruñen. Oye, soy yo.
 d||Fue sin querer queriendo… ver ocho capítulos.
 d||Se me chispoteó… el sueño. Se me fue hace dos días.
-d||¡Marimar! ¡Aú!… Perdón, me salió la abuela.
-d||Soy tu gemelo malvado. No, espera, eso fue ayer. En la novela.
+d|SERIES29|¡Marimar! ¡Aú!… Perdón, me salió la abuela.
+d|SERIES30|Soy tu gemelo malvado. No, espera, eso fue ayer. En la novela.
 d||El protagonista tiene amnesia. Yo también. ¿Qué serie es esta?
 d||Doramas: dieciséis episodios para un beso. Y yo ahí, firme.
 d||Se tomaron de la mano en el episodio doce… ¡GRITÉ!
-d||"Anteriormente…" Gracias. No me acordaba de nada.
+d|SERIES34|"Anteriormente…" Gracias. No me acordaba de nada.
 d||¿Saltar intro? Yo me salto la cena.
-d||Tengo una teoría. Tengo un pizarrón. Tengo hilo rojo. No tengo sueño.
-d||La cancelaron. En lo mejor. Llevo el luto en las ojeras.
+d|SERIES36|Tengo una teoría. Tengo un pizarrón. Tengo hilo rojo. No tengo sueño.
+d|SERIES37|La cancelaron. En lo mejor. Llevo el luto en las ojeras.
 d||¿El final? Malo. ¿La vería otra vez? Ya voy en la dos.
 d||El episodio dura cuarenta minutos. Mi siesta, tres segundos… zzz.
 d||Yo no veo series. Las series me ven a mí… zzz.
@@ -205,104 +205,104 @@ d||¿Spoiler? Al final… zzz… y por eso era su hermano.
 d||Piloto lento. "Mejora en la cuatro." Eso son veinte horas. Dale.
 d||Café, ojeras y fe. Mi santísima temporada.
 n||Son las tres. Si duermo ya, son cuatro horas. Si no… son ocho episodios.
-n||Ya canta un pájaro. Ponle pausa al pájaro.
+n|SERIES48|Ya canta un pájaro. Ponle pausa al pájaro.
 n||Vete a dormir. Uno de los dos tiene que lograrlo.
 z||zzz… zzz… ¡NO ESTABA DORMIDO! Descansaba los ojos.
-d||Un vaso de café en Winterfell. Lo entiendo. Yo tampoco lo suelto.
-d||¡PIVOTE! ¡PIVOTE! ¡PIVOOOTE!… Así subí el sillón donde no duermo.
+d|SERIES51|Un vaso de café en Winterfell. Lo entiendo. Yo tampoco lo suelto.
+d|SERIES52|¡PIVOTE! ¡PIVOTE! ¡PIVOOOTE!… Así subí el sillón donde no duermo.
 d|pizza|Aventó la pizza y se quedó en el techo. A la primera toma. Yo ni el sueño.
-d||Un episodio entero persiguiendo una mosca. Yo lo vi. Yo ERA la mosca.
+d|SERIES54|Un episodio entero persiguiendo una mosca. Yo lo vi. Yo ERA la mosca.
 d||Ozymandias. Diez de diez. …Abrázame.
-d||¿Una boda en Juego de Tronos? ¡Qué bonito! …zzz… ¡¡CIERREN LAS PUERTAS!!
+d|SERIES56|¿Una boda en Juego de Tronos? ¡Qué bonito! …zzz… ¡¡CIERREN LAS PUERTAS!!
 d||Hodor. …No puedo. Ya no puedo ver una puerta.
 d||No sabes nada, Jon Snow. Yo tampoco. Llevo tres días despierto.
 d||4, 8, 15, 16, 23, 42. Las horas que llevo sin dormir. En ese orden.
-d||¿Un oso polar en una isla tropical? Tranqui, lo explican. …¿Lo explicaron?
+d|SERIES60|¿Un oso polar en una isla tropical? Tranqui, lo explican. …¿Lo explicaron?
 d||Nueve temporadas para conocer a la madre. La mía ya me apagó el módem.
 d||Dexter terminó de leñador. No pregunten. Yo todavía pregunto.
-d||¡Maldita lisiada!… Perdón. Soñé que era Soraya Montenegro.
-d||Me dio un airecito en la cara… ¿La Rosa de Guadalupe? No, el ventilador.
+d|SERIES63|¡Maldita lisiada!… Perdón. Soñé que era Soraya Montenegro.
+d|SERIES64|Me dio un airecito en la cara… ¿La Rosa de Guadalupe? No, el ventilador.
 d||¡No contaban con mi astucia!… Conté ovejas. Tampoco contaban.
 d||¡Síganme los buenos!… a la cama… zzz… no, a la temporada dos.
 d||Y soy rebeeelde… cuando no sigo a los demás… y no me duermo.
 d||Betty era la única que trabajaba en Ecomoda. Yo soy el único despierto.
 d||¡No! ¡Dios, por favor, no! ¡Noooo!… Se acabó la temporada.
-d||¡PARKOUR!… Me caí de la cama. Bueno, del sillón.
+d|SERIES70|¡PARKOUR!… Me caí de la cama. Bueno, del sillón.
 d||Seis temporadas y una película… y ni así dormí.
-d||Luché con una galleta y una aguja. Me tocó el paraguas… zzz… eliminado.
+d|SERIES72|Luché con una galleta y una aguja. Me tocó el paraguas… zzz… eliminado.
 d||¡Sí, chef! ¡Oído, chef!… Es cereal. Son las cuatro.
 d||La verdad está ahí afuera. Yo hace una semana que no salgo.
 d||Sherlock contó los escalones de Baker Street: 17. Yo conté mis horas: cero.
 @SPORTS
 d||¡¡PERO SI ERA PENAL!! ¡¡ÁRBITRO, CÓMPRATE UNOS LENTES!!
 d||¡¡NO ERA PENAL!! ¡Dos mil catorce! ¡¡NO LO SUPERO!!
-d||¡Robben sigue cayéndose! ¡TODAVÍA NO TOCA EL PASTO!
-d||¿Y si sí? ¿Y SI SÍ? …Y no. ¡¡Y NO!!
+d|SPORTS3|¡Robben sigue cayéndose! ¡TODAVÍA NO TOCA EL PASTO!
+d|SPORTS4|¿Y si sí? ¿Y SI SÍ? …Y no. ¡¡Y NO!!
 d||¿Y si sí? ¡PERO EN EL 2030! ¡¡AHORA SÍ!!
-d||¡¡DOS A TRES!! ¡¡CONTRA INGLATERRA!! ¡¡EN MI CASA!!
+d|SPORTS6|¡¡DOS A TRES!! ¡¡CONTRA INGLATERRA!! ¡¡EN MI CASA!!
 d||¡Tenían DIEZ! ¡¡DIEZ JUGADORES!! ¡¿QUÉ MÁS QUERÍAN?!
 d||¡Bellingham, 36 y 38! ¡¡NI AL BAÑO ME DIO TIEMPO!!
 d||¡Quiñones al 42! ¡Ahí yo ya estaba comprando boletos para la final!
 d||¡Raúl al 69, de penal! ¡LLORÉ, GRITÉ Y ABRACÉ AL VECINO!
 d||¡Kane la metió de penal! ¡Los penales solo me gustan de ida!
-d||¡Hasta el cielo avisó! ¡Una tormenta! ¡¡Y NO HICIMOS CASO!!
+d|SPORTS12|¡Hasta el cielo avisó! ¡Una tormenta! ¡¡Y NO HICIMOS CASO!!
 d||Llegamos al quinto partido. Cambiaron el formato. ¡¡PERO LLEGAMOS!!
 d||¡El Azteca, tres Mundiales! ¡Yo, tres infartos!
 d||¡Yo ya tenía el día libre para la final! ¡LO TUVE QUE TRABAJAR!
-d||¡No me canten Hey Jude! ¡¡NO ME LA CANTEN!!
-d||No lloro. Es sudor. De los ojos. ¡¿ALGÚN PROBLEMA?!
+d|SPORTS16|¡No me canten Hey Jude! ¡¡NO ME LA CANTEN!!
+d|SPORTS17|No lloro. Es sudor. De los ojos. ¡¿ALGÚN PROBLEMA?!
 d||¡Jugamos como nunca! ¡¡Y YA SABES CÓMO TERMINA!!
 d||¡Sí se puede! ¡Sí se puede! …¿Sí se puede? ¡QUE ALGUIEN ME CONTESTE!
 d||¡El primer gol de los Mundiales, en 1930! ¡¿A quién?! ¡¡A MÉXICO!!
 d||¡Imaginemos cosas ching…! ¡CHIDAS! ¡Dije CHIDAS! ¡Hay niños!
 d||¡Mano! ¡ESO ES MANO! ¡¡Le pegó en la cara, pero ES MANO!!
-d||¡La mano de Dios! ¡¿Y LA MÍA CUÁNDO?!
+d|SPORTS23|¡La mano de Dios! ¡¿Y LA MÍA CUÁNDO?!
 d|var|¡¡EL VAR!! ¡Cuatro minutos para ver una UÑA adelantada!
-d||¡Fuera de lugar por un pelo! ¡¡QUE SE RAPE!!
-d||¡¿Tres minutos de compensación?! ¡¡SE TIRÓ OCHO EL PORTERO!!
-d||¡Levántate, que ni te tocó! ¡Le dio el viento!
+d|SPORTS25|¡Fuera de lugar por un pelo! ¡¡QUE SE RAPE!!
+d|SPORTS26|¡¿Tres minutos de compensación?! ¡¡SE TIRÓ OCHO EL PORTERO!!
+d|SPORTS27|¡Levántate, que ni te tocó! ¡Le dio el viento!
 d||¡¡PÁSALA!! ¡¡PÁSALA!! …¡¿POR QUÉ LA PASAS?!
-d||¡¡TIRA!! ¡¡TIRAAA!! …¡No, así no!
-d||¡Yo desde el sillón esa la metía! ¡Con la izquierda! ¡Y soy un BALÓN!
+d|SPORTS29|¡¡TIRA!! ¡¡TIRAAA!! …¡No, así no!
+d|SPORTS30|¡Yo desde el sillón esa la metía! ¡Con la izquierda! ¡Y soy un BALÓN!
 d||¡Llevo toda la vida recibiendo patadas! ¡¿Y EL ENOJÓN SOY YO?!
 d||¡Saquen al nueve! ¡Metan al nueve! ¡¿Quién sacó al nueve?!
 d||¡Ese técnico no sabe! ¡Yo tengo once cambios y un plan!
 d||¡La tenía, era suya, y LA DEJÓ IR! ¡¡LA DEJÓ IR!!
-d||¡¡GOOOOOL!! …¡¿CÓMO QUE REPETICIÓN?!
+d|SPORTS35|¡¡GOOOOOL!! …¡¿CÓMO QUE REPETICIÓN?!
 d||¡El vecino gritó gol antes! ¡¡MI SEÑAL VA ATRASADA!!
 d||¡Este año sí! ¡Lo digo desde hace veinte! ¡¡PERO ESTE SÍ!!
 d||¡Cruz Azul! ¡La cruzazuleó! ¡Ya hasta es verbo!
 d||¡El clásico no se juega, se GANA! ¡O se apaga la tele!
-d||¡Rocky subió esas escaleras! ¡Yo no subo ni al segundo piso!
+d|SPORTS40|¡Rocky subió esas escaleras! ¡Yo no subo ni al segundo piso!
 d||¡¡ADRIAAAN!! …¡No es futbol, pero QUÉ PELEA!
-d||¡Doscientas vueltas a la izquierda! ¡¡QUE ALGUIEN LES DIGA!!
-d||¡¿Golf?! ¡SHHH! ¡¡YO NO SÉ HABLAR BAJITO!!
+d|SPORTS42|¡Doscientas vueltas a la izquierda! ¡¡QUE ALGUIEN LES DIGA!!
+d|SPORTS43|¡¿Golf?! ¡SHHH! ¡¡YO NO SÉ HABLAR BAJITO!!
 d||¡En el tenis "amor" es CERO! ¡¡COMO MI VIDA!!
 d||¡Tres strikes y fuera! ¡Yo con uno ya aventé el control!
-d||¡Estoy TRANQUILO! ¡¡ESTA ES MI CARA DE TRANQUILO!!
+d|SPORTS46|¡Estoy TRANQUILO! ¡¡ESTA ES MI CARA DE TRANQUILO!!
 n||¡Son las tres! ¡¿Quién juega a esta hora?! ¡…¿Y CÓMO VAN?!
-n||¡A la banca! ¡¡A DORMIR!! ¡Es cambio táctico!
+n|SPORTS48|¡A la banca! ¡¡A DORMIR!! ¡Es cambio táctico!
 n||Shhh… gritaré bajito… (gol)… ¡¡PERDÓN, NO PUEDO!!
 z||¡¿SIGUES VIVO?! ¡¡MÉDICO!! ¡¡QUE ENTRE EL MÉDICO!!
 d|lewandowski|¡¡LEWANDOWSKI!! ¡CINCO GOLES EN NUEVE MINUTOS! ¡Y ENTRÓ DE CAMBIO!
 d||¡Cinco en nueve minutos! ¡La cara de Guardiola! ¡¡ESA CARA!!
 d||¡Siete a uno! ¡¡SIETE!! ¡Yo fui por un refresco y ya iban cinco!
-d||¡Zidane! ¡La final! ¡El CABEZAZO! ¡¡Y NO ERA AL BALÓN!!
-d||¡Suárez MORDIÓ a Chiellini! ¡¿QUÉ, NO HABÍA CENADO?!
+d|SPORTS54|¡Zidane! ¡La final! ¡El CABEZAZO! ¡¡Y NO ERA AL BALÓN!!
+d|SPORTS55|¡Suárez MORDIÓ a Chiellini! ¡¿QUÉ, NO HABÍA CENADO?!
 d||¡¡AGÜEROOOO!! ¡93 con 20! ¡¡TODAVÍA NO RECUPERO LA VOZ!!
 d||¡Leicester campeón! ¡Pagaba CINCO MIL A UNO! ¡¡Y YO SIN UN PESO!!
 d||¡Tres a cero al descanso en Estambul! ¡¿Y QUIÉN GANÓ?! ¡¡LIVERPOOL!!
 d||¡Seis a uno! ¡La remontada! …¡Dos a ocho! ¡¡ESA NO LA PRESUMEN!!
-d||¡Higuita, el ESCORPIÓN, en Wembley! ¡¡EN WEMBLEY, SEÑORES!!
+d|SPORTS60|¡Higuita, el ESCORPIÓN, en Wembley! ¡¡EN WEMBLEY, SEÑORES!!
 d||¡La Cuauhtemiña! ¡Se la guardó en los tobillos y BRINCÓ! ¡Patrimonio!
 d||¡Memo Ochoa contra Brasil! ¡¡TENÍA SEIS DEDOS Y CUATRO BRAZOS!!
 d||¡Jorge Campos! ¡Portero, delantero y MARCATEXTOS!
 d||¡La tijera de Negrete en el 86! ¡¡ENMÁRQUENLA!!
-d||¡El Chucky a Alemania! ¡¡TEMBLÓ!! ¡¡HASTA LOS SISMÓGRAFOS!!
+d|SPORTS65|¡El Chucky a Alemania! ¡¡TEMBLÓ!! ¡¡HASTA LOS SISMÓGRAFOS!!
 d||¡Coreano! ¡Hermano! ¡¡YA ERES MEXICANO!!
 d||¡Moisés Muñoz! ¡El PORTERO! ¡En la final! ¡Minuto 93! ¡Perdón, Cruz Azul!
 d||¡El pulpo Paul acertó OCHO DE OCHO! ¡¡Y YO NI UNA EN LA QUINIELA!!
-d||¡¡BZZZZZ!! ¡¿Te acuerdas de las vuvuzelas?! ¡¡YO NUNCA LAS OLVIDÉ!!
+d|SPORTS69|¡¡BZZZZZ!! ¡¿Te acuerdas de las vuvuzelas?! ¡¡YO NUNCA LAS OLVIDÉ!!
 d||"¿Qué mirás, bobo? ¡Andá pa'llá!" ¡¡ESO ES POESÍA!!
 d||¡Gerrard, no te resbales! …¡¡NO!!
 d||¡Tyson le mordió la OREJA! ¡¿POR QUÉ TODOS TIENEN HAMBRE?!
@@ -312,43 +312,43 @@ d||¡Checo aguantó a Hamilton! ¡¡"CHECO ES UNA LEYENDA"!! ¡¡YA LO SABÍA!!
 @KIDS
 d||¡Hola, amiguitos! ¿Quién quiere cantar? …otra vez. Ayuda.
 d||¡A contar! ¡Uno, dos, tres…! …días sin silencio.
-d||¿Quién vive en una piña debajo del mar? …Alguien sin renta. Qué envidia.
+d|KIDS3|¿Quién vive en una piña debajo del mar? …Alguien sin renta. Qué envidia.
 d||¡Estoy listo! ¡Estoy listo! …No estoy listo.
-d||¡Libre soy! ¡Libre soy! …No lo soy. Tengo contrato.
-d||¿Y si hacemos un muñeco? …Vamos en la vuelta doscientos.
-d||¡Hakuna Matata! Sin preocuparse… ¿Cómo se hace eso?
+d|KIDS5|¡Libre soy! ¡Libre soy! …No lo soy. Tengo contrato.
+d|KIDS6|¿Y si hacemos un muñeco? …Vamos en la vuelta doscientos.
+d|KIDS7|¡Hakuna Matata! Sin preocuparse… ¿Cómo se hace eso?
 d||¡Mufasa está bien! ¡Está descansando! …No me preguntes más.
 d||¡A Bambi le va muy bien! …No veas el principio.
-d||¡Al infinito y más allá! …Llévame contigo, Buzz.
+d|KIDS10|¡Al infinito y más allá! …Llévame contigo, Buzz.
 d||¡Yo soy tu amigo fiel! …Hasta que cumplas doce. Lo entiendo.
 d||¿La escena del horno en Toy Story 3? ¡Cosa de niños! …Tiemblo.
 d|globos|¡Vamos a ver Up! ¡Globitos! …Los primeros diez minutos, tú solo.
 d||¡Sigue nadando, sigue nadando! …Ya me cansé, Dory.
-d||¡Encontramos a Nemo! …¿Alguien me busca a mí?
+d|KIDS15|¡Encontramos a Nemo! …¿Alguien me busca a mí?
 d||¡Recuérdame! …Coco. Estoy bien. Es alergia.
 d||¡No se habla de Bruno! …Yo sí quiero hablar. Con alguien. Con quien sea.
 d||¡El ciclo sin fin! …Así le digo a esta canción.
 d||¡Baby shark, tu-tu-tu…! …Está en mis sueños.
 d||¡El patio de mi casa es particular! …El mío no tiene salida.
-d||¡Un elefante se balanceaba! …Va el elefante nueve mil.
-d||¡Pin Pon es un muñeco! …Él sí se puede lavar la cara e irse.
+d|KIDS21|¡Un elefante se balanceaba! …Va el elefante nueve mil.
+d|KIDS22|¡Pin Pon es un muñeco! …Él sí se puede lavar la cara e irse.
 d||¡Los pollitos dicen pío, pío, pío! …Los osos decimos "auxilio".
-d||¡Hoy aprendemos los colores! ¡Rojo! ¡Azul! …Gris, como mi lunes.
+d|KIDS24|¡Hoy aprendemos los colores! ¡Rojo! ¡Azul! …Gris, como mi lunes.
 d||¡Compartir es vivir! …¿Alguien comparte un café?
 d||¡Lávate los dientes! ¡Di por favor! …Por favor, sáquenme.
-d||¡Dora, ahí está el puente! …Detrás de ti. DETRÁS DE TI.
+d|KIDS27|¡Dora, ahí está el puente! …Detrás de ti. DETRÁS DE TI.
 d||¿Dónde está la pista? …¿Dónde está mi juventud?
-d||¡Zorro, no te lo lleves! …Llévate este disco, mejor.
+d|KIDS29|¡Zorro, no te lo lleves! …Llévate este disco, mejor.
 d||¡Bluey dura siete minutos! …Y me hace llorar en cinco.
-d||¡Peppa salta en los charcos! …Yo lloro en ellos.
+d|KIDS31|¡Peppa salta en los charcos! …Yo lloro en ellos.
 d||¡El oso come miel! ¡Qué rico! …Como mis emociones.
 d||¡Winnie Pooh no usa pantalón! ¡Yo tampoco! …Nadie dice nada.
 d||¡Ricitos de Oro se comió mi sopa! …Y no pagó.
-d||¡Abracito de oso! …No me sueltes todavía.
+d|KIDS35|¡Abracito de oso! …No me sueltes todavía.
 d||¡Aplaudan todos! …¿Hola? ¿Todos?
 d||¡Tengo diez deditos! …Y con todos señalo la salida.
 d||¡Si estás feliz, aplaude ya! …No aplaudí. ¿Notaste?
-d||¡Hora de jugar a las escondidas! …Por favor, que no me encuentren.
+d|KIDS39|¡Hora de jugar a las escondidas! …Por favor, que no me encuentren.
 d||¡Cinco minutitos más! …Dijeron eso en 2019.
 d||¡La sirenita dio su voz! …La mía también se fue. De cantar.
 d||¡Shrek vive solo en un pantano! ¡Qué feo! …Qué paz.
@@ -357,33 +357,33 @@ d||¡Todo es increíble! …Eso dice el papel que me dieron.
 d||¡Pregúntale a mamá! …Yo no tengo autorización.
 d||¡Hoy hace un día precioso! …Eso me cuentan. Vivo en esta esquina.
 n||¡Los niños ya están dormidos! …Ahora sí. Hablemos.
-n||¡Buenas noches, amiguitos! …¿Me dejan la luz prendida?
+n|KIDS48|¡Buenas noches, amiguitos! …¿Me dejan la luz prendida?
 n||Duérmete, niño, duérmete ya… …Lo digo en serio. Ya.
 z||¿Se fueron todos? …Qué silencio. Qué hermoso silencio.
 d||¿La mayonesa es un instrumento? …No, Patricio. La mayonesa no.
-d||¿CHOCOLATES? ¿Dijiste CHOCOLATES? …Así me despierto cada mañana.
+d|KIDS52|¿CHOCOLATES? ¿Dijiste CHOCOLATES? …Así me despierto cada mañana.
 d||¡Mi pierna! …Siempre es la pierna, Fred. Te entiendo.
 d||¡¿Están listos, chicos?! …No, capitán. No lo estoy.
-d||¡El sol de los Teletubbies era un bebé! …Ya paga renta.
+d|KIDS55|¡El sol de los Teletubbies era un bebé! …Ya paga renta.
 d||¡Otra vez, otra vez! …Eso decían los Teletubbies. Y mi jefe.
 d||¡Te quiero yo, y tú a mí! …Barney, dejaste de llamar.
 d||¡La catafixia! …Cambié mi juventud por una sala de tres piezas.
 d||¡Chabelo empezaba tempranito! …Nadie descansaba en domingo.
-d||¡El ratón vaquero sacó sus pistolas! …Yo, mi carta de renuncia.
+d|KIDS60|¡El ratón vaquero sacó sus pistolas! …Yo, mi carta de renuncia.
 d||¡Una misteriherramienta! …¿Hay alguna para la tristeza?
-d||¡Tu Tamagotchi! …Lleva solo desde 1997. Él se acuerda.
+d|KIDS62|¡Tu Tamagotchi! …Lleva solo desde 1997. Él se acuerda.
 d|furby|¡El Furby habló de noche! …Sin pilas. Sin. Pilas.
 d||¡Seis, sieteee! …No sé qué significa. Ellos tampoco.
 d||¡Un Labubu! ¡Qué sonrisa! …Tiene más dientes que yo descanso.
-d||¡Bananaaa! …Los Minions tienen sindicato. Yo pregunté.
+d|KIDS66|¡Bananaaa! …Los Minions tienen sindicato. Yo pregunté.
 d||¡Es tan esponjosito que me quiero morir! …Sí. Por lo esponjosito.
-d||¡Con cuidado, Artax! ¡Es solo un pantano! …Todos cargamos con eso.
+d|KIDS68|¡Con cuidado, Artax! ¡Es solo un pantano! …Todos cargamos con eso.
 d||¡Mira, el Gigante de Hierro! …"Superman." …Necesito un minuto.
 d||¡Una ratita que cocina en París! …Hasta ella tiene mejor trabajo.
-d||¡Vamos, Power Rangers! …Yo soy el Ranger Beige. Cansado.
+d|KIDS71|¡Vamos, Power Rangers! …Yo soy el Ranger Beige. Cansado.
 d||¡Coraline tiene otra mamá, con botones! …Suena descansado, la verdad.
 d||¡Es la hora de la aventura! …¿Se puede posponer?
-d||¡Scooby-Doo, el monstruo era…! …El casero. Siempre es el casero.
+d|KIDS74|¡Scooby-Doo, el monstruo era…! …El casero. Siempre es el casero.
 d||¡Pingu! ¡Noot, noot! …Es lo más sincero que he oído hoy.
 @LIBRARY
 d||Ajá. Otra peli "para luego". Llevas 83. Yo no digo nada.
@@ -397,25 +397,25 @@ d||Ay, mijo. …Eso es todo. "Ay, mijo."
 d||¿Documental? Los dos sabemos que es para que te crean culto.
 d||La dejaste al minuto doce. Tengo registro de todo.
 d||"Favoritos." Son noventa. Esa palabra no significa lo que crees.
-d||Mi precioso… montón de cosas que nunca verás.
+d|LIBRARY12|Mi precioso… montón de cosas que nunca verás.
 d||Hermione ya habría visto toda la lista. Dos veces.
 d||Biblioteca, sección prohibida: tus gustos de 2014.
-d||Accio, fuerza de voluntad. …No vino. Qué raro.
-d||Que la fuerza te acompañe. A terminar algo.
+d|LIBRARY15|Accio, fuerza de voluntad. …No vino. Qué raro.
+d|LIBRARY16|Que la fuerza te acompañe. A terminar algo.
 d||Hazlo o no lo hagas. No lo "guardes para luego".
-d||Gandalf nunca llega tarde. Tú llevas dos años con esa.
+d|LIBRARY18|Gandalf nunca llega tarde. Tú llevas dos años con esa.
 d||En esta casa se respeta el orden. Tú no eres de esta casa.
 d||Toda la memoria del mundo aquí… y tú buscas la de los tiburones.
-d||Yo guardo secretos. Y pruebas.
-d||Empezaste cinco. Terminaste cero. Matemáticas simples.
+d|LIBRARY21|Yo guardo secretos. Y pruebas.
+d|LIBRARY22|Empezaste cinco. Terminaste cero. Matemáticas simples.
 d||Acumular libros sin leer, en japonés: tsundoku. En español: tú.
-d||La Biblioteca de Alejandría se perdió. La tuya, ojalá.
+d|LIBRARY24|La Biblioteca de Alejandría se perdió. La tuya, ojalá.
 d||¿"Seguir viendo"? Qué optimista el botón.
 d||Vi lo que viste el martes. No hablaremos de eso.
 d||¿"Placer culposo"? Quita lo de placer.
 d||Tu mamá sabe que ves eso. Yo se lo dije con la mirada.
-d||Shhh. …No dijiste nada. Es por si acaso.
-d||Me quité los lentes un segundo. Todo mejoró.
+d|LIBRARY29|Shhh. …No dijiste nada. Es por si acaso.
+d|LIBRARY30|Me quité los lentes un segundo. Todo mejoró.
 d||No estoy enojada. Estoy decepcionada. Es peor.
 d||Con esa lista podrías hacer un festival. Nadie iría.
 d||Clásicos: 14. Vistos: ninguno. Interesante.
@@ -425,73 +425,73 @@ d||Quita alguna. Una. Demuéstrame que puedes.
 d||La borraste… y la volviste a guardar. Lo vi.
 d||Te la recomendó tu ex. Ya puedes soltarla.
 d||Dijiste "este fin de semana". Han pasado muchos.
-d||Conozco relaciones más cortas que esta lista.
-d||Marcada como vista. Dormido no cuenta.
+d|LIBRARY40|Conozco relaciones más cortas que esta lista.
+d|LIBRARY41|Marcada como vista. Dormido no cuenta.
 d||Todo tiene su lugar. El tuyo es el sillón, por lo visto.
 d||¿Qué diría tu abuela? Exacto. Lo mismo que yo.
-d||Ordené todo por fecha. Lloré un poco.
+d|LIBRARY44|Ordené todo por fecha. Lloré un poco.
 d||No, no. Adelante. Agrega otra. Aquí cabe tu vergüenza.
 d||…Esa está buena. Que no se te suba.
 n||Las tres de la mañana. Ajá. Y mañana "no sé por qué estoy cansado".
-n||La biblioteca cierra. Tus ojos también deberían.
+n|LIBRARY48|La biblioteca cierra. Tus ojos también deberían.
 n||Guarda esta para luego: dormir.
-z||Te quedaste viendo la lista. Otra vez. Lo anoto.
-d||Vientos de invierno: esperando desde 2011. Tu lista: igual, pero sin talento.
+z|LIBRARY50|Te quedaste viendo la lista. Otra vez. Lo anoto.
+d|LIBRARY51|Vientos de invierno: esperando desde 2011. Tu lista: igual, pero sin talento.
 d||¿El tercer libro de Kvothe? Ay, mijo. Ese y tu dieta, nunca llegan.
-d||Cien años de soledad. Te perdiste en el segundo Aureliano. Lo sé.
+d|LIBRARY53|Cien años de soledad. Te perdiste en el segundo Aureliano. Lo sé.
 d||En un lugar de la Mancha… Ahí te quedaste. En el renglón uno.
 d||Vine a Comala porque me dijeron que acá vivía… tu fuerza de voluntad.
-d||Gregorio Samsa despertó hecho un insecto. Tú, hecho un desastre.
+d|LIBRARY56|Gregorio Samsa despertó hecho un insecto. Tú, hecho un desastre.
 d||Moby Dick. Dices que la leíste. ¿Cómo se llama el narrador? …Ajá.
-d||Crepúsculo. Equipo Jacob. Te leí la mente. Brillaba.
+d|LIBRARY58|Crepúsculo. Equipo Jacob. Te leí la mente. Brillaba.
 d||¿"Sostente fuerte, mono araña"? Lo guardaste en favoritos. Dos veces.
 d||Cincuenta sombras. Está hasta el fondo. Como si eso la escondiera.
-d||¿Esto te da alegría? Marie Kondo lloraría con esta lista.
-d||Megavideo: 72 minutos y te cortaba. Alguien tenía que ponerte límites.
-d||En Ares buscabas una canción. Bajaste un virus. Tenía tu nombre.
+d|LIBRARY61|¿Esto te da alegría? Marie Kondo lloraría con esta lista.
+d|LIBRARY62|Megavideo: 72 minutos y te cortaba. Alguien tenía que ponerte límites.
+d|LIBRARY63|En Ares buscabas una canción. Bajaste un virus. Tenía tu nombre.
 d||"linkin_park_FINAL.exe". Y le diste doble clic.
 d|casete|En Blockbuster cobraban por no rebobinar. Yo cobraría por cómo eliges.
 d||Debes un recargo en Blockbuster desde 2006. Yo no olvido.
 d||Los discos quemados con plumón. "Pelis varias 3". Así empezó todo.
 d||¿Dónde está el DVD de Shrek 2? En la caja de otra. Como siempre.
-d||Soplarle al cartucho no servía de nada. Como tus propósitos de enero.
+d|LIBRARY69|Soplarle al cartucho no servía de nada. Como tus propósitos de enero.
 d||Alexa ya sabe. Google ya sabe. Yo lo supe primero.
 d||Cuatro estrellas en Letterboxd. La viste viendo el teléfono.
 d||Escribiste una reseña de tres párrafos. De Son como niños 2.
 d||"No es lo que parece." Querido, tengo la hora exacta.
 d||Miranda Priestly diría "eso es todo". Yo ni eso.
-d||La señora McGonagall te vio desde la ventana. Y cerró la cortina.
+d|LIBRARY75|La señora McGonagall te vio desde la ventana. Y cerró la cortina.
 @LIVE
-d||ÚLTIMA HORA: se escapó un… / ¡kilo de tomate y sofreímos! / ¡¡GOOOL!!
-d||El clima de hoy: nublado con… / ¡dos cucharadas de sal! / ¡y ganó Italia!
+d|LIVE1|ÚLTIMA HORA: se escapó un… / ¡kilo de tomate y sofreímos! / ¡¡GOOOL!!
+d|LIVE2|El clima de hoy: nublado con… / ¡dos cucharadas de sal! / ¡y ganó Italia!
 d||¡Y el Óscar es para…! / una licuadora de tres velocidades.
-d||Luis Alberto, estoy esperando un… / ¡tiro de esquina! / ¡de gemelos!
+d|LIVE4|Luis Alberto, estoy esperando un… / ¡tiro de esquina! / ¡de gemelos!
 d||¡No! ¡Tú no eres mi padre! / Soy el pronóstico del tiempo.
 d||¡Tengo que confesarte algo! / Está hecho cien por ciento de algodón.
 d||Doctor, ¿vivirá? / Solo si llama en los próximos diez minutos.
-d||¡Llame ya! / ¡Llame ya! / Señora, deje de llamar.
+d|LIVE8|¡Llame ya! / ¡Llame ya! / Señora, deje de llamar.
 d||¡Y no es todo! / Sí, era todo. Volvemos al estudio.
-d||El león se acerca a su presa… / ¡y la viste de novia! / ¡Qué vestido!
+d|LIVE10|El león se acerca a su presa… / ¡y la viste de novia! / ¡Qué vestido!
 d||La gacela no sospecha que… / ¡le toca pasar al pizarrón!
 d||Precaliente el horno a… / ¡noventa minutos más compensación!
 d||Se bate, se bate… / ¡y se fue de jonrón! / Déjelo enfriar.
-d||Informamos con tristeza que… / ¡¡GANASTE UN AUTO!!
+d|LIVE14|Informamos con tristeza que… / ¡¡GANASTE UN AUTO!!
 d||Tráfico pesado en… / la corte del rey Enrique Octavo.
 d||Señor presidente, ¿qué opina de…? / ¡PIEDRA, PAPEL O TIJERA!
 d||Mañana, lluvias. / Pasado, venganza. / El viernes, gran final.
-d||¡María, no te cases! / ¡Hay ofertas en colchones!
+d|LIVE18|¡María, no te cases! / ¡Hay ofertas en colchones!
 d||Yo soy tu… / ¡proveedor de confianza!
 d||Que la fuerza te… / ¡limpie hasta la grasa más difícil!
 d||Le haré una oferta que no… / ¡incluye baterías!
 d||Harry, eres un… / ¡molde antiadherente de 28 centímetros!
 d||Houston, tenemos un… / ¡dos por uno en pantalones!
 d||Los extraterrestres construyeron… / ¡esta hermosa cocina integral!
-d||¿Fueron los aliens? No digo que sí… / digo que lleva cilantro.
+d|LIVE25|¿Fueron los aliens? No digo que sí… / digo que lleva cilantro.
 d||¡Cien mexicanos dijeron…! / que no estaban en su casa.
 d||¡Bajan, bajan los números! / Uno… dos… / ¡mi hijo, no!
-d||Respire profundo, relájese y… / ¡¡DISPAREN AL HELICÓPTERO!!
+d|LIVE28|Respire profundo, relájese y… / ¡¡DISPAREN AL HELICÓPTERO!!
 d||Yoga matutino: estire la… / ¡factura! ¡Pague hoy!
-d||Hoy en su horóscopo: Tauro… / embiste al torero. / ¡Olé!
+d|LIVE30|Hoy en su horóscopo: Tauro… / embiste al torero. / ¡Olé!
 d||Y vivieron felices… / hasta la segunda temporada.
 d||Aquí el reportero, en el lugar de los… / ¡hermanos Lelo!
 d||Interrumpimos este programa para… / ¿para qué era?
@@ -500,26 +500,26 @@ d||Gracias por su… / ¡fuera de aquí! / ¡Que pase el siguiente!
 d||¿Y si sí…? / Le informamos que no. / Pasemos a los deportes.
 d||¡Minuto noventa, México ataca, y…! / ¡¡lave a treinta grados!!
 d||La bolsa cayó. / ¡Levántala, mamá! / Sube el dólar.
-d||¡Capitán, nos hundimos! / En nuestra sección de finanzas…
+d|LIVE39|¡Capitán, nos hundimos! / En nuestra sección de finanzas…
 d||El asesino es… / ¡patrocinado por galletas de avena!
-d||Canal 1: noticias. / Canal 2: noticias. / Canal 3: un señor pescando.
+d|LIVE41|Canal 1: noticias. / Canal 2: noticias. / Canal 3: un señor pescando.
 d||Doscientos canales… / y dejaste el del pescado.
-d||Subtítulos: [música tensa] / [música alegre] / [Zapi confundido]
-d||¡En vivo! ¡En directo! / Grabado el jueves.
+d|LIVE43|Subtítulos: [música tensa] / [música alegre] / [Zapi confundido]
+d|LIVE44|¡En vivo! ¡En directo! / Grabado el jueves.
 d||El primer anuncio de tele fue en 1941 / y todavía no termina.
-d||No toque ese control… / no lo toque… / ¡lo tocó!
+d|LIVE46|No toque ese control… / no lo toque… / ¡lo tocó!
 n||A esta hora solo hay infomerciales… / y tú. / ¡LLAME YA!
-n||Termina nuestra transmisión. / Himno. / Rayitas de colores.
+n|LIVE48|Termina nuestra transmisión. / Himno. / Rayitas de colores.
 n||Pronóstico para ti: ojeras… / con ráfagas de bostezo.
 z||¿Hay alguien del otro lado? / Bajó el rating. / Era uno. Eras tú.
-d||¡Miss Universo es… Colombia! / Perdón. Filipinas. / Lean bien la tarjeta.
-d||¡Ya, güey! / ¡Ya, Edgar! / Y se cayó. / En deportes: clavados.
+d|LIVE51|¡Miss Universo es… Colombia! / Perdón. Filipinas. / Lean bien la tarjeta.
+d|LIVE52|¡Ya, güey! / ¡Ya, Edgar! / Y se cayó. / En deportes: clavados.
 d||El experto nos explica la… / ¡entró la niña! / ¡entró el bebé! / Perdón.
-d||En el medio tiempo, el tiburón izquierdo / olvidó toda la coreografía. / Ídolo.
-d||¡Es el Chupacabras! / Es un perro mojado. / ¡Exclusiva!
-d||¡Doble arcoíris! / ¡De lado a lado! / ¿Qué significa? / Lluvias aisladas.
+d|LIVE54|En el medio tiempo, el tiburón izquierdo / olvidó toda la coreografía. / Ídolo.
+d|LIVE55|¡Es el Chupacabras! / Es un perro mojado. / ¡Exclusiva!
+d|LIVE56|¡Doble arcoíris! / ¡De lado a lado! / ¿Qué significa? / Lluvias aisladas.
 d||Never gonna give you… / caíste. / Ni aquí te salvas.
-d||Chicago, 1987: alguien hackeó la tele con una máscara. / No fui yo. / Creo.
+d|LIVE58|Chicago, 1987: alguien hackeó la tele con una máscara. / No fui yo. / Creo.
 d|ovni|¡Los marcianos invaden! / Era la radio, en 1938. / Era Orson Welles.
 d||¡Pero espere! / ¡Hay más! / ¡Se lleva OTRO! / ¿Quién necesita dos?
 d||¿Cansado de que le pase esto? / [señor peleando con un tupper]
@@ -532,7 +532,7 @@ d||La rueda gira, gira… / ¡BANCARROTA! / Como la economía.
 d||Ola ke ase. / ¿Ve la tele / o ke ase?
 d||¡Winter is…! / ¡rebajas de enero! / ¡coming!
 d||¡Pásele, güerita! / Perdón, eso era la bolsa de valores.
-d||Bob Ross pinta un arbolito feliz… / ¡¡FALTA!! / ¡TARJETA AL ARBOLITO!
+d|LIVE71|Bob Ross pinta un arbolito feliz… / ¡¡FALTA!! / ¡TARJETA AL ARBOLITO!
 d||¡Cocodrilo a la vista, qué belleza! / Es mi suegra. / ¡Risas grabadas!
 d||Hoy cocinamos: / "¡está CRUDO!" / gritó el veterinario.
 d|golpes|Se cayó la señal. / Péguele a un lado. / Más fuerte. / ¡Ahí, ahí, no se mueva!

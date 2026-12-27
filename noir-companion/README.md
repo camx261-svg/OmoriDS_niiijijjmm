@@ -13,6 +13,8 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
 - Cada sección, menos Buscar, tiene un personaje que habla (`Act`): `Cast` lo mueve, `Script` elige la frase,
   `Speech` la escribe, `Motifs` dibuja el fondo y `Stunts` las animaciones de algunas frases. Las frases salen de
   `ideas/dialogos.md` con `python3 ideas/frases.py`, y los dibujos (`assets/dibujos.txt`) de `ideas/dibujos.js`.
+  Casi todas las animaciones se cuentan en `assets/animaciones.txt` y las interpreta `Show`.
+- Al dejar presionado un personaje 3 segundos se abre su juego (`Games`); los récords se guardan en el dispositivo.
 - Buscar tiene teclado propio (`KeysView`) y muestra los resultados que NoirTV tiene a la vista; al
   deslizar abajo, el panel desplaza NoirTV y va sumando (`Shelf`, `ShelfPage`, `Stock`). Las imágenes se
   recortan de una captura de NoirTV y solo se guardan en memoria.

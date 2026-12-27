@@ -3,6 +3,7 @@ package com.thor.noirpanel;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -34,11 +35,15 @@ final class GardenView extends View {
     interface Listener {
         /** {@link Section#HOME} when the user leaves the chosen one. */
         void chosen(Section section);
+
+        /** A game takes the whole screen, or gives it back. */
+        default void playing(boolean on) { }
     }
 
     private static final Section[] ALL = Section.values();
     private static final long IDLE_FRAME_MS = 33, CALM_FRAME_MS = 80, NOTICE_MS = 3500;
     private static final float PETAL = 43, HOME = 60, BIG = 300, SMALL = 40, TRICK_S = 0.9f;
+    private static final long HOLD_MS = 3000, TOUCH_MS = 700;
 
     private final Listener listener;
     private final Icons icons = new Icons();
@@ -55,8 +60,13 @@ final class GardenView extends View {
     private final Spring take = new Spring(0, 90, 0.28f); // 1: the chosen section fills the screen
     private final Spring aside = new Spring(0, 110, 0.3f); // 1: its icon and name make room for its page
     private Map<String, Drawing> drawings; // read when first needed
+    private Map<String, List<String>> told; // the stunts
     private Script script;
     private Act act; // the chosen section's character; null for the search, which has a page
+    private Game game; // hidden behind the character, until it is held for long
+    private final Spring play = new Spring(0, 60, 0.9f); // 1: the game has the screen
+    private boolean held; // the character, by a finger that is still there
+    private long heldAt, playedAt;
     private Section taken; // stays while the screen is given back
     private boolean open; // the chosen section has the screen, or is on its way
 
@@ -97,6 +107,9 @@ final class GardenView extends View {
         open = false;
         taken = null;
         act = null;
+        endGame();
+        play.settle();
+        game = null;
         take.target = 0;
         take.settle();
         aside.target = 0;
@@ -105,6 +118,30 @@ final class GardenView extends View {
 
     /** The size of the flower in the middle, in pixels; 0 when it is not in sight. */
     float homeRadius() { return open ? 0 : HOME * u; }
+
+    boolean playing() { return game != null && play.target == 1; }
+
+    private void startGame() {
+        held = false;
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        SharedPreferences saved = getContext().getSharedPreferences("juegos", Context.MODE_PRIVATE);
+        game = act.game(new Game.Records() {
+            @Override public int best(String name) { return saved.getInt(name, 0); }
+
+            @Override public void best(String name, int score) { saved.edit().putInt(name, score).apply(); }
+        });
+        playedAt = SystemClock.uptimeMillis();
+        play.target = 0;
+        play.settle();
+        play.target = 1;
+        listener.playing(true);
+    }
+
+    private void endGame() {
+        if (!playing()) return;
+        play.target = 0;
+        listener.playing(false);
+    }
 
     Section taken() { return open ? taken : null; }
 
@@ -129,6 +166,8 @@ final class GardenView extends View {
     }
 
     void release() {
+        endGame();
+        held = false;
         open = false;
         aside.target = 0;
         take.target = 0;
@@ -208,6 +247,10 @@ final class GardenView extends View {
 
         if (overPicture) c.drawColor(0xB0000000);
         float t = Math.max(0, take.value);
+        if (game != null && play.value > 0.99f) {
+            drawGame(c, now, 1);
+            return;
+        }
         if (t < 0.98f) {
             drawWave(c, t);
             for (int i = 0; i < ALL.length; i++) if (ALL[i] != taken) drawPetal(c, i, t);
@@ -215,6 +258,7 @@ final class GardenView extends View {
         if (taken != null) drawTaken(c, taken.ordinal(), t);
         sparks.draw(c, taken == null ? 0xFFFFFF : taken.light);
         if (now < noticeUntil) drawNotice(c);
+        if (game != null) drawGame(c, now, play.value);
 
         if (busy || act != null && act.lively()) postInvalidateOnAnimation();
         else if (moves() || act != null) postInvalidateDelayed(act != null && act.calm() ? CALM_FRAME_MS : IDLE_FRAME_MS);
@@ -222,7 +266,14 @@ final class GardenView extends View {
     }
 
     private boolean step(long now, float dt) {
-        boolean busy = sparks.step(dt) | take.step(dt) | aside.step(dt);
+        if (held && now - heldAt >= HOLD_MS) startGame();
+        if (game != null) {
+            play.step(dt);
+            if (!moves()) play.settle();
+            game.advance(dt);
+            if (play.target == 0 && play.value < 0.01f) game = null;
+        }
+        boolean busy = held | game != null | sparks.step(dt) | take.step(dt) | aside.step(dt);
         for (int i = 0; i < ALL.length; i++) {
             busy |= press[i].step(dt);
             if (now >= enteredAt + i * 45L) busy |= grown[i].step(dt);
@@ -236,7 +287,7 @@ final class GardenView extends View {
             taken = null;
             act = null;
         }
-        if (act != null) act.step(dt, Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        if (act != null && !playing()) act.step(dt, Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
         if (moves()) {
             seconds += dt;
             if (seconds > nextTrick) {
@@ -245,6 +296,39 @@ final class GardenView extends View {
             }
         }
         return busy;
+    }
+
+    /** @param in how much of the screen it has, from 0 to 1: it opens from the character */
+    private void drawGame(Canvas c, long now, float in) {
+        float k = unit();
+        c.save();
+        if (in < 1) {
+            path.rewind();
+            path.addCircle(bigX(), bigY(), 1.25f * (float) Math.hypot(getWidth(), getHeight()) * Math.max(0, in), Path.Direction.CW);
+            c.clipPath(path);
+        }
+        c.scale(k, k);
+        game.draw(c);
+        // The way out.
+        float x = getWidth() / k - 44, y = 44;
+        fill.setColor(0xB8000000);
+        c.drawCircle(x, y, 30, fill);
+        path.rewind();
+        path.moveTo(x - 17, y - 1);
+        path.lineTo(x, y - 16);
+        path.lineTo(x + 17, y - 1);
+        path.lineTo(x + 11, y - 1);
+        path.lineTo(x + 11, y + 14);
+        path.lineTo(x - 11, y + 14);
+        path.lineTo(x - 11, y - 1);
+        path.close();
+        fill.setColor(0xFFFFFFFF);
+        c.drawPath(path, fill);
+        c.restore();
+        if (now < noticeUntil) drawNotice(c);
+        // Left alone, it does not need as many frames.
+        if (now - playedAt < 60_000) postInvalidateOnAnimation();
+        else postInvalidateDelayed(IDLE_FRAME_MS);
     }
 
     private void drawWave(Canvas c, float t) {
@@ -364,6 +448,12 @@ final class GardenView extends View {
     private void drawAct(Canvas c, int i, float t, float x, float y) {
         float k = unit(), small = radius(i) * 1.02f;
         float ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t, size = small + (Act.SIZE * k - small) * t;
+        if (held) { // something is about to happen
+            float v = Math.min(1, (SystemClock.uptimeMillis() - heldAt) / (float) HOLD_MS);
+            ix += 11 * v * v * u * (float) Math.sin(seconds * 71);
+            iy += 8 * v * v * u * (float) Math.sin(seconds * 57);
+            size *= 1 + 0.16f * v * v;
+        }
         c.save();
         if (t < 0.98f) c.clipPath(path);
         c.scale(k, k);
@@ -388,9 +478,10 @@ final class GardenView extends View {
     private void cast(Section section) {
         if (script == null) {
             drawings = Drawing.read(asset("dibujos.txt"));
+            told = Show.read(asset("animaciones.txt"));
             script = new Script(asset("frases.txt"), random);
         }
-        act = script.speaks(section) ? new Act(section, drawings, script, getWidth(), getHeight(), unit()) : null;
+        act = script.speaks(section) ? new Act(section, drawings, told, script, getWidth(), getHeight(), unit()) : null;
     }
 
     private void drawNotice(Canvas c) {
@@ -420,19 +511,33 @@ final class GardenView extends View {
     @SuppressLint("ClickableViewAccessibility") // there is one action for each place, not one for the view
     @Override public boolean onTouchEvent(MotionEvent e) {
         int action = e.getActionMasked();
+        if (playing()) {
+            play(e, action);
+            wake();
+            return true;
+        }
         if (action == MotionEvent.ACTION_DOWN) {
             touched = open ? -1 : find(e.getX(), e.getY());
+            held = open && act != null && game == null && onIcon(e);
+            heldAt = SystemClock.uptimeMillis();
+            pressed = open;
             if (touched >= 0) press[touched].target = 1;
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            if (held && !onIcon(e)) held = false;
         } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             int was = touched;
+            // Holding the character and thinking better of it is not going home.
+            boolean brief = SystemClock.uptimeMillis() - heldAt < TOUCH_MS;
+            held = false;
             touched = -1;
             if (was >= 0) press[was].target = 0;
             if (action == MotionEvent.ACTION_UP) {
                 if (open) {
+                    if (!pressed) return true; // it began before the section opened, or in a game
                     trick[taken.ordinal()] = 0;
-                    boolean home = Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < mix(BIG * 0.55f, 40) * u;
+                    boolean home = onIcon(e);
                     if (act != null && !home) act.poke();
-                    if (home) {
+                    if (home && (act == null || brief)) {
                         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                         release();
                         listener.chosen(Section.HOME);
@@ -442,6 +547,24 @@ final class GardenView extends View {
         }
         wake();
         return true;
+    }
+
+    private boolean onIcon(MotionEvent e) { return Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < mix(BIG * 0.55f, 40) * u; }
+
+    private boolean pressed; // the finger went down on the open section
+
+    private void play(MotionEvent e, int action) {
+        float k = unit(), x = e.getX() / k, y = e.getY() / k;
+        boolean first = action == MotionEvent.ACTION_DOWN, last = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+        playedAt = SystemClock.uptimeMillis();
+        pressed = false;
+        if (first && Math.hypot(x - getWidth() / k + 44, y - 44) < 46) {
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            endGame();
+            return;
+        }
+        if (first) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        game.touch(first, last, x, y);
     }
 
     private void choose(int i) {

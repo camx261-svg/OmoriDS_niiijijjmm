@@ -1,8 +1,11 @@
 # Ideas guardadas
 
-Los personajes, los fondos, los diálogos y 15 animaciones están en la app desde la 0.15. Lo demás, todavía no.
+Los personajes, los fondos y los diálogos están en la app desde la 0.15; las 177 animaciones y los juegos, desde la
+0.16. El mini jardín, no.
 
-## Easter eggs: las escenas vivas
+## Easter eggs: los juegos escondidos
+
+En la app desde la 0.16 (`Game`, `Games`).
 
 Al dejar presionado 3 segundos el icono gigante de una sección, la pantalla se convierte en una escena
 animada con la que se puede jugar. Un toque normal en el icono sigue volviendo a Inicio.
@@ -17,8 +20,8 @@ animada con la que se puede jugar. Un toque normal en el icono sigue volviendo a
 | Infantil | El oso hace pompas de jabón | Explotarlas |
 | Biblioteca | Estantería de Doña Pendiente con un gusanito | Atraparlo antes de que se coma los libros |
 
-Buscar se queda con su teclado. Pendiente: cómo se sale de la escena (propuesta: una casita arriba a la
-derecha) y moverla más despacio tras un rato sin tocar, por la batería.
+Buscar se queda con su teclado. Se sale con la casita de arriba a la derecha. Si nadie toca durante un minuto, la
+escena va más despacio, por la batería. Guardan récord Michi, Golazo, Maratón, Osito Tito y Doña Pendiente.
 
 Los protagonistas son los personajes: Michi araña si te pasas de caricias, Golazo es el balón, Zapi es la tele, Don
 Claqueta aguanta las palomitas y Osito Tito mete frases tristes en las pompas. Boceto nuevo: `juegos.js`.
@@ -41,8 +44,9 @@ Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del 
 Animaciones especiales: un tercio de los diálogos (177) lleva la suya, marcada con 🎬 en `dialogos.md`. Quince de
 muestra en `especiales.js`.
 
-Decidido: van las 177, pero poco frecuentes (propuesta: 1 de cada 8 frases, sin repetir hasta que salgan todas).
+Van las 177, pero poco frecuentes: 1 de cada 8 frases, sin repetir hasta que salgan todas.
 
-Hechas: las 15 de `especiales.js`. Para sumar una: su dibujo en `dibujos.js`, su clase en `Stunts.java` y su frase
-en `ANIMADAS` de `frases.py`. Regenerar dibujos: `node dibujos.js ../app/src/main/assets/dibujos.txt` (necesita
-Playwright y `svgpath`).
+Las 15 de `especiales.js` son clases en `Stunts.java`; las otras 162 se cuentan en `assets/animaciones.txt`, sin tocar
+código (cómo se escriben: `Show.java` y `Track.java`). Para sumar una: su 🎬 en `dialogos.md`, su texto en
+`animaciones.txt` y, si hace falta, su dibujo en `objetos.js`; después, `python3 frases.py`. Regenerar dibujos:
+`node dibujos.js ../app/src/main/assets/dibujos.txt` (necesita Playwright y `svgpath`).

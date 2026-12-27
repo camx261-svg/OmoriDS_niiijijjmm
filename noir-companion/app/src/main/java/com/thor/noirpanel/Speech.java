@@ -109,6 +109,11 @@ final class Speech {
         return moving || talking();
     }
 
+    /** Where the middle of the bubble is, to turn it. */
+    float x() { return LEFT + WIDTH / 2; }
+
+    float y() { return TOP + 17 + rows.size() * letter * 0.62f; }
+
     void draw(Canvas c, float seconds, float alpha) {
         if (line == null || size.value <= 0) return;
         float h = 34 + rows.size() * letter * 1.24f;

@@ -61,7 +61,7 @@ public final class PanelActivity extends Activity {
     private boolean reading; // NoirTV's list is being scrolled to read the rest of it
     private Runnable afterReading; // what the user pressed meanwhile
     private FrameLayout front; // of the page with the garden
-    private View corner; // the button that shares its corner with the chosen section's icon
+    private View corner, leave; // the button that shares its corner with the chosen section's icon
     private ShelfPage shelfPage; // kept while the user looks at something from it
     private boolean stale; // the page should change, but not under the user's finger
 
@@ -79,7 +79,11 @@ public final class PanelActivity extends Activity {
         picture = new ArtView(this);
         screen.addView(picture, new FrameLayout.LayoutParams(-1, -1));
         stage = new StageView(this, new Controls());
-        garden = new GardenView(this, this::go);
+        garden = new GardenView(this, new GardenView.Listener() {
+            @Override public void chosen(Section section) { go(section); }
+
+            @Override public void playing(boolean on) { buttons(); }
+        });
         // The colour of a chosen section reaches the very edges.
         screen.setClipChildren(false);
         root.setClipChildren(false);
@@ -222,8 +226,18 @@ public final class PanelActivity extends Activity {
         page.addView(other, right);
         front = page;
         corner = other;
+        leave = back;
+        buttons();
         arrange();
         return page;
+    }
+
+    /** They would be in the way of a game. */
+    private void buttons() {
+        if (corner == null) return;
+        int seen = garden.playing() ? View.GONE : View.VISIBLE;
+        corner.setVisibility(seen);
+        leave.setVisibility(seen);
     }
 
     /** Puts the keyboard and what it finds in front of the colour of the search. */
@@ -235,7 +249,7 @@ public final class PanelActivity extends Activity {
         // Once there, the page stays while NoirTV loads something else.
         boolean fits = shelf != null && shelf.section == garden.taken() && (known || !shelf.empty());
         garden.setAside(fits);
-        corner.setVisibility(fits ? View.GONE : View.VISIBLE);
+        corner.setVisibility(fits || garden.playing() ? View.GONE : View.VISIBLE);
         if (!fits) {
             if (shelfPage != null && shelfPage.getParent() == front) front.removeView(shelfPage);
             return;

@@ -1,0 +1,1049 @@
+# Las animaciones de las frases: @SECCIÓN y número de ideas/dialogos.md. Cómo se escriben: Show.java.
+# El personaje está en 478,398 (su cabeza ocupa de 290 a 620); el globo, de 24 a 304 y desde 90; queda libre 20-280 × 300-520.
+
+@ANIME2
+m @.4.. eyes=ANGRY x=.4:0,1.2:25,1.3:-20~4/12
+f rect @1.3.. x=1.3:270,1.6:110 y=430 w=1.3:20,1.6:380 h=1.3:20,1.5:92~10/9 q=46 c=7fd8ff
+f rect @1.3.. x=1.3:270,1.6:110 y=430 w=1.3:20,1.6:360 h=1.3:10,1.5:46~8/11 q=23 c=ffffff
+f oval @.4.. x=290 y=430 w=.4:10,1.2:110,1.4:140~14/10 c=bfeeff
+f oval @.4.. x=290 y=430 w=.4:4,1.2:60,1.4:84~10/9 c=ffffff
+v @1.3.. x=0~4/13 y=0~3/17
+@ANIME9
+m x=.7:0,1.2:40,1.7:-720,1.71:380,2.5:0 y=0~14/7 r=.7:0,1:-18,2.3:-18,2.6:0 eyes=ANGRY
+f burst:nube @1.2.. x=480 y=500 n=9 v=170 s=.8 life=1 c=ffd9ec
+f burst:nube @1.6.. x=60 y=500 n=7 v=150 s=.6 life=.9 c=ffd9ec
+f wind @1.2..2.5 n=16 v=2.5 c=ffffff
+@ANIME15
+h h_peluca @1.2.. y=1.2:-60,1.5:3,1.6:0 c=ff7fc0
+f burst:estrella @1.5.. x=470 y=250 n=14 v=320 g=200 c=ffd23f/ffffff/ff9ad2
+m @1.5.. y=1.5:14,1.8:0 eyes=HAPPY
+@ANIME16
+v @.8.. filter=gray
+m @.8.. eyes=BIG y=.8:0,2.4:10
+t rain:petalo @.8.. n=26 vx=-.12 vy=.22 spin=60 s=1.3
+f text @1.6.. x=150 y=420 z=34 t=—_FLASHBACK_— a=1.6:0,2:1
+@ANIME17
+a cover a=0:0,.6:.6 c=12000c
+a foco x=478 y=270 a=.4:0,.9:.35 sx=1.1 c=fff3c4
+f papa x=.5:120,2.1:395 y=.5:470,1.3:350,2.1:445 r=0^40 s=1.3,2:1.2,2.3:.3 a=2.2:1,2.35:0
+f burst:papa @2.3.. x=400 y=445 n=9 v=200 g=260 s=.25
+m eyes=OPEN gx=-1 up=1.2:0,2:9,2.3:9,2.4:0 mouth=.2
+f text @2.4.. x=140 y=470 z=52 c=ffd23f t=¡CRUNCH! s=2.4:.3,2.6:1 r=-8
+@ANIME18
+f hoja x=140 y=.4:660,.9:420 r=-6 s=1.15
+f text @1.2.. x=140 y=416 z=44 c=17171c t=M r=-6
+f text @1.4.. x=162 y=414 z=40 c=17171c t=_i r=-6
+f lapiz x=.6:300,1.1:134,1.8:190,2.1:300~10/5 y=.6:600,1.1:372,1.8:366,2.1:600~6/7 s=1.2
+m @2.1.. eyes=SHUT r=2.1:0,2.5:70 y=2.1:0,2.5:120 x=2.1:0,2.5:-40
+f smoke @2.5.. x=430 y=360 n=4 v=260 s=.6 c=ffffff
+@ANIME19
+f rayo @1..1.9 x=300 y=240 on=9 s=1.6 r=20
+f rayo @1..1.9 x=590 y=230 on=7 s=1.4 r=-20
+t cover @1..1.9 on=11 a=.45 c=fff7a8
+m @1..1.9 x=0~9/22 eyes=BIG tint=.8~.2/11 c=ffe14a
+m @1.9.. eyes=DIZZY tint=.45 c=555555 s=1.9:1,2.2:1.12
+a rays @1.9.. x=478 y=400 n=26 w=300 c=4b4b55
+f smoke @1.9.. x=470 y=230 w=160 n=6 c=55555f/77777f
+@ANIME22
+m @.6.. up=.6:0,1.1:15 mouth=.1 eyes=CRY
+f water @1.2.. y=1.2:560,3.4:360 a=.7 c=6cc5f5
+f text @1.6.. x=150 y=470~8/1.5 z=40 t=BUAAAAA
+@ANIME24
+f gatobus @.7.. x=.7:-220,2.2:330,3.4:900 y=430~7/5 r=0~2/2.5 s=1.25
+m eyes=BIG gx=.7:-1,2.2:0,3:1 up=1.6:0,1.8:5,2.8:5,3:0
+f burst:petalo @1.6.. x=330 y=470 n=14 v=240 c=7ac58a
+@ANIME27
+a cover a=0:0,.6:.55 c=1a0b3a
+a luna x=460 y=.5:600,1.5:250 s=2.1
+h h_tiara @1.2.. s=1
+f varita @1.3.. x=270 y=1.3:600,1.7:440 r=0~14/1.5 s=1.6
+a rain:chispa @1.4.. n=20 vy=.15 spin=80 c=ffe9a8
+m @1.6.. r=0~5/1.2
+f burst:corazon @2.. x=270 y=370 n=10 v=260 s=.35 c=ff7fb8/ffd23f
+@ANIME29
+f oval x=200 y=.4:900,1:660 w=900 h=520 c=2fae6d
+f porteria @.8.. x=60 y=.8:400,3.6:425 s=.8:.5,3.6:.24
+f motivo.deportes.0 @.8.. x=.8:330,3.6:170 y=460~26/1.6 r=0^-400 s=1 c=ffffff
+f text @1.8.. x=150 y=330 z=28 c=ffe14a t=CONTINUARÁ… on=2
+m gx=-1
+@ANIME37
+f pesa @.9.. x=130 y=.9:-80,1.25:470 s=1.4
+f pesa @1.4.. x=250 y=1.4:-80,1.75:480 s=1.4
+f grieta @1.25.. x=130 y=512 s=1.5
+f grieta @1.75.. x=250 y=518 s=1.7
+v @1.25..1.5 y=0~9/18
+v @1.75..2.1 y=0~14/18
+f burst:nube @1.75.. x=190 y=510 n=12 v=260 s=.6 c=e9d5e0
+m @1.9.. y=1.9:0,2.2:-70~14/2 eyes=HAPPY
+@ANIME39
+m s=1:1,1.4:1.15,1.6:1.1,2.1:1.5,2.3:1.42,3:2.3 x=1.6:0,3:-120 y=1.6:0,3:-60 eyes=HAPPY
+a rays x=478 y=398 n=60 w=1:0,1.4:250,2.1:330,3:560 c=ffffff r=0^10
+@ANIME44
+t rain:cebolla @.5.. n=16 vy=.55 spin=160 s=.8
+m @.9.. eyes=CRY y=0~4/6
+f water @1.6.. y=1.6:560,3.5:470 a=.75 c=6cc5f5
+f motivo.anime.6 @1.2.. x=150 y=430 s=3 a=1.2:0,1.4:1
+@ANIME48
+f cover @1.. a=1:0,1.15:1 c=000000
+f oval @1.1.. x=419 y=390 w=62 h=1.1:0,1.3:74,2.4:74,2.5:4,2.6:74 c=ffe14a
+f oval @1.1.. x=537 y=390 w=62 h=1.1:0,1.3:74,2.4:74,2.5:4,2.6:74 c=ffe14a
+f oval @1.3.. x=419~8/.7 y=390 w=14 h=1.3:58,2.4:58,2.5:3,2.6:58 c=000000
+f oval @1.3.. x=537~8/.7 y=390 w=14 h=1.3:58,2.4:58,2.5:3,2.6:58 c=000000
+@ANIME52
+t cover @1..1.12 c=000000
+t cover @1.3..1.42 c=000000
+a cover @1.12.. c=2b1b5e
+a oval @1.12.. x=430 y=150 w=130 c=ffd9f0
+a oval @1.12.. x=560 y=110 w=60 c=9fe0ff
+a castillo @1.12.. x=170 y=400 s=1.4 c=4a3390
+a rain:estrella @1.12.. n=22 s=.25 c=ffffff
+f papa @1.4.. x=1.4:300,2.2:250 y=1.4:360,2.2:500 r=0^300
+m @1.12.. eyes=BIG x=0~3/8
+@ANIME53
+a rain:words @.3.. t=¡E!|¡M!|¡T! n=18 vy=-.35 c=ffffff/d9c2ff/ffd23f
+f varaluz x=300 y=450 r=0~40/2 s=2 c=c79bff
+f varaluz x=235 y=460 r=0~-40/2 s=2 c=ff9ad2
+m eyes=HAPPY y=0~14/4 r=0~6/2
+a text x=440 y=170 z=60 t=E·M·T c=e6d4ff s=1~.08/4
+@ANIME54
+m eyes=OPEN
+m @1.. eyes=ANGRY mouth=.4 tint=1:0,1.6:.35 c=ff5a5a
+v @1.. s=1:1,1.25:1.7 ox=478 oy=400
+f motivo.anime.2 @1.9.. x=1.9:330,2.2:360 y=1.9:0,2.2:300 s=3.4 r=1.9:-90,2.2:0
+v @2.2..2.6 x=0~10/17 y=0~8/13
+@ANIME57
+a cover a=.4:0,1:.6 c=2a0838
+m @.8.. x=0~7/19 up=5~5/9 tilt=0~22/5 r=.8:0,1.8:34 eyes=OPEN
+a mano @1.2.. x=330 y=1.2:640,1.7:420 r=-10~6/3 s=1.5 c=5b1a78
+a mano @1.4.. x=590 y=1.4:640,1.9:300 r=10~6/3 s=1.6 c=5b1a78
+f text @1.3.. x=150 y=1.3:470,1.31:470~4/12 z=46 c=d79bff t=TIEMBLA
+v @1.8.. x=0~3/14
+@ANIME62
+f mesita @.4.. x=150 y=.4:640,.8:470 s=1.2
+f taza @.8..1.6 x=150 y=430
+f vapor @.8..1.6 x=150 y=380 a=.6~.3/2
+f taza @1.6.. x=1.6:150,2:380,2.4:380,2.7:150 y=1.6:430,2:440,2.4:440,2.7:430 r=1.8:0,2:-30,2.4:-30,2.6:0
+f burst:gota @2.3.. x=380 y=440 n=30 v=520 g=300 s=1.1 life=1.1 c=c8924a
+m @2.3.. eyes=DIZZY tint=.5 c=7ac56a
+@ANIME64
+f crowd:conejo @.6.. x=310 y=440 w=640 h=260 n=46 s=.95 g=.6:0,3:1 hop=20
+m @1.8.. eyes=BIG x=0~5/14 y=-20
+@ANIME67
+f palillo @.6.. x=.6:470,1.2:372 y=.6:-150,1.2:150,1.6:150,2.3:40 r=-6 s=1.6
+f palillo @.6.. x=.6:530,1.2:402 y=.6:-150,1.2:150,1.6:150,2.3:40 r=6 s=1.6
+m @1.6.. y=1.6:0,2.3:-110 r=1.6:0,2.3:20~9/1.4 eyes=OPEN
+@ANIME69
+h h_peluca @.9.. y=.9:-60,1.2:3,1.3:0 c=2b2430
+h h_mono @1.4.. x=8 y=1.4:-40,1.6:-2 s=.66
+a rays @1.6.. x=478 y=390 n=14 w=620 a=.35 r=0^25 c=ffe9a8
+f rain:chispa @1.6.. n=16 vy=.1 spin=90
+f motivo.pelis.6 @1.8.. x=270 y=450 s=2.4 c=ff5a7a a=1.8:0,2:1
+m @1.6.. r=1.6:0,1.9:-9,2.5:-9,2.8:8 eyes=HAPPY
+@ANIME74
+a cover a=.5:0,1:.5 c=0d1838
+f rays @.9.. x=150 y=410 n=16 w=230 a=.6 r=0^20 c=fff0b0
+f puerta @.6.. x=150 y=410 s=.6:.2,1:1.05
+f brazo2 @1.6.. x=1.6:-60,2.3:112 y=410 c=ffd9b0
+f brazo2 @1.6.. x=1.6:380,2.3:196 y=414 sx=-1 c=ffe9d6
+f burst:corazon @2.3.. x=150 y=400 n=16 v=280 s=.4 c=ff7fb8/ffffff
+m @2.2.. eyes=CRY
+
+@MOVIES5
+f gatito @.4.. x=150 y=.4:600,.8:440~2/.7 s=1.3
+f brazo2 @1.. x=225~34/.9 y=405 sx=-1 c=ffffff
+f text @1.4.. x=100 y=370 z=26 t=rrr… a=.6~.4/1
+@MOVIES7
+h h_vader @.8.. y=.8:-70,1.15:0
+a cover @1.2.. a=1.2:0,1.4:.5 c=000000
+f sable @1.4.. x=270 y=490 s=2 sy=1.4:.1,1.7:1 r=-14~5/.6
+f oval @1.4.. x=236 y=1.4:490,1.7:350 w=90 h=1.4:10,1.7:330 a=.22 c=ff3a3a r=-14~5/.6
+m @1.2.. s=1~.025/.8
+@MOVIES8
+v filter=gray
+f piano x=140 y=.3:700,1:440 s=1.05
+f rain:nube @.8.. n=8 vx=.05 s=1.8 a=.2
+f rain:words @1.4.. t=♪|♫ n=7 vy=-.18
+@MOVIES9
+h h_redondas @.7.. y=.7:-50,1:0
+f line @1.2.. x=230 y=500 x2=300 y2=400 o=11 c=6b3f1d
+f rays @1.7.. x=302 y=396 n=12 w=70~16/6 c=ffe9a8 r=0^90
+f burst:chispa @1.7.. x=302 y=396 n=22 v=300 g=120 c=ffe14a/ffffff
+@MOVIES12
+f relojarena @.4.. x=150 y=.4:680,.9:420 s=1.25
+f arenaA @.9.. x=150 y=.9:420,3:415 s=1.25 sy=.9:1,3:.1
+f arenaB @1.. x=150 y=1:508,1.01:420,3:420 s=1.25 sy=1,3:1 a=1:0,3:1
+f line @.9..3 x=150 y=420 x2=150 y2=500 o=4 c=d8262f
+f text @2.. x=260 y=390 z=48 c=ffffff t=−10 s=2:.2,2.2:1
+@MOVIES14
+a cover a=.4:0,1:.6 c=0c2440
+m x=.6:0,1.3:-90 y=.6:0,1.3:-70~7/.6 s=.6:1,1.3:.62 r=0~4/.5
+f tabla @.7.. x=388 y=.7:640,1.3:428~7/.6 s=1.25 r=0~4/.5
+f water @.6.. y=.6:560,1.3:452~7/.6 a=.85 c=1f5f8f
+f rain:copo @.8.. n=14 vy=.1 s=.7
+f water @.6.. y=.6:560,1.3:490~5/.6 a=.8 c=2a7fb8
+@MOVIES17
+h h_mago @.6.. x=1 y=.6:-70,.95:-9
+f baston @.9.. x=250 y=.9:420,1.5:290,1.68:410 s=1.15
+v @1.68..2.4 y=0~14/15 x=0~6/11
+f grieta @1.68.. x=250 y=530 s=2.2
+f burst:piedra @1.68.. x=250 y=520 n=14 v=420 g=700 s=.6
+t cover @1.68..1.78 a=.7
+f rays @1.5.. x=254 y=1.5:180,1.68:300 n=22 w=100 a=.6 c=dff4ff r=0^60
+@MOVIES20
+f caja @.5.. x=150 y=.5:650,.9:440 s=1.7
+f caja @.5..1.5 x=150 y=.5:640,.9:430 s=1.75 c=ffffff
+f corazon @.5.. x=150 y=.5:640,.9:430,1.5:430,1.9:330 s=2.4 c=d8262f r=1.5:0,1.9:-28
+f envoltura @1.7.. x=100 y=425 r=20 c=ffd23f
+f envoltura @1.7.. x=150 y=460 r=-30 c=bfe6ff
+f envoltura @1.7.. x=200 y=425 r=60 c=ffb3d1
+m @1.9.. eyes=SAD gx=-1
+@MOVIES23
+a cover a=.4:0,1:.7 c=0f2a4a
+a fantasma @1.2.. x=430 y=1.2:380,2.2:150~10/.8 s=1.2 a=1.2:0,2:.85
+f smoke @.7.. x=350 y=470 n=5 v=70 s=1.1 a=.6 c=dff0ff
+m @1.8.. eyes=OPEN gx=-1 x=0~2/14
+@MOVIES24
+h h_oscuros @.5.. y=.5:-50,.8:0
+m x=1.1:0,1.6:420,2.3:420,2.8:0
+f text @1.7..2.4 x=450 y=440 z=30 t=…
+f text @2.7.. x=150 y=440 z=48 c=ffffff t=VOLVÍ s=2.7:.2,2.9:1
+@MOVIES25
+a cover a=.3:0,.9:.88 c=070a1c
+a rain:estrella @.4.. n=34 vx=-.03 s=.22
+a oval @.6.. x=110 y=.6:640,1.4:480 w=240 c=3d85e0
+a oval @.6.. x=80 y=.6:610,1.4:450 w=90 h=50 c=46b35e
+h h_astro @.6.. x=0 y=3
+m @.6.. y=.6:0,1.4:-60~16/.4 x=0~12/.3 r=0~16/.25
+@MOVIES26
+f water @.4.. y=.4:560,1:440 a=.85 c=1f6fa8
+f aleta @.9.. x=300~260/.35 y=440 s=1.2 
+f aleta @1.6.. x=300~260/.35/.5 y=480 s=.8
+f water @.4.. y=.4:560,1:486 a=.85 c=2a86c4
+m @1.. y=0~5/.8 gx=0~1/.35 eyes=OPEN
+@MOVIES29
+a cover a=.6:0,1.4:.5 c=0f3a1c
+h h_sonrisa @1.. a=1:0,1.6:1
+m @1.5.. tilt=8 r=-8 eyes=OPEN
+f motivo.deportes.2 @1.8.. x=140 y=1.8:600,2.2:430 s=2.6 r=0~14/1
+@MOVIES31
+h yo @1.. x=24 y=1:-60,1.3:-4 s=.055
+h yo @1.7.. x=24 y=1.7:-60,2:-17 s=.03
+h yo @2.4.. x=24 y=2.4:-60,2.6:-24 s=.016
+v r=0~2/.4
+@MOVIES32
+a cover @1.6.. a=1.6:0,2.2:.85 c=0a0c22
+a rain:estrella @1.7.. n=30 vy=.2 s=.22
+f coche @.5.. x=.5:-150,1.5:300,2.9:330 y=.5:460,1.5:450,2.9:120 r=1.4:0,1.9:-50 s=1.2,1.5:1.2,3.2:.25
+f smoke @1.6.. x=1.6:260,2.9:300 y=1.6:500,2.9:200 n=8 v=-90 c=ffb03a/ffe14a
+@MOVIES42
+f cover @p1.. a=1 c=000000
+f rect @p1+.3.. x=150 y=420 w=p1+.3:4,3.4:90 h=190 c=fff0b0
+f line @p1+.3.. x=105 y=325 x2=105 y2=515 o=6 c=8a5a33
+f text @p1+.5.. x=150 y=305 z=24 t=ñiiiiic
+f oval @p1+.2.. x=428 y=420 w=40 h=p1+.2:0,p1+.4:44 
+f oval @p1+.2.. x=530 y=409 w=40 h=p1+.2:0,p1+.4:44 
+f oval @p1+.4.. x=418 y=422 w=14 c=000000
+f oval @p1+.4.. x=520 y=411 w=14 c=000000
+@MOVIES45
+f reloj @.5.. x=140 y=.5:640,.9:420 s=1.2
+f aguja @.9.. x=140 y=420 r=0^900 s=1.2
+f aguja @.9.. x=140 y=420 r=0^110 s=.8
+h h_barba @1.2.. sy=1 y=3 a=1.2:0,2.2:1
+m @1.8.. eyes=LIDS lids=.7
+@MOVIES49
+t iris @.8.. x=478 y=400 w=1.8:1300,2.7:230,3.6:230,3.9:0 c=000000
+t text @3.8.. x=310 y=285 z=58 t=FIN a=3.8:0,4:1
+@MOVIES51
+f sobre @.4..2 x=140 y=.4:640,.8:440 s=1.2
+f rect @1.. x=140 y=1:440,1.4:352 w=190 h=80 q=6 
+f text @1.. x=140 y=1:450,1.4:350 z=30 c=17171c t=LA_LA_LAND
+f sobre @1.. x=140 y=450 s=1.2
+f sobre @2.. x=2:-150,2.3:140 y=450 s=1.2
+f rect @2.3.. x=140 y=2.3:440,2.6:350 w=200 h=86 q=6 c=fff3c4
+f text @2.3.. x=140 y=2.3:450,2.6:348 z=32 c=17171c t=MOONLIGHT
+f sobre @2.3.. x=140 y=450 s=1.2
+m @2.3.. eyes=OPEN gx=-1
+@MOVIES52
+f oso @.7.. x=.7:-120,1.5:250,1.9:250,3.3:760 y=430~8/3 s=1.15
+m @1.5.. eyes=OPEN x=1.9:0,3.3:520 r=0~9/4 up=4
+f grieta @2.. x=330 y=520 s=1.4
+@MOVIES57
+f swarm:abeja @.6.. x=470 y=380 w=.6:900,1.4:380 h=.6:700,1.4:330 n=34 v=3 s=1.1
+m @1.2.. eyes=OPEN x=0~6/13 up=4 mouth=1
+m @p1.. eyes=LIDS lids=.45
+@MOVIES66
+f tornado @.4.. x=.4:-120,1.4:150~40/.5 y=400~8/2 s=1.25 r=0~5/1.2
+f swarm:tiburon @1.. x=.4:-120,1.4:150~40/.5 y=360 w=380 h=280 n=5 v=4 s=.7
+f wind @.8.. n=12 v=1.8 a=.5
+m @1.2.. r=0~5/3 eyes=OPEN
+@MOVIES71
+a cover a=.3:0,.8:.85 c=000000
+a rain:words @.5.. t=ア|0|1|カ|7|ネ|Z|サ n=60 vy=.5 s=.7 c=35ff6a/1fa845
+f pastilla @.9.. x=.9:100,2.3:100,2.8:400 y=2.3:440,2.8:470 s=1.4 c=d8262f a=2.7:1,2.85:0
+f pastilla @.9.. x=.9:220,2.3:220,2.8:400 y=2.3:440,2.8:470 s=1.4 c=2f72dd a=2.7:1,2.85:0
+h h_oscuros @1.6.. y=1.6:-50,1.9:0
+m @2.6.. up=2.6:4,2.9:0
+
+@SERIES8
+h h_ala @.9.. y=.9:-60,1.2:-3,1.3:0
+m @1.2.. eyes=ANGRY
+m @p1.. eyes=LIDS lids=.5
+a cover @1.2.. a=1.2:0,1.6:.35 c=1c3a10
+@SERIES14
+a rays @.3..1.1 x=478 y=390 n=14 w=420 c=ffe14a r=0^90
+f burst:chispa @.3.. x=478 y=300 n=16 v=400 c=ffe14a
+m @0..1 eyes=HAPPY
+v @1.1..1.5 filter=gray
+f smoke @1.1.. x=478 y=230 n=4 c=aaaaaa
+@SERIES15
+f oval x=150 y=430 w=150 c=17171c
+f oval @0..1 x=150 y=430 w=116 c=2ecc5a
+a cover @0..1 a=.25 c=2ecc5a
+m @0..1 x=0~34/2 r=0~14/2 y=0~12/4 eyes=HAPPY mouth=1
+f oval @1.. x=150 y=430 w=116 c=e8302a
+a cover @1.. a=.3 c=e8302a
+m @1.. r=16 x=26 y=-10 eyes=SHUT up=2 mouth=0
+@SERIES17
+f bulbs x=0 y=300
+f bulbs x=0 y=440
+a cover a=.4:0,1:.45 c=0a0618
+m eyes=OPEN gx=-1
+@SERIES19
+a cover a=.3:0,.8:.6 c=0a0618
+f monstruo @.5.. x=170 y=420 s=.5:.9,1.4:1.15 a=.5:0,.9:.95,p1+.5:.95,p1+.7:0 c=000000
+f silla @p1+.5.. x=170 y=440 s=.95
+m @.8.. eyes=OPEN x=0~3/13
+m @p1+.7.. eyes=LIDS lids=.55
+@SERIES20
+h h_capucha @.5.. y=0
+h h_dali @.7.. y=.7:-60,1:2
+f rain:billete @.8.. n=22 vx=.1 vy=.3 spin=90
+m r=0~8/1.5
+@SERIES25
+f palmera @.4.. x=90 y=.4:700,.9:420 s=1.15 r=0~3/.6
+f water @.5.. y=.5:560,1:490 a=.9 c=2a86c4
+f smoke @1.1.. x=250 y=460 w=60 n=12 v=300 s=1.3 c=000000/222228
+@SERIES26
+m tint=.4:0,1.2:.55 c=6fbf5a x=.8:0,1.6:-60,2.2:-60,3:-130 y=0~8/1.2 r=0~7/.6 eyes=LIDS lids=.55
+f brazoz @.9.. x=.9:420,1.6:330,2.2:330,3:260 y=470~8/1.2 r=6 s=1.1 c=a9d99c
+f brazoz @.9.. x=.9:450,1.6:360,2.2:360,3:290 y=505~8/1.2 r=-4 s=1.1 c=9acb8c
+@SERIES29
+h flor @.4.. x=39 y=17 s=.32 c=ff6a9a
+f water @.4.. y=.4:560,1:440 a=.85 c=3aa6d8
+f water @.5.. y=.5:560,1.1:485 a=.85 c=7fd0ee
+a oval @.4.. x=420 y=170 w=130 c=ffb03a
+m r=0~7/1 
+f palmera @.6.. x=70 y=.6:700,1.1:400
+@SERIES30
+f yo @.8.. x=.8:-180,1.4:150 y=430 s=.62 sx=-.99
+f bigote2 @1.4.. x=156 y=474 s=.95
+m eyes=OPEN gx=-1
+a cover @.8..1.1 on=8 a=.5
+@SERIES34
+t cover @.3..1.9 on=6 a=.15
+f rect @.4..1.9 x=150 y=420 w=250 h=180 q=8 c=17171c
+f motivo.series.0 @.4..0.7 x=150 y=420 s=3
+f motivo.series.5 @.7..1 x=150 y=420 s=3
+f motivo.series.7 @1..1.3 x=150 y=420 s=3
+f motivo.series.4 @1.3..1.6 x=150 y=420 s=3
+f motivo.series.1 @1.6..1.9 x=150 y=420 s=3
+f text @.4..1.9 x=150 y=330 z=22 t=◀◀_RESUMEN on=4
+@SERIES36
+a pizarra @.3.. x=310 y=.3:-300,.8:290 s=1.08
+a foto @.8.. x=90 y=350 r=-6 c=ff8a6b
+a foto @.9.. x=230 y=440 r=5 c=7fd6a5
+a foto @1.. x=370 y=160 r=-4 c=a9c8ff
+a foto @1.1.. x=540 y=150 r=7 c=ffd25e
+a foto @1.2.. x=80 y=480 r=4 c=ffb3d1
+f line @1.2.. x=90 y=312 x2=1.2:90,1.5:230 y2=1.2:312,1.5:402 o=4 c=d8262f
+f line @1.5.. x=230 y=402 x2=1.5:230,1.9:370 y2=1.5:402,1.9:122 o=4 c=d8262f
+f line @1.9.. x=370 y=122 x2=1.9:370,2.2:540 y2=1.9:122,2.2:112 o=4 c=d8262f
+f line @2.2.. x=540 y=112 x2=2.2:540,2.6:80 y2=2.2:112,2.6:442 o=4 c=d8262f
+m eyes=OPEN gx=0~1/2
+@SERIES37
+a cover a=.3:0,.9:.55 c=000000
+h h_velo @.6.. y=.6:-70,1:-3 a=.55 c=000000
+f vela @.8.. x=150 y=.8:640,1.2:450 s=1.5 sx=1~.03/6
+f oval @1.2.. x=150 y=390 w=200~14/3 a=.18 c=ffd98a
+m @1.. eyes=CRY
+@SERIES48
+a cover @.3.. a=.3:0,1.6:.55 c=ff9a5a
+a sol @.3.. x=330 y=.3:640,1.7:200 s=1.1 r=0^20
+f pajaro @1.. x=1:-50,1.9:455 y=1:200,1.5:120,1.9:200,1.91:215~4/2 s=1.3 r=1.4:-10,1.9:0
+f text @2.1.. x=360 y=150 z=28 t=pío_♪ on=2
+m eyes=LIDS lids=.6
+@SERIES51
+f taza @.4.. x=.4:150,1:360,1.6:360,2:150 y=.4:470,1:480,1.6:480,2:470 r=1:0,1.2:-34,1.5:-34,1.8:0 s=1.3 c=ffd23f
+f vapor @2.. x=150 y=410 a=.6
+m @1.7.. eyes=OPEN x=0~4/21 gx=0~1/17
+@SERIES52
+f sillon @.3.. x=190 y=430 s=1.15 r=.5:0,.9:-24,1.2:-24,1.5:18,1.8:18,2.1:-30,2.4:-30,2.7:8
+f line x=20 y=300 x2=20 y2=540 o=26 c=3a2170
+f line x=20 y=540 x2=300 y2=540 o=26 c=3a2170
+f text @.5.. x=180 y=330 z=40 c=ffe14a t=¡PIVOTE! on=1.6
+m @0..p1 eyes=ANGRY x=-20~6/6
+@SERIES54
+f mosca x=250~190/.45 y=370~90/.9 s=1.6
+m eyes=OPEN gx=0~1/.45 gy=0~1/.9
+m @2.1..2.35 x=16 r=8 eyes=SHUT
+f mano @2.05.. x=2.05:300,2.2:400,2.6:240 y=400 r=2.05:-10,2.2:40,2.6:10 s=1.3
+f text @2.15..2.7 x=310 y=290 z=48 c=ffe14a t=¡PLAF!
+@SERIES56
+f rain:corazon @0..1.3 n=12 vy=-.2 s=.4 c=ff9ad2
+f rect @1.9.. x=1.9:-170,2.1:155 y=270 w=312 h=560 c=5b3d22
+f rect @1.9.. x=1.9:790,2.1:465 y=270 w=312 h=560 c=6b4a2b
+f rect @1.9.. x=1.9:-170,2.1:155 y=270 w=240 h=460 o=8 c=3b2613
+f rect @1.9.. x=1.9:790,2.1:465 y=270 w=240 h=460 o=8 c=3b2613
+f oval @2.1.. x=290 y=300 w=26 c=c79a3c
+f oval @2.1.. x=330 y=300 w=26 c=c79a3c
+v @2.1..2.6 x=0~12/17
+f text @2.2.. x=310 y=430 z=54 t=¡PUM! c=ffe14a
+@SERIES60
+f osopolar @.7.. x=.7:-160,3.6:560 y=430~6/3 s=1.2
+f palmera @.4.. x=50 y=410
+m eyes=OPEN gx=.7:-1,3:0
+f text @2.6.. x=130 y=330 z=60 t=¿? c=ffe14a
+@SERIES63
+v @.4.. s=.4:1,.6:1.35,1.1:1.35,1.2:1.7,1.7:1.7,1.8:2.1 ox=480 oy=400
+t cover @.5..1.2 on=9 a=.6
+t cover @1.8..2.2 on=10 a=.5
+a rayo @.5.. x=350 y=230 s=2 on=3
+m @0..p1 eyes=ANGRY
+m @p1.. eyes=SHUT
+@SERIES64
+f wind @.4.. n=14 v=1.1 c=ffffff
+f rain:chispa @.5.. n=22 vx=.3 spin=120 c=fff3c4
+f motivo.pelis.6 @.8.. x=150 y=.8:620,1.4:440 s=3.6 c=ff7f9f r=0~5/.6
+a rays @1.. x=478 y=398 n=16 w=460 a=.3 c=fff3c4 r=0^12
+m r=0~5/.6 eyes=SHUT
+@SERIES70
+m @0..p1+1 x=.4:0,.9:-120,1.3:-190 y=.4:0,.9:-190,1.5:420 r=.4:0,1.5:-300 eyes=OPEN
+v @1.5..1.9 y=0~12/16
+f burst:nube @1.5.. x=290 y=530 n=12 v=260 s=.7
+m @1.6.. y=1.6:420,1.61:420,2.7:0 x=0 eyes=DIZZY
+f text @1.55..2.5 x=160 y=430 z=56 c=ffe14a t=¡POM!
+@SERIES72
+f galleta @.3.. x=150 y=420 s=1.3
+f paraguas @.6.. x=150 y=420 s=1.6
+f line @.7..1.9 x=150~46/1.3 y=400~40/.9 x2=220~46/1.3 y2=330~40/.9 o=4 c=e9ecf3
+f grieta @1.9.. x=150 y=420 s=.8 r=70
+f grieta @1.9.. x=150 y=420 s=.7 r=-30
+v @1.9..2.2 x=0~8/17
+f text @2.1.. x=150 y=530 z=36 c=ffffff t=ELIMINADO
+m @1.9.. eyes=OPEN gx=-1
+
+@SPORTS3
+f rect x=310 y=.2:640,.5:500 w=660 h=90 c=1c7a42
+f jugador @.4.. x=.4:-80,3.8:560 y=440~16/2.2 r=0^-420 s=1.1
+f text @1.. x=130 y=350 z=34 t=¡AAAAY! on=2
+m gx=.4:-1,3.6:1 eyes=ANGRY
+@SPORTS4
+f corazon x=150 y=430 s=.3:.3,p1:3.2,p1+.3:3.2,3:.7 r=0~4/3 c=ff5a6e
+f wind @p1+.3.. n=8 v=1.2 a=.6
+m @0..p1 eyes=HAPPY mouth=1
+f text @p1+.4.. x=150 y=510 z=34 t=pfffff…
+@SPORTS6
+f rect @.4.. x=150 y=.4:640,.8:410 w=250 h=110 q=16 c=101418
+f text @.8.. x=150 y=432 z=66 c=ffd95c t=2_-_3
+f text @.8.. x=95 y=378 z=17 t=MÉX
+f text @.8.. x=205 y=378 z=17 t=ING
+f corazon @1.4.. x=1.8:150,2.1:128 y=505 s=.8 c=ff5a6e r=1.8:0,2.1:-16
+f line @1.8.. x=146 y=478 x2=138 y2=540 o=7 c=1f9d57
+m @1.8.. eyes=CRY
+@SPORTS12
+a cover a=.3:0,.8:.6 c=0a1a2a
+f nube @.4.. x=.4:-100,1:130 y=330 s=1.6 c=5a6478
+f nube @.4.. x=.4:760,1:460 y=130 s=2.2 c=4a5468
+f rain:gota @.8.. n=50 vy=1.6 vx=.05 s=.7 c=8fc8f0
+f rayo @1.7..2.2 x=480 y=230 s=2 on=9
+t cover @1.7..2 on=10 a=.7
+m @1.7..2.3 eyes=OPEN tint=.7 c=ffe14a x=0~8/19
+m @2.3.. eyes=DIZZY tint=.6 c=555560
+@SPORTS16
+f rain:words @.3.. t=♪|♫|♬ n=13 vx=.25 s=1.6
+m y=0~-46/1.6 r=0~14/1.6 eyes=ANGRY
+f burst:words @1.. t=♪ x=360 y=270 n=8 v=330 g=300 c=ffe14a
+f burst:words @1.7.. t=♫ x=420 y=230 n=8 v=330 g=300 c=ffe14a
+f burst:words @2.4.. t=♪ x=360 y=270 n=8 v=330 g=300 c=ffe14a
+@SPORTS17
+m @0..1.6 eyes=CRY
+m @1.6.. eyes=ANGRY tint=.3 c=ff5a4a
+f panuelo @1.5.. x=1.5:120,1.8:420,2.8:420,3.1:150~26/4 y=1.5:560,1.8:372,2.8:372,3.1:470 s=1.4
+@SPORTS23
+a rays @.5.. x=330 y=0 n=18 w=700 a=.3 c=fff3c4 r=0^6
+f nube @.5.. x=330 y=20 s=2.4
+f mano @.7.. x=.7:360,1.6:440 y=.7:-150,1.6:180,1.8:150 r=180 s=1.7 c=ffe2bf
+m @1.6..1.9 sy=.82 y=20
+m @1.8.. eyes=OPEN gy=-1
+f burst:estrella @1.6.. x=450 y=250 n=12 v=300 c=ffe14a
+@SPORTS25
+f rasuradora @.5.. x=.5:300,1:360,2.3:560 y=.5:120,1:250,1.6:215,2.3:250 r=1:150,2.3:210 s=1.2
+f burst:confeti @1.. x=400 y=230 n=16 v=180 g=260 s=.7 c=17452b
+f burst:confeti @1.6.. x=480 y=210 n=16 v=180 g=260 s=.7 c=17452b
+h oval @1.9.. x=24 y=11.5 w=13 h=6 a=1 c=ffe3df
+h chispa @2.3.. x=29 y=11 s=.4~.08/3 c=ffffff
+m x=0~3/20
+@SPORTS26
+f rect y=.2:640,.5:500 x=310 w=660 h=90 c=1c7a42
+f almohada @.4.. x=245 y=462 s=1.1
+f portero @.4.. x=150 y=450 s=1.25
+f text @1.. x=250 y=410 z=40 t=z a=.6~.4/1
+f text @1.3.. x=275 y=370 z=52 t=Z a=.6~.4/1/.4
+f reloj @.8.. x=70 y=360 s=.7
+f aguja @.8.. x=70 y=360 s=.7 r=0^360
+@SPORTS27
+f wind @.5.. n=9 v=1.2
+m x=1.1:0,2.6:-330 y=1.1:0,1.6:30,2.6:40 r=1.1:0,2.6:-360 eyes=CRY
+f text @1.6.. x=470 y=330 z=30 t=¡FALTAAA!
+@SPORTS29
+f porteria @.3.. x=130 y=430 s=1.5
+f bota @.7.. x=.7:330,1.1:330,1.3:400 y=480 r=1.1:40,1.3:-30 s=1.1 a=1.7:1,1.9:0
+m @1.3.. x=1.3:0,2.4:-560 y=1.3:0,2.4:-520 r=1.3:0,2.4:-700 s=1.3:1,2.4:.35 eyes=OPEN
+f text @2.4.. x=440 y=460 z=40 c=ffe14a t=…a_la_tribuna.
+@SPORTS30
+f sillon @.3.. x=450 y=.3:760,.7:480 s=1.4
+f tele @.3.. x=130 y=440 s=1.2
+m @.7..1.5 y=-60 s=.7
+m @1.5.. s=.7 y=-60
+f motivo.deportes.0 @1.3..1.75 x=1.3:380,1.75:120 y=1.3:360,1.75:420 r=0^900 s=1.3
+f roto @1.75.. x=120 y=432 s=1.3
+f burst:chispa @1.75.. x=120 y=430 n=20 v=360 g=300
+v @1.75..2 x=0~8/17
+f text @2.. x=130 y=330 z=30 t=ups.
+@SPORTS35
+f text @0..1.2 x=310 y=430 z=100 c=ffe14a t=¡GOL! s=.2:.3,.5:1~.05/3
+f rain:confeti @0..1.2 n=40 vy=.6 spin=200 s=1.2 c=ffd95c/ffffff/8ff0b5/ff7a70
+m @0..1.2 y=0~-40/2.5 eyes=HAPPY
+t cover @1.2..1.3 a=.8
+f wind @1.3..2.2 n=22 v=-3
+f text @1.3..2.2 x=160 y=440 z=50 t=◀◀_REW
+v @1.3..2.2 filter=sepia x=0~3/14
+f text @2.2.. x=310 y=430 z=100 c=ffe14a t=¡GOL! s=2.2:.3,2.5:1~.05/3
+f rain:confeti @2.2.. n=40 vy=.6 spin=200 s=1.2 c=ffd95c/ffffff/8ff0b5/ff7a70
+m @2.2.. y=0~-40/2.5 eyes=HAPPY
+@SPORTS40
+f escaleras @.3.. x=170 y=430 s=1.1
+m x=.5:0,1.2:-60 y=.5:0,1.2:-60~14/2 eyes=ANGRY
+f guante @.6.. x=330 y=360~-22/3 s=1.1
+f guante @.6.. x=590 y=340~22/3 s=1.1
+m @2.1.. eyes=SHUT r=2.1:0,2.6:26 tint=.4 c=7a86d8
+f gota @2.1.. x=420 y=2.1:250,2.9:330 s=1.6 c=8fd4ff
+@SPORTS42
+m @0..2.4 r=0^-520 eyes=OPEN
+f oval x=478 y=505 w=420 h=70 o=8 c=ffffff a=.5
+m @2.4.. eyes=DIZZY r=0~14/.8 x=0~14/.6
+f swarm:estrella @2.4.. x=478 y=215 w=260 h=50 n=5 v=3 s=1.1 c=ffe14a
+@SPORTS43
+f rect @1.2.. x=480 y=462 w=1.2:0,1.5:230 h=58 q=5 r=-8 c=c9ccd6
+f rect @1.2.. x=480 y=462 w=1.2:0,1.5:230 h=8 r=-8 c=aeb2c0
+m @1.4.. mouth=0 x=0~7/19 tint=1.4:0,3:.6 c=ff4a3a eyes=ANGRY
+b @1.5.. s=1.5:1,1.8:.75
+f line @.4.. x=110 y=510 x2=110 y2=380 o=6 c=e9ecf3
+f rect @.4.. x=140 y=396 w=60 h=34 c=d8262f
+@SPORTS46
+m tint=.5:0,2.2:.9 c=ff3a22 x=0~5/18 s=1~.03/7 eyes=ANGRY
+f smoke @.8.. x=310 y=330 n=6 v=130 s=1.1
+f smoke @.8.. x=610 y=310 n=6 v=130 s=1.1
+f oval @1.. x=430~20/1 y=1:470,1.6:260 w=26 o=4 a=.7
+f text @1.6.. x=150 y=450~6/10 z=40 t=FSSSSSH
+@SPORTS48
+f cambio @.4.. x=140 y=.4:640,.8:410 s=1.25
+f text @.8.. x=88 y=428 z=56 c=ff4a3a t=9
+f text @.8.. x=192 y=428 z=56 c=46e06a t=Z
+f line @.8.. x=140 y=500 x2=140 y2=465 o=12 c=17171c
+m @1.5.. x=1.5:0,3.2:420 r=1.5:0,3.2:90 eyes=ANGRY
+@SPORTS54
+m @1.7.. x=1.7:0,1.85:40,2:-150,2.4:0 r=1.7:0,1.85:14,2:-34,2.4:0
+b @2.. y=2:0,2.7:200 r=2:0,2.7:-15
+f burst:estrella @2.. x=300 y=250 n=12 v=360 c=ffe14a/ffffff
+v @2..2.2 x=0~10/17
+f text @2.05..2.9 x=350 y=180 z=50 c=ffe14a t=¡TOC!
+@SPORTS55
+m @1.2..1.7 x=1.2:0,1.4:-120,1.7:0 y=1.2:0,1.4:-110,1.7:0 up=1.2:0,1.35:14,1.42:0 mouth=0
+t oval @1.42.. x=300 y=120 w=64 c=187c44
+t oval @1.42.. x=304 y=164 w=60 c=187c44
+t oval @1.42.. x=298 y=206 w=62 c=187c44
+f text @1.42..2.2 x=370 y=150 z=44 c=ffe14a t=¡ÑAM!
+m @1.8.. up=1.5~1.5/5 mouth=0
+f burst:confeti @1.42.. x=310 y=200 n=8 v=160 g=400
+@SPORTS60
+f motivo.deportes.0 @.6.. x=.6:-60,1.6:470,2.6:-100 y=.6:300,1.6:210,2.6:120 r=0^700 s=1.5
+m @1.1.. r=1.1:0,1.6:-180,2.3:-360 y=1.1:0,1.6:20,2.3:0 eyes=ANGRY
+f pie @1.3..2.1 x=430 y=1.3:330,1.6:232,2.1:330 s=1.2
+f pie @1.3..2.1 x=510 y=1.3:330,1.6:232,2.1:330 s=1.2
+f burst:estrella @1.6.. x=470 y=200 n=12 v=320 c=ffe14a
+@SPORTS65
+v @.7.. x=0~8/11 y=0~6/13
+f rect @.4.. x=150 y=430 w=290 h=150 q=8 
+f quake @.6.. x=0 y=430 h=110 g=.6:0,3.2:.46 c=d8262f
+f burst:piedra @1.. x=420 y=530 n=14 v=380 g=500 s=.7
+f grieta @1.. x=430 y=520 s=2.4
+@SPORTS69
+f vuvuzela @.3.. x=.3:-200,.7:170 y=430~3/20 s=1.25 r=-6
+v @.7.. x=0~4/19 y=0~3/23
+f oval @.7.. x=280 y=420 w=.7:20,1.5:240 h=.7:30,1.5:320 o=6 a=.7:1,1.5:0
+f oval @1.5.. x=280 y=420 w=1.5:20,2.3:240 h=1.5:30,2.3:320 o=6 a=1.5:1,2.3:0
+f oval @2.3.. x=280 y=420 w=2.3:20,3.1:240 h=2.3:30,3.1:320 o=6 a=2.3:1,3.1:0
+m @.7.. x=0~6/21 sx=1~.03/18
+
+@KIDS3
+a cover a=.2:0,.8:.9 c=1a83cc
+f cover a=.2:0,.8:.18 c=1477c4
+f oval x=380~8/1 y=.5:480,2:-40 w=30 o=4 a=.8
+f oval x=110~8/1 y=1:560,2.6:-40 w=44 o=4 a=.8
+f oval x=240~8/1 y=1.6:560,3.4:-40 w=24 o=4 a=.8
+f motivo.infantil.0 @.5.. x=140 y=.5:640,1:440 s=3.6 c=ffb03a
+f pez @1.2.. x=1.2:700,3.8:-80 y=330~10/1 s=.7
+m y=0~12/.5 r=0~4/.4
+@KIDS5
+a cover @.3.. a=.3:0,1:.88 c=3aa6e0
+f hielo @.4.. x=310 y=.4:700,1.1:500 s=1.05
+t rain:copo @.3.. n=30 vy=.25 s=1
+m @0..p1 eyes=HAPPY r=0~8/1
+f cadena @p1+.1.. x=p1+.1:900,p1+.4:470 y=460 s=1.2 r=-10
+f cadena @p1+.3.. x=p1+.3:100,p1+.6:480 y=400 s=1.2 r=14
+m @p1+.4.. y=14 eyes=SAD
+v @p1+.4..p1+.6 y=0~8/15
+@KIDS6
+f muneco @.4.. x=150 y=.4:640,.8:420,1.6:420,3.4:500 s=1.35 sy=1.6:1,3.4:.12 sx=1.6:1,3.4:1.5
+f charco @1.7.. x=150 y=508 s=1.7:.1,3.4:1.1 c=dff4ff
+f rain:copo @0..1.8 n=16 vy=.25
+m gx=-1
+@KIDS7
+h h_melena @.5.. s=1 a=.5:0,.8:0
+a h_melena @.5.. x=.5:900,1:276 y=196 s=8.44
+f tronco @.7.. x=.7:-320,1.3:250 y=492 s=1.2
+m @1.2.. y=-30~-14/2.4 r=0~5/1.2
+m @p1.. eyes=SAD
+@KIDS10
+f motivo.infantil.5 @.4.. x=150 y=.4:440,1.3:430,2.6:-120 s=4 r=0
+f smoke @1..2.4 x=150 y=1.3:510,2.4:60 n=12 v=-90 s=1 c=ffb03a/ffffff
+f burst:nube @1.2.. x=150 y=520 n=10 v=220 s=.7
+m @0..p1 gx=-1 y=0~-12/2
+m @p1.. eyes=SAD gx=-1 gy=-1
+@KIDS15
+a cover a=.2:0,.8:.9 c=1a83cc
+f cover a=.2:0,.8:.18 c=1477c4
+f pez @.5.. x=.5:680,3.4:-90 y=440~14/1.2 s=1.4
+m @.5.. gx=.5:1,2.2:-1
+m @p1.. eyes=SAD gx=-1
+f oval @.8.. x=200 y=.8:560,2.4:0 w=26 o=4 a=.8
+@KIDS21
+f line @0..p1 x=0 y=430 x2=310 y2=450 o=5 c=ffffff
+f line @0..p1 x=310 y=450 x2=620 y2=430 o=5 c=ffffff
+f elefante @0..p1 x=80 y=388 r=0~6/1.2 s=.9
+f elefante @0..p1 x=180 y=396 r=0~6/1.2/.3 s=.9
+f elefante @.7..p1 x=280 y=400 r=0~6/1.2/.6 s=.9
+f line @p1.. x=0 y=430 x2=120 y2=540 o=5 c=ffffff
+f elefante @p1.. x=80 y=p1:388,p1+.5:700 r=0^200 s=.9
+f elefante @p1.. x=180 y=p1+.1:396,p1+.6:700 r=0^-240 s=.9
+f elefante @p1.. x=280 y=p1+.15:400,p1+.7:700 r=0^180 s=.9
+v @p1+.5..p1+1 y=0~11/15
+@KIDS22
+f esponja @.4..p1+.3 x=455~70/1.3 y=.4:560,.7:440 s=1.7 r=0~10/2
+f oval @.6.. x=360 y=.6:400,2:200 w=34 o=4
+f oval @.9.. x=560 y=.9:380,2.4:170 w=24 o=4
+f oval @1.2.. x=420 y=1.2:360,2.6:160 w=44 o=4
+m @p1.. eyes=SAD tint=p1:0,p1+.4:.25 c=9aa0ae mouth=.3
+@KIDS24
+a cover @.7..1.15 c=e8302a
+a cover @1.15..p1+.1 c=2f72dd
+a cover @p1+.1.. c=8a8d96
+f rain:gota @p1+.4.. n=20 vy=.9 s=.8 c=c9ccd6
+m @p1+.1.. tint=.55 c=9a9da6 eyes=SAD
+@KIDS27
+a puente @.8.. x=.8:900,1.5:320 y=440 s=1.05
+m @.3..p1 gx=0~1/.8
+m y=1.5:0,1.51:-80 s=.92
+m @p1.. eyes=SAD gx=-1
+f text @p1.. x=300 y=330 z=54 c=ffffff t=↓ on=3
+@KIDS29
+f zorro @.7.. x=.7:720,1.6:240,1.9:240,3.4:-160 y=.7:470,1.6:330,1.9:330,3.4:350 s=1.1 r=0~4/4
+b @1.9.. x=1.9:0,3.4:-400 y=1.9:0,3.4:40 r=1.9:0,2.2:-8
+m @1.. gx=-1
+@KIDS31
+f charco @.2.. x=190 y=495 s=1.3 c=8a5a33
+m x=.4:0,1:-230,1.3:-230,2:-40 y=.4:0,.8:-200,1:20,1.3:20,2:0
+f burst:gota @1.. x=250 y=490 n=44 v=620 g=600 s=1.7 life=1.6 c=8a5a33/a06c40
+t oval @1.3.. x=90 y=360 w=70 h=56 c=8a5a33
+t oval @1.35.. x=520 y=150 w=60 h=74 c=8a5a33
+t oval @1.4.. x=330 y=450 w=46 h=40 c=8a5a33
+m @p1.. eyes=CRY
+@KIDS35
+m x=.5:0,1.3:-168 y=.5:0,1.3:-60 s=.5:1,1.3:1.5 r=1.3:0,1.31:6 eyes=SHUT
+f abrazo @.9.. x=.9:-100,1.4:250 y=470 s=1.1
+f abrazo @.9.. x=.9:740,1.4:380 y=490 s=1.1 sx=-1
+f rain:corazon @1.4.. n=10 vy=-.2 s=.45 c=ff7a90
+@KIDS39
+f arbusto @.3.. x=450 y=.3:660,.7:470 s=1.35
+m y=.6:0,1.2:110,2.6:110,2.8:96
+f text @1.4.. x=140 y=440 z=36 t=1…_2…_3…
+@KIDS48
+f cover @1.. a=1:0,1.1:.85 c=050310
+f lampara @1.9.. x=160 y=430 s=1.5
+f oval @2.1.. x=160 y=400 w=330 a=.22 c=ffe9a8
+f oval @2.1.. x=160 y=400 w=210 a=.25 c=ffe9a8
+f oval @1.1.. x=423 y=388 w=26 h=30
+f oval @1.1.. x=531 y=376 w=26 h=30
+f oval @1.1.. x=419 y=389 w=12 c=000000
+f oval @1.1.. x=527 y=377 w=12 c=000000
+@KIDS52
+m s=.4:1,.9:1.6 x=.4:0,.9:-20 y=.4:0,.9:-30~16/3 eyes=OPEN up=6 r=0~9/3
+v @.9.. x=0~5/13
+f wind @.5..1.4 n=14 v=-1.6
+m @p1.. eyes=SAD
+@KIDS55
+a cover @.3.. a=.3:0,1:.88 c=6ec6f5
+f solbebe @.4.. x=160 y=.4:660,1.3:420~5/3 s=1.35 r=0~5/1.2
+f text @1.5.. x=300 y=340 z=30 t=¡ji_ji! on=2
+f oval x=560 y=.4:760,1:640 w=700 h=260 c=46b35e
+@KIDS60
+h h_vaquero @.5.. y=.5:-60,.85:-7 s=1
+f carta @p1.. x=150 y=p1:640,p1+.4:420 s=1.2 r=-6
+m @0..p1 r=0~7/1
+f burst:estrella @.9.. x=300 y=440 n=10 v=260 c=ffe14a
+@KIDS62
+v @.8.. filter=pixel
+f corazonv @1.2.. x=130 y=420 s=3 on=1.6
+f tamagotchi @0..1.2 x=130 y=430 s=1.2
+m @p1.. eyes=SAD
+@KIDS66
+h h_goggles @.4.. y=.4:-60,.75:0
+f motivo.infantil.4 @.8.. x=.8:-60,1.4:300 y=450~8/2 s=4 r=0~16/1.4 c=ffe14a
+m y=0~-16/2.4
+f rain:motivo.infantil.4 @1.2.. n=10 vy=.35 spin=140 c=ffe14a
+@KIDS68
+f oval x=500 y=560 w=700 h=190 c=5b4a2a
+m y=.4:0,3.8:210 r=.4:0,3.8:6 eyes=SAD
+f oval x=470 y=600 w=760 h=.4:180,1:200 c=6b5833
+f oval @1.. x=330 y=520 w=22~6/1.6 o=4 c=8a7548
+f oval @1.. x=560 y=530 w=30~8/1.2 o=4 c=8a7548
+@KIDS71
+a rays @.5..p1 x=478 y=390 n=12 w=700 c=e8302a r=0^40
+a rays @.5..p1 x=478 y=390 n=12 w=640 c=2f72dd r=8^40
+a rays @.5..p1 x=478 y=390 n=12 w=560 c=ffe14a r=16^40
+f burst:estrella @.5.. x=478 y=300 n=30 v=520 c=e8302a/2f72dd/ffe14a/ff9ad2/2ecc5a
+t cover @.5..0.62 a=.8
+m @0..p1 y=0~-18/2 eyes=HAPPY
+m @p1.. tint=.8 c=d8c3a0 eyes=SAD y=10
+@KIDS74
+f casero @1.4.. x=150 y=430 s=1.2
+f sabana @.4.. x=.4:-90,.9:150,1.5:150,2:70 y=1.5:420,2:-160 s=1.25 r=1.5:0,2:-30
+f brazo2 @1.1..1.8 x=1.1:420,1.4:240 y=1.4:330,1.8:260 sx=-1 c=ffffff
+m @1.5.. eyes=OPEN gx=-1
+
+@LIBRARY12
+m eyes=BIG gx=-1 r=-6
+f carton @.4.. x=.4:-120,1:190 y=450 s=1.25
+f brazo2 @1.. x=1:430,1.3:300 y=460 sx=-1 c=ffffff
+f motivo.biblio.2 @.6.. x=.6:-150,1.2:150 y=370 s=1.6 r=-14
+f motivo.biblio.0 @.6.. x=.6:-90,1.2:215 y=362 s=1.7 r=12
+f rain:chispa @1.3.. n=12 spin=60 c=ffe14a
+@LIBRARY15
+f brazo @.5.. x=.5:430,.9:240 y=440~3/3 sx=-1 c=ffffff
+f chispa @1..1.6 x=80 y=440 s=2 on=5
+f wind @2.. n=2 v=.4 a=.5
+f text @2.. x=80 y=430 z=50 t=…
+m gx=-1
+@LIBRARY16
+f brazo @.4.. x=.4:430,.8:300 y=465~4/8 sx=-1 c=ffffff
+f rect x=110 y=500 w=200 h=14 c=0c1f42
+f rect x=110 y=1.9:449,1.91:449 w=34 h=88 q=4 c=ff8a6b r=.8:0,.81:0~4/9 a=1.89:1,1.9:0
+f rect @1.9.. x=1.9:110,2.4:200 y=1.9:449,2.4:500 w=34 h=88 q=4 c=ff8a6b r=1.9:0,2.4:94
+f text @2.4..3 x=230 y=450 z=34 t=¡plof!
+m @0..1.9 x=0~3/14 gx=-1
+@LIBRARY18
+h h_mago @.4.. x=1 y=.4:-70,.8:-2
+f reloj @1.. x=150 y=1:640,1.4:430 s=1.05
+f aguja @1.4.. x=150 y=430 s=1.05 r=0^420
+f aguja @1.4.. x=150 y=430 s=.7 r=0^60
+m @1.. gx=-1 r=-5
+@LIBRARY21
+f carpeta @.8.. x=150 y=.8:700,1.3:430 s=1.45
+v @1.3..1.5 y=0~7/15
+f burst:nube @1.3.. x=150 y=510 n=8 v=200 s=.5
+m @1.3.. gx=-1
+@LIBRARY22
+f swarm:words t=5|0|+|=|%|÷|√|2|−|? x=478 y=330 w=440 h=330 n=12 v=1.3 c=ffe14a/ffffff
+f text @1.7.. x=150 y=460 z=64 c=ffe14a t=5_→_0
+m r=0~3/.5 eyes=LIDS lids=.5
+@LIBRARY24
+f llama @.5..1.9 x=160 y=440 s=.5:.2,1:1.5 sx=1~.08/5
+f dedo @1.4..2.45 x=1.4:160,2.3:160,2.6:160 y=1.4:180,1.85:350,2.2:350,2.7:150 r=180 s=1
+f smoke @1.9.. x=160 y=440 n=5 v=130 s=.7 c=c9ccd6
+f text @1.9..2.6 x=240 y=440 z=30 t=fsss
+@LIBRARY29
+f dedo @.4.. x=436 y=.4:640,.8:486 s=1 c=ffd9b0
+v @.8..p1+1 stop=1
+m @.8.. x=0
+@LIBRARY30
+v @.9..2.9 filter=blur
+m @.9..2.9 bare=1 eyes=LIDS lids=.3
+f anteojos @.7..3 x=.7:470,1.1:180,2.6:180,3:470 y=.7:350,1.1:450,2.6:450,3:350 s=.95
+m @2.9.. eyes=LIDS lids=.6
+@LIBRARY40
+f rect @.4.. x=150 y=.4:340,3.2:460 w=170 h=.4:20,3.2:340 q=6
+f line @.8.. x=90 y=330 x2=200 y2=330 o=6 c=c9ccd6
+f line @1.1.. x=90 y=362 x2=180 y2=362 o=6 c=c9ccd6
+f line @1.5.. x=90 y=394 x2=206 y2=394 o=6 c=c9ccd6
+f line @1.8.. x=90 y=426 x2=170 y2=426 o=6 c=c9ccd6
+f line @2.1.. x=90 y=458 x2=198 y2=458 o=6 c=c9ccd6
+f line @2.4.. x=90 y=490 x2=184 y2=490 o=6 c=c9ccd6
+f line @2.7.. x=90 y=522 x2=204 y2=522 o=6 c=c9ccd6
+f rect @.4.. x=150 y=300 w=200 h=26 q=13 c=8a5a33
+m gx=-1 gy=.4:-1,3:1
+@LIBRARY41
+t cover @1..1.1 a=.9
+f fotoronca @1.1.. x=150 y=1.1:300,1.5:420 r=1.1:-30,1.5:-7 s=1.15
+m @1.. eyes=LIDS lids=.35 gx=-1
+@LIBRARY44
+f gota @1..2.4 x=419 y=1:400,2.4:470 s=1.3 c=8fd4ff
+f panuelo @1.7.. x=1.7:200,2.1:412,3:412~14/2 y=1.7:560,2.1:420 s=1.2
+m @.9.. eyes=SAD
+@LIBRARY48
+f rect @.8.. x=310 y=60 w=640 h=122 a=.88 c=040814
+f rect @1.2.. x=310 y=180 w=640 h=122 a=.88 c=040814
+f rect @1.6.. x=310 y=300 w=640 h=122 a=.88 c=040814
+f rect @2.. x=310 y=420 w=640 h=122 a=.88 c=040814
+f rect @2.4.. x=310 y=520 w=640 h=82 a=.88 c=040814
+v @.8..0.86 y=5
+v @1.6..1.66 y=5
+v @2.4..2.46 y=5
+@LIBRARY50
+f hoja @.4.. x=160 y=.4:640,.8:430 r=-8 s=1
+f lapiz @.8.. x=190~26/2.4 y=410~8/5 s=1.2
+m eyes=LIDS lids=.35 gx=-1
+@LIBRARY51
+f telarana @.6.. x=0 y=300 s=.6:.1,1.8:1.25
+f telarana @1.. x=620 y=540 r=180 s=1:.1,2.2:1.3
+f telarana @1.3.. x=620 y=60 r=90 s=1.3:.1,2.4:.8
+f line @1.8.. x=190 y=280 x2=190 y2=1.8:280,2.8:430~8/.6 o=2
+f arania @1.8.. x=190 y=1.8:290,2.8:440~8/.6 s=1.3
+m eyes=LIDS lids=.65 tint=.2 c=8d93a3
+@LIBRARY53
+f arbolg @.6.. x=300 y=.6:-260,1.4:330 s=1.18
+m gx=0~1/.7 eyes=OPEN
+@LIBRARY56
+h h_antenas @.6.. y=.6:20,1:-1 r=0~3/3
+a patas @.9.. x=.9:470,1.3:400 y=420 s=1.05 r=0~5/4
+a patas @.9.. x=.9:480,1.3:556 y=420 s=1.05 sx=-1 r=0~5/4
+m @1.. tint=1:0,1.5:.45 c=9ab07a r=0~5/2 x=0~5/5 eyes=OPEN
+@LIBRARY58
+a sol @1.6.. x=360 y=1.6:-120,2:140 s=.9 r=0^20
+f swarm:chispa @.6.. x=478 y=390 w=330 h=320 n=26 v=.4 s=1~.4/2 c=ffffff/ffe9a8/cfeaff
+f brazo2 @2.. x=2:640,2.3:500 y=2:460,2.3:330 r=200 c=e9eefc
+m @2.. eyes=SHUT r=2:0,2.3:9
+@LIBRARY61
+f cojin @.4..1.6 x=.4:-60,.9:300 y=440 s=1.35
+m @.9..1.6 eyes=SHUT r=-8
+f cojin @1.6.. x=1.6:300,2.3:-160 y=1.6:440,1.9:300,2.3:420 s=1.35 r=0^-500
+m @1.6.. eyes=LIDS lids=.45
+f text @2.3.. x=130 y=470 z=34 t=Siguiente.
+@LIBRARY62
+t rect @1.75..3.5 x=165 y=190 w=296 h=190 q=8 c=ffffff
+t rect @1.75..3.5 x=165 y=112 w=296 h=34 c=f28c28
+t text @1.75..3.5 x=165 y=180 z=21 c=17171c t=Has_visto_72_minutos.|Espera_30_para_seguir.
+t oval @1.75..3.5 x=165 y=248 w=44 o=6 c=dfe3ec
+t aguja @1.75..3.5 x=165 y=248 s=.45 r=0^360
+m @1.75..3.5 eyes=LIDS lids=.35 gx=-1
+@LIBRARY63
+f ventana @.7.. x=140 y=350 s=.7:.2,.8:.9
+f ventana @1.. x=180 y=400 s=1:.2,1.1:.9
+f ventana @1.25.. x=330 y=460 s=1.25:.2,1.35:.9
+f ventana @1.45.. x=470 y=170 s=1.45:.2,1.55:.85
+f ventana @1.65.. x=120 y=480 s=1.65:.2,1.75:.9
+f ventana @1.8.. x=500 y=500 s=1.8:.2,1.9:.9
+f ventana @1.95.. x=250 y=300 s=1.95:.2,2.05:.9
+m @1.. eyes=OPEN
+@LIBRARY69
+f cartucho @.4.. x=.4:-100,.9:200 y=440 s=1.35 r=0~3/2
+f wind @1..1.8 n=8 v=-1.6 a=.6
+f burst:nube @1.2.. x=190 y=440 n=16 v=320 s=.55 life=1.8 c=c9c2b4
+m @1..1.8 up=3 eyes=SHUT x=-14
+m @1.8.. eyes=LIDS lids=.45
+@LIBRARY75
+t cortina @1.2.. x=1.2:-190,2.3:140,3.3:140,3.9:-190 y=270
+t cortina @1.2.. x=1.2:810,2.3:480,3.3:480,3.9:810 y=270
+m eyes=LIDS lids=.35 gx=-1
+
+@LIVE1
+h h_corbata @0..c1 y=0
+h h_chef @c1..c2 y=c1:-40,c1+.2:2
+h h_bufanda @c2.. y=-4
+f rect @0..c1 x=140 y=500 w=240 h=46
+f text @0..c1 x=140 y=512 z=30 c=d8262f t=ÚLTIMA_HORA
+f salero @c1..c2 x=150 y=420 r=150~20/3 s=1.1
+f rain:confeti @c2.. n=34 vy=.6 spin=200 s=1.2 c=ffd95c/ffffff/8ff0b5/80b4ff
+v @c2.. y=0~5/9
+@LIVE2
+f nubell @.3.. x=478 y=.3:-60,.8:205 s=1.9
+f gota @.8..c1 x=430 y=.8:250,1.2:400 s=1.1 c=8fd4ff
+f gota @.9..c1 x=520 y=.9:250,1.3:400 s=1.1 c=8fd4ff
+f salero @c1..c2 x=400 y=130 r=150~24/4 s=1.2
+f burst:confeti @c1.. x=430 y=190 n=30 v=90 g=500 s=.35 life=1.4
+f rain:confeti @c2.. n=34 vy=.6 spin=200 s=1.2 c=2e9b4e/ffffff/d8262f
+m @c2.. eyes=HAPPY y=0~-14/3
+@LIVE4
+a cover @0..c1 a=.5 c=5a1030
+a rays @0..c1 x=478 y=390 n=14 w=600 a=.25 c=ffd9b0 r=0^10
+f wind @0..c1 n=10 v=1 a=.6
+f motivo.pelis.6 @0..c1 x=150 y=440 s=3.4 c=ff7f9f
+f motivo.deportes.0 @c1..c2 x=c1:300,c2:60 y=c1:470,c2:380 s=1.8 r=0^600
+f yo @c2.. x=80 y=450 s=.27
+f yo @c2.. x=200 y=450 s=.27
+f text @c2.. x=140 y=350 z=60 t=×2 c=ffe14a
+v @0..c1 s=.3:1,.9:1.2 ox=478 oy=400
+@LIVE8
+f telefono x=160 y=430~3/15 s=1.3 r=0~7/13
+f text @0..c2 x=160 y=320 z=36 c=ffe14a t=¡¡RIIING!! on=4
+f oval @0..c2 x=160 y=430 w=0:200,1.2:460 o=5 a=.5
+m @c2.. eyes=LIDS lids=.5
+@LIVE10
+a cover a=.2:0,.6:.45 c=e8932a
+f pasto @.3.. x=310 y=.3:680,.7:470~3/.8 s=1.15
+m @0..c1 y=40 x=.4:60,c1:0
+h h_velo @c1.. y=c1:-60,c1+.3:-2 a=.35 c=ffffff
+h flor @c1.. x=24 y=c1:-50,c1+.3:6 s=.3 c=ff9ad2
+f rain:petalo @c1.. n=20 vy=.3 spin=100 s=1.2
+@LIVE14
+v @0..c1 filter=gray
+m @0..c1 eyes=SAD
+f rain:confeti @c1.. n=50 vy=.7 spin=240 s=1.4 c=ffd95c/ffffff/8ff0b5/80b4ff
+f auto @c1.. x=c1:-160,c1+.5:160 y=440 s=1.25
+m @c1.. eyes=BIG up=5 y=0~-16/3
+t cover @c1..c1+.12 a=.8
+@LIVE18
+m @0..c1 eyes=CRY
+h h_velo @0..c1 y=-2 a=.35 c=ffffff
+f colchon @c1.. x=c1:-100,c1+1.5:720 y=400~-14/4 s=1.15
+f colchon @c1+.25.. x=c1+.25:-100,c1+1.8:720 y=480~-14/4/.3 s=1.15
+f colchon @c1+.55.. x=c1+.55:-100,c1+2.1:720 y=440~-14/4/.6 s=1.15
+m @c1.. eyes=HAPPY
+@LIVE25
+a cover a=.3:0,.8:.5 c=0c2a18
+f rain:cilantro @c1.. n=14 vy=.2 spin=60 s=.9
+m @0..c1 eyes=BIG y=-10 x=0~3/15 sy=1.05
+a rays @0..c1 x=478 y=60 n=14 w=640 a=.3 c=8ff0b5 r=0^20
+f motivo.vivo.1 @0..c1 x=160 y=430~10/1 s=4 c=d8ff7a
+m @c1.. eyes=LIDS lids=.45
+@LIVE28
+a cover @0..c1 a=.5 c=1a0b3a
+f vela @0..c1 x=90 y=450 s=1.2
+f vela @0..c1 x=160 y=470 s=1.4
+f vela @0..c1 x=230 y=450 s=1.2
+m @0..c1 eyes=SHUT r=0~4/.6 mouth=.3
+f rays @c1.. x=130 y=420 n=16 w=c1:0,c1+.3:220 c=ffb03a r=0^60 a=c1+.5:1,c1+1.2:0
+f rays @c1+.4.. x=380 y=200 n=14 w=c1+.4:0,c1+.7:200 c=ffe14a r=0^60 a=c1+.9:1,c1+1.6:0
+f burst:nube @c1.. x=130 y=420 n=16 v=420 s=1 c=ff7a3a/ffe14a/555560
+v @c1.. x=0~12/16 y=0~8/13
+m @c1.. eyes=OPEN
+@LIVE30
+f rain:estrella @0..c1 n=22 s=.5 c=ffe9a8
+a cover @0..c1 a=.4 c=1a0b3a
+h h_cuernos @.6.. y=.6:20,1:6
+f rect @c1.. x=90 y=430~8/1 w=130 h=120 c=d8262f r=0~8/1
+m @c1.. x=c1:0,c1+.15:50,c1+.4:-190,c1+.8:0 r=c1:0,c1+.4:-22,c1+.8:0 eyes=ANGRY
+b @c1+.4.. x=c1+.4:0,c1+.9:-30 y=c1+.4:0,c1+.9:60 r=c1+.4:0,c1+.9:-24
+v @c1+.4..c1+.6 x=0~9/17
+@LIVE39
+v r=.4:0,c1:-13,c1+.1:-13,c1+.4:0
+f water y=.4:560,c1:330,c1+.3:330,c1+.6:600 a=.8 c=2a7fb8
+m @0..c1 eyes=OPEN x=.4:0,c1:-40
+f rect @c1+.3.. x=140 y=430 w=230 h=150 q=6 
+f line @c1+.4.. x=50 y=400 x2=110 y2=460 o=7 c=d8262f
+f line @c1+.6.. x=110 y=460 x2=150 y2=420 o=7 c=d8262f
+f line @c1+.8.. x=150 y=420 x2=230 y2=495 o=7 c=d8262f
+h h_corbata @c1+.3.. y=0
+@LIVE41
+t noise @c1..c1+.15 a=1
+t noise @c2..c2+.15 a=1
+f text @0..c1 x=150 y=470 z=60 t=CH_1
+f text @c1..c2 x=150 y=470 z=60 t=CH_2
+h h_corbata @0..c2 y=0
+f water @c2.. y=460 a=.85 c=2a7fb8
+f cania @c2.. x=260 y=400 sx=-1
+f pez @c2+.3.. x=190 y=c2+.3:520,3.2:400 s=.8 r=60
+h h_ala @c2.. y=6
+f water @c2.. y=495 a=.85 c=3a96d0
+m @c2.. eyes=SHUT
+@LIVE43
+f rect x=230 y=490 w=430 h=52 q=6 a=.75 c=000000
+f text @0..c1 x=230 y=501 z=26 c=ffe14a t=[risas_del_público]
+f text @c1..c2 x=230 y=501 z=26 c=ffe14a t=[explosión_lejana]
+f text @c2.. x=230 y=501 z=26 c=ffe14a t=[mugido]
+m @c2.. eyes=OPEN gx=0~1/1 gy=1
+@LIVE44
+f envivo x=150 y=c1:400,c1+.4:400,c1+.8:505 s=1.3 r=c1:0,c1+.2:62,c1+.5:62,c1+.8:84~14/2 a=1
+m @c1.. gx=-1 eyes=OPEN
+v @c1+.8..c1+1 y=0~7/15
+@LIVE46
+f botonrojo x=150 y=.2:640,.6:440 s=1.35
+f dedo @c1..c2+.2 x=150 y=c1:100,c2:330,c2+.4:100 r=180
+f rays @c2+.05.. x=150 y=430 n=18 w=c2:0,c2+.35:560 c=ffb03a r=0^50 a=c2+.5:1,c2+1.2:0
+t cover @c2+.05..c2+.2 a=.9
+f burst:nube @c2+.05.. x=150 y=430 n=26 v=600 s=1.1 life=1.7 c=ff7a3a/ffe14a/555560
+v @c2+.05.. x=0~13/16 y=0~9/13
+m @c2.. eyes=OPEN tint=.5 c=555560
+m @c1..c2 eyes=BIG gx=-1
+@LIVE48
+v @0..c1 s=.3:1,.9:.94
+f rect @c1..c2 x=70 y=430 w=90 h=120 c=2e9b4e
+f rect @c1..c2 x=150 y=430 w=70 h=120
+f rect @c1..c2 x=230 y=430 w=90 h=120 c=d8262f
+m @c1..c2 eyes=SHUT up=3~3/2
+f bars @c2.. x=0
+f yo @c2.. x=478 y=398 s=1
+@LIVE51
+h h_corona @0..c1 y=.4:-50,.7:3 s=1
+h h_corona @c1.. y=c1:3,c1+.4:-70
+f mano @c1.. x=478 y=c1:-120,c1+.15:60,c1+.5:-160 r=180 s=1.3 c=ffe2bf
+f rain:petalo @0..c1 n=16 vy=.4 spin=90 s=1.2
+m @0..c1 eyes=HAPPY
+m @c1.. eyes=SAD
+f rect @c2.. x=150 y=440 w=190 h=110 q=6 c=fff3c4
+f text @c2.. x=150 y=452 z=32 c=17171c t=FILIPINAS
+@LIVE52
+f water y=.2:560,.6:490 a=.9 c=2a7fb8
+f tronco @0..c3+.4 x=250 y=430 s=1.15 r=0~1/2
+m @0..c2 x=.4:0,c2:-150 y=.4:-70,.41:-70~5/3 s=.62 r=0~9/2 eyes=OPEN
+m @c2..c3+.4 s=.62 x=-150 y=c2:-70,c2+.3:240 r=c2:0,c2+.3:140 eyes=OPEN
+f burst:gota @c2+.3.. x=330 y=490 n=40 v=600 g=700 s=1.6 life=1.4 c=8fd4ff/ffffff
+m @c3+.4.. eyes=HAPPY
+f text @c3.. x=130 y=350 z=66 c=ffe14a t=9.8
+@LIVE54
+h h_tiburon @.4.. y=.4:-60,.8:1
+m r=0~13/1.1 x=0~22/1.7 y=0~-14/2.3
+f palmera @.4.. x=90 y=430 r=0~8/2
+f tiburon @.6.. x=210 y=500~8/2 s=.7 r=-80~8/2
+f rain:words t=♪|♫ @.5.. n=9 vy=-.25
+@LIVE55
+v filter=green x=0~7/9 y=0~5/7
+t noise a=.3
+f monstruo @.3..c1 x=.3:220,c1:130 y=430 s=1 c=0c1a10
+f motivo.vivo.7 @c1.. x=150 y=430 s=3.6 c=ffffff
+f text x=560 y=170 z=24 t=REC c=ffffff on=1.5
+m eyes=BIG
+@LIVE56
+a rainbow @.3.. x=310 y=560 w=760 o=20 g=.3:0,1.2:1
+a rainbow @.8.. x=310 y=560 w=1020 o=16 g=.8:0,1.8:1 a=.6
+f rainbow @.5.. x=140 y=540 w=250 o=14 g=.5:0,1.4:1
+m @0..c3 eyes=CRY
+m @c3.. eyes=LIDS lids=.3
+f gota @c3.. x=200 y=c3:400,c3+.6:560 s=1.4 c=8fd4ff
+@LIVE58
+v @0..c1 filter=gray r=0~7/3 x=0~16/7 s=1.08
+t noise @0..c1+.2 a=.9
+f bars @0..c1 a=.25
+a wind @0..c1 n=20 v=3
+m @0..c1 eyes=OPEN tilt=0~14/5
+m @c1.. gx=0~1/.8 eyes=OPEN
+@LIVE71
+h h_afro @.3.. y=.3:-60,.6:-10
+f lienzo x=150 y=.2:640,.6:-1010 s=1.05
+f arbolito @1..c1+.6 x=120 y=402 s=1:.1,1.5:1
+f arbolito @1.3.. x=195 y=410 s=1.3:.1,1.7:.7
+f pincel @.8..c1 x=160~40/2 y=400~10/4 s=1.1
+m @0..c1 eyes=HAPPY
+f motivo.deportes.2 @c2.. x=c2:330,c2+.3:235 y=370 s=2.8 c=ffe14a r=0~5/3
+f motivo.deportes.3 @c1.. x=290 y=300 s=1.8 r=0~14/9
+m @c1.. eyes=ANGRY tint=.3 c=ff5a4a

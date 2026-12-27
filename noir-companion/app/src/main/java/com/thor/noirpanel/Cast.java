@@ -13,17 +13,29 @@ final class Cast {
     static final class Pose {
         float up, tilt; // how the upper half opens
         float x, y, turn; // in the grid's units and degrees
-        float moveX, moveY, moveTurn, size; // added by a stunt, in the units of Act
+        float moveX, moveY, moveTurn, size, wide, tall; // added by a stunt, in the units of Act
+        Look look; // null: its own
+        float gazeX, gazeY; // where it looks at, from -1 to 1
+        float lids; // for Look.LIDS, from 0, open
+        boolean bare; // without its glasses
+        int tint;
+        float tinted; // how much of the tint its face has
 
         void rest() {
             up = tilt = x = y = turn = moveX = moveY = moveTurn = 0;
-            size = 1;
+            size = wide = tall = 1;
+            look = null;
+            gazeX = gazeY = lids = tinted = 0;
+            bare = false;
         }
     }
 
     interface Hat { void draw(Canvas c); }
 
     enum Mood { PLAIN, ASLEEP, STARTLED, BROKEN, HAPPY, WIDE, LOST }
+
+    /** Faces for special occasions. */
+    enum Look { SHUT, HAPPY, BIG, CRY, ANGRY, DIZZY, SAD, LIDS, OPEN, NONE }
 
     private static final int INK = 0xFF0A0A0A;
 
@@ -166,11 +178,11 @@ final class Cast {
      */
     void draw(Canvas c, float x, float y, float size, float t, Mood mood, float eyes, Hat hat) {
         float s = size / 48 * pose.size;
-        face = 0xFF000000 | 255 << 16 | (int) (255 - 82 * heat) << 8 | (int) (255 - 91 * heat);
+        face = blend(0xFF000000 | 255 << 16 | (int) (255 - 82 * heat) << 8 | (int) (255 - 91 * heat), pose.tint, pose.tinted);
         c.save();
         c.translate(x + pose.x * s + pose.moveX, y + pose.y * s + pose.moveY);
         c.rotate(-6 * eyes + pose.turn + pose.moveTurn);
-        c.scale(s, s);
+        c.scale(s * pose.wide, s * pose.tall);
         c.translate(-24, -24);
         if (pose.up < 0.05f && Math.abs(pose.tilt) < 0.1f) {
             body.draw(c, face, section.main);
@@ -193,6 +205,20 @@ final class Cast {
         c.restore();
     }
 
+    private static int blend(int a, int b, float k) {
+        int out = 0xFF000000;
+        for (int i = 0; i <= 16; i += 8) out |= (int) ((a >> i & 255) * (1 - k) + (b >> i & 255) * k) << i;
+        return out;
+    }
+
+    /** Another one like it, around 0, 0: as big as itself and at rest. */
+    void copy(Canvas c, float t) {
+        Look look = pose.look;
+        pose.rest();
+        pose.look = look;
+        draw(c, 0, 0, Act.SIZE, t, Mood.PLAIN, 1, null);
+    }
+
     // ---- Eyes
 
     private void look(Canvas c, float t, Mood mood, float eyes) {
@@ -205,10 +231,20 @@ final class Cast {
             eye(c, x, eyeY, out, side, t, mood);
             c.restore();
         }
-        if (section == Section.LIBRARY) stroke(c, leftX + 4.5f, eyeY, rightX - 4.5f, eyeY, 1.1f);
+        if (pose.look == Look.CRY) for (int side = 0; side < 2; side++) tears(c, side == 0 ? leftX : rightX, t);
+        if (section == Section.LIBRARY && !pose.bare) stroke(c, leftX + 4.5f, eyeY, rightX - 4.5f, eyeY, 1.1f);
     }
 
     private void eye(Canvas c, float x, float y, int out, int side, float t, Mood mood) {
+        if (pose.look != null) {
+            special(c, x, y, out, t);
+            if (section == Section.LIBRARY && !pose.bare) ring(c, x, y + 0.4f, 4.5f);
+            return;
+        }
+        if (section != Section.LIBRARY) {
+            x += pose.gazeX * 1.6f;
+            y += pose.gazeY * 1.2f;
+        }
         boolean blink = t % 2.7f < 0.1f && mood == Mood.PLAIN || t % 5.4f > 5.2f;
         switch (section) {
             case ANIME:
@@ -242,8 +278,8 @@ final class Cast {
                 } else happy(c, x, y);
                 break;
             case LIBRARY:
-                lid(c, x, y, blink ? 0.9f : 0.42f, 1.5f * sin(t * 1.1 + 1));
-                ring(c, x, y + 0.4f, 4.5f);
+                lid(c, x, y, blink ? 0.9f : 0.42f, pose.gazeX != 0 ? 1.7f * pose.gazeX : 1.5f * sin(t * 1.1 + 1));
+                if (!pose.bare) ring(c, x, y + 0.4f, 4.5f);
                 stroke(c, x + 3.5f * out, y - 6.5f, x - 3 * out, y - 5.6f, 1.5f);
                 break;
             default:
@@ -257,6 +293,55 @@ final class Cast {
                     stroke(c, x - 3, y - 5.5f, x + 3, y - 5.5f, 1.8f);
                 }
                 break;
+        }
+    }
+
+    private void special(Canvas c, float x, float y, int out, float t) {
+        float gx = pose.gazeX * 1.6f, gy = pose.gazeY * 1.2f;
+        switch (pose.look) {
+            case SHUT: curve(c, x - 3, y, 3, 2.6f, 6, 1.6f, INK); break;
+            case HAPPY: happy(c, x, y); break;
+            case BIG:
+                oval(c, x, y, 4.6f, 5.4f, INK);
+                oval(c, x - 1.4f + gx, y - 2 + gy, 1.9f, 1.9f, 0xFFFFFFFF);
+                oval(c, x + 1.6f + gx, y + 1.9f + gy, 0.9f, 0.9f, 0xFFFFFFFF);
+                break;
+            case CRY:
+                stroke(c, x + 3 * out, y + 1.4f, x - 3 * out, y - 0.6f, 1.8f);
+                stroke(c, x + 3 * out, y - 4, x - 3 * out, y - 6, 1.4f);
+                break;
+            case ANGRY:
+                oval(c, x - 0.4f * out + gx, y + 0.5f + gy, 2.3f, 2.7f, INK);
+                stroke(c, x + 4 * out, y - 5.5f, x - 3.7f * out, y - 1.5f, 2.4f);
+                break;
+            case DIZZY:
+                path.rewind();
+                for (int i = 0; i <= 26; i++) {
+                    float r = 0.16f * i, a = i * 0.5f + t * 9;
+                    if (i == 0) path.moveTo(x, y);
+                    else path.lineTo(x + r * sin(a), y + r * (float) Math.cos(a));
+                }
+                line.setStrokeWidth(1.1f);
+                line.setColor(INK);
+                c.drawPath(path, line);
+                break;
+            case SAD:
+                oval(c, x + gx, y + gy, 2, 2, INK);
+                stroke(c, x + 3 * out, y - 4.6f, x - 3 * out, y - 5.9f, 1.4f);
+                break;
+            case LIDS: lid(c, x, y, pose.lids, gx); break;
+            case OPEN: oval(c, x + gx, y + gy, 2.9f, 3.6f, INK); break;
+            default: break;
+        }
+    }
+
+    private void tears(Canvas c, float x, float t) {
+        fill.setColor(0xFF6CC5F5);
+        c.drawRoundRect(x - 1.7f, eyeY + 1.6f, x + 1.7f, 56, 1.7f, 1.7f, fill);
+        fill.setColor(0xFFC4EBFF);
+        for (int i = 0; i < 4; i++) {
+            float v = (t * 2.2f + i / 4f) % 1;
+            c.drawRoundRect(x - 0.8f, eyeY + 3 + v * 30, x + 0.2f, eyeY + 7 + v * 30, 0.5f, 0.5f, fill);
         }
     }
 

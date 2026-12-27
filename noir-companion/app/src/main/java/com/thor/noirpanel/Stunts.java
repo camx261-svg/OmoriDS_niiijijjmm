@@ -1,17 +1,15 @@
 package com.thor.noirpanel;
 
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Typeface;
 
+import java.util.List;
 import java.util.Map;
 
 /**
  * What happens around a character while it says some of its lines. Each lasts about {@link #ENOUGH_S}, then stays as
  * it is until the line is over. Measured in the units of {@link Act}, where the character is at (478, 398).
  */
-class Stunts {
+class Stunts extends Brush {
     /** The whole line is said by {@link #SAID_S}. */
     static final float ENOUGH_S = 3.6f, SAID_S = 2.6f;
     static final float X = 478, Y = 398;
@@ -28,61 +26,37 @@ class Stunts {
 
     void move(Cast.Pose p, float t) { }
 
-    // ---- To draw with
+    /** What happens to the whole view and to the bubble. */
+    static final class Stage {
+        float x, y, turn, size, atX, atY; // the last two: what stays in its place
+        float bubbleX, bubbleY, bubbleTurn, bubbleSize;
+        String filter; // null for none
+        boolean still; // the background stops
 
-    Map<String, Drawing> drawings;
-    float w = 620, h = 540;
-    final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
-    final Path path = new Path();
+        void rest(float w, float h) {
+            x = y = turn = bubbleX = bubbleY = bubbleTurn = 0;
+            size = bubbleSize = 1;
+            atX = w / 2;
+            atY = h / 2;
+            filter = null;
+            still = false;
+        }
 
-    Stunts() {
-        line.setStyle(Paint.Style.STROKE);
-        line.setStrokeCap(Paint.Cap.ROUND);
-        line.setStrokeJoin(Paint.Join.ROUND);
-        text.setTypeface(Typeface.DEFAULT_BOLD);
-        text.setTextAlign(Paint.Align.CENTER);
+        /** @param in from 0, nothing of it, to 1 */
+        void soften(float in) {
+            x *= in;
+            y *= in;
+            turn *= in;
+            size = 1 + (size - 1) * in;
+            bubbleX *= in;
+            bubbleY *= in;
+            bubbleTurn *= in;
+            bubbleSize = 1 + (bubbleSize - 1) * in;
+            if (in < 0.5f) filter = null;
+        }
     }
 
-    static float sin(double x) { return (float) Math.sin(x); }
-
-    static float cos(double x) { return (float) Math.cos(x); }
-
-    static float part(float v) { return Math.max(0, Math.min(1, v)); }
-
-    static float ease(float v) { return 1 - (1 - v) * (1 - v) * (1 - v); }
-
-    /** Always the same number for the same i, from 0 to 1. */
-    static float any(double i) {
-        double v = Math.sin(i * 127.1 + 3) * 43758.5453;
-        return (float) (v - Math.floor(v));
-    }
-
-    static int alpha(int color, float a) { return color & 0xFFFFFF | (int) (255 * part(a)) << 24; }
-
-    void cover(Canvas c, int color, float a) {
-        fill.setColor(alpha(color, a));
-        c.drawRect(-20, -20, w + 20, h + 20, fill);
-    }
-
-    void words(Canvas c, String s, float x, float y, float size, int color) {
-        text.setTextSize(size);
-        text.setColor(color);
-        c.drawText(s, x, y, text);
-    }
-
-    void oval(Canvas c, float x, float y, float rx, float ry, int color) {
-        fill.setColor(color);
-        c.drawOval(x - rx, y - ry, x + rx, y + ry, fill);
-    }
-
-    void put(Canvas c, String name, float x, float y, float turn, float size) {
-        c.save();
-        c.translate(x, y);
-        c.rotate(turn);
-        c.scale(size, size);
-        drawings.get(name).draw(c, 0xFFFFFFFF, 0xFF000000);
-        c.restore();
-    }
+    void stage(Stage s, float t) { }
 
     /** Something that falls on the head at a time. */
     void fall(Canvas c, String name, float t, float from) {
@@ -92,8 +66,10 @@ class Stunts {
         put(c, name, 0, y, 0, 1);
     }
 
-    static Stunts of(String name, Map<String, Drawing> drawings) {
-        Stunts s = make(name);
+    /** @param told those of assets/animaciones.txt */
+    static Stunts of(Script.Line line, Map<String, List<String>> told, Map<String, Drawing> drawings) {
+        List<String> lines = told.get(line.stunt);
+        Stunts s = lines == null ? make(line.stunt) : new Show(lines, line.text);
         s.drawings = drawings;
         return s;
     }

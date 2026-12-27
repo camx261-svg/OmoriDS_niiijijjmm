@@ -1,10 +1,14 @@
 package com.thor.noirpanel;
 
 import android.animation.ValueAnimator;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -18,6 +22,7 @@ final class Act {
 
     private final Section section;
     private final Map<String, Drawing> drawings;
+    private final Map<String, List<String>> told;
     private final Script script;
     private final Motifs motifs;
     private final Cast cast;
@@ -26,6 +31,10 @@ final class Act {
     private final Path path = new Path();
     private final float w, h;
 
+    private final Stunts.Stage stage = new Stunts.Stage();
+    private Bitmap small; // where the view is drawn to see it badly
+    private String filter; // the one the paint has
+    private final Paint filtered = new Paint();
     private Stunts stunt; // null for most lines
     private float stuntAge, stuntOut; // the second goes up to 1 as it leaves
     private float seconds, untouched, quiet = 0.5f; // how long until the next line
@@ -33,9 +42,10 @@ final class Act {
     private Cast.Mood mood = Cast.Mood.PLAIN;
 
     /** @param scale of a unit, in pixels */
-    Act(Section section, Map<String, Drawing> drawings, Script script, float width, float height, float scale) {
+    Act(Section section, Map<String, Drawing> drawings, Map<String, List<String>> told, Script script, float width, float height, float scale) {
         this.section = section;
         this.drawings = drawings;
+        this.told = told;
         this.script = script;
         w = width / scale;
         h = height / scale;
@@ -88,11 +98,15 @@ final class Act {
     /** Something moves fast. */
     boolean lively() { return speech.talking() || stunt != null; }
 
+    /** The one that hides behind this character. */
+    Game game(Game.Records records) { return Game.of(section, drawings, new Cast(drawings, name(section), section), records, w, h); }
+
     void say(Script.Line line) {
         ready = true;
         speech.say(line);
-        stunt = line.stunt.isEmpty() || !ValueAnimator.areAnimatorsEnabled() ? null : Stunts.of(line.stunt, drawings);
+        stunt = line.stunt.isEmpty() || !ValueAnimator.areAnimatorsEnabled() ? null : Stunts.of(line, told, drawings);
         if (stunt != null) {
+            stunt.cast = cast;
             stunt.w = w;
             stunt.h = h;
         }
@@ -102,7 +116,7 @@ final class Act {
     /** @param hour of the day, from 0 to 23 */
     void step(float dt, int hour) {
         boolean moves = ValueAnimator.areAnimatorsEnabled();
-        if (moves) seconds += dt * (calm() ? 0.5f : 1);
+        if (moves && !(stunt != null && stage.still)) seconds += dt * (calm() ? 0.5f : 1);
         untouched += dt;
         speech.step(dt);
         if (!moves) speech.settle(dt);
@@ -139,6 +153,66 @@ final class Act {
      * @param here how much of the screen is taken, from 0 to 1
      */
     void draw(Canvas c, float x, float y, float size, float here, Icon icon) {
+        stage.rest(w, h);
+        if (stunt != null) {
+            stunt.stage(stage, stuntAge);
+            stage.soften(1 - Math.max(0, Math.min(1, stuntOut)));
+        }
+        String f = stage.filter;
+        if ("pixel".equals(f) || "blur".equals(f)) {
+            boolean pixels = f.equals("pixel");
+            int sw = Math.round(w / 9), sh = Math.round(h / 9);
+            if (small == null) small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
+            small.eraseColor(0);
+            Canvas to = new Canvas(small);
+            to.scale(sw / w, sh / h);
+            view(to, x, y, size, here, icon, true);
+            filtered.setColorFilter(null);
+            filter = null;
+            filtered.setFilterBitmap(!pixels);
+            c.save();
+            c.scale(w / sw, h / sh);
+            c.drawBitmap(small, 0, 0, filtered);
+            c.restore();
+            bubble(c, Math.max(0, Math.min(1, 2 * here - 1)));
+            return;
+        }
+        int saved = c.save();
+        if (f != null) {
+            if (!f.equals(filter)) filtered.setColorFilter(new ColorMatrixColorFilter(matrix(filter = f)));
+            c.saveLayer(0, 0, w, h, filtered);
+            c.drawColor(0xFF000000 | section.main >> 1 & 0x7F7F7F);
+        }
+        view(c, x, y, size, here, icon, false);
+        c.restoreToCount(saved);
+    }
+
+    private static ColorMatrix matrix(String filter) {
+        ColorMatrix m = new ColorMatrix();
+        m.setSaturation(0);
+        ColorMatrix color = new ColorMatrix();
+        if (filter.equals("sepia")) color.setScale(1.05f, 0.88f, 0.66f, 1);
+        else if (filter.equals("green")) color.setScale(0.35f, 1.1f, 0.4f, 1);
+        else color.setScale(0.95f, 0.95f, 0.95f, 1);
+        m.postConcat(color);
+        return m;
+    }
+
+    private void bubble(Canvas c, float alpha) {
+        c.save();
+        c.translate(stage.bubbleX, stage.bubbleY);
+        c.rotate(stage.bubbleTurn, speech.x(), speech.y());
+        c.scale(stage.bubbleSize, stage.bubbleSize, speech.x(), speech.y());
+        speech.draw(c, seconds, alpha);
+        c.restore();
+    }
+
+    /** @param apart without the bubble */
+    private void view(Canvas c, float x, float y, float size, float here, Icon icon, boolean apart) {
+        c.translate(stage.x + stage.atX, stage.y + stage.atY);
+        c.rotate(stage.turn);
+        c.scale(stage.size, stage.size);
+        c.translate(-stage.atX, -stage.atY);
         float all = Math.max(0, Math.min(1, here)), late = Math.max(0, Math.min(1, 2 * here - 1));
         float eyes = Math.max(0, Math.min(1, 3 * here - 1));
         motifs.draw(c, w, h, seconds, all);
@@ -158,6 +232,13 @@ final class Act {
             cast.pose.moveY *= in;
             cast.pose.moveTurn *= in;
             cast.pose.size = 1 + (cast.pose.size - 1) * in;
+            cast.pose.wide = 1 + (cast.pose.wide - 1) * in;
+            cast.pose.tall = 1 + (cast.pose.tall - 1) * in;
+            cast.pose.tinted *= in;
+            if (in < 0.5f) {
+                cast.pose.look = null;
+                cast.pose.bare = false;
+            }
             int saved = open(c, layer);
             s.back(c, t);
             c.restoreToCount(saved);
@@ -175,7 +256,10 @@ final class Act {
             s.front(c, t);
             c.restoreToCount(saved);
         }
-        speech.draw(c, seconds, late);
+        c.save();
+        c.scale(1 / stage.size, 1 / stage.size, stage.atX, stage.atY); // it can always be read
+        if (!apart) bubble(c, late);
+        c.restore();
         if (s != null) {
             int saved = open(c, layer);
             s.top(c, t);
@@ -185,7 +269,7 @@ final class Act {
 
     interface Icon { void draw(Canvas c, float x, float y, float size); }
 
-    private int open(Canvas c, int alpha) { return alpha == 255 ? c.save() : c.saveLayerAlpha(0, 0, w, h, alpha); }
+    private int open(Canvas c, int alpha) { return alpha == 255 ? c.save() : c.saveLayerAlpha(-60, -60, w + 60, h + 60, alpha); }
 
     private void snore(Canvas c, float x, float y) {
         fill.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);

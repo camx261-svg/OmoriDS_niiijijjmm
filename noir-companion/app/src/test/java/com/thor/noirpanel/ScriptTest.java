@@ -40,7 +40,15 @@ public class ScriptTest {
             if (!seen.add(l.text)) break;
             plain++;
         }
-        assertEquals(75 - 4 - 2, plain); // all but the night's, the bored one and the two with a stunt
+        // All by day without a stunt, straight from the file.
+        int expected = 0;
+        boolean here = false;
+        for (String l : lines()) {
+            if (l.startsWith("@")) here = l.equals("@SPORTS");
+            else if (here && l.startsWith("d||")) expected++;
+        }
+        assertTrue(expected > 30);
+        assertEquals(expected, plain);
     }
 
     @Test public void stuntsAreRare() throws Exception {

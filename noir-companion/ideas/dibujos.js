@@ -112,6 +112,7 @@ D.pulgar=`<path d="M-42 8H-8V38H-42z" fill="#ffffff"/><path d="M-10 6C0-2 6-16 1
 D.ovni=`<path d="M-52-14a52 48 0 01104 0z" fill="#bff3ff"/><ellipse rx="128" ry="29" fill="#e9ecf3"/><ellipse cy="7" rx="98" ry="15" fill="#aeb4c4"/>`;
 D.casete=`<rect x="-130" y="-76" width="260" height="152" rx="12" fill="#15161c"/><rect x="-112" y="-62" width="224" height="34" rx="4" fill="#ffd21f"/>`;
 D.carrete=`<circle r="32" fill="#ffffff"/>`+[0,60,120].map(q=>`<rect x="-4" y="-32" width="8" height="64" transform="rotate(${q})" fill="#15161c"/>`).join('')+`<circle r="11" fill="#ffffff"/>`;
+Object.assign(D,require('./objetos.js'));
 const svgpath=require('svgpath');
 (async()=>{const br=await chromium.launch(),g=await br.newPage();await g.setContent('<div id=d></div>');
  const out=await g.evaluate(D=>{const r={};for(const k in D){document.getElementById('d').innerHTML='<svg width="48" height="48" viewBox="0 0 48 48">'+D[k]+'</svg>';const svg=document.querySelector('svg'),l=[];
@@ -120,9 +121,9 @@ const svgpath=require('svgpath');
    if(e.tagName=='rect'){const x=v('x'),y=v('y'),w=v('width'),h=v('height'),q=Math.min(v('rx'),w/2,h/2);return q?`M${x+q} ${y}H${x+w-q}A${q} ${q} 0 0 1 ${x+w} ${y+q}V${y+h-q}A${q} ${q} 0 0 1 ${x+w-q} ${y+h}H${x+q}A${q} ${q} 0 0 1 ${x} ${y+h-q}V${y+q}A${q} ${q} 0 0 1 ${x+q} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`}};
   for(const e of svg.querySelectorAll('path,circle,ellipse,rect,text')){if(e.closest('clipPath'))continue;const m=e.getCTM(),cs=getComputedStyle(e),cp=e.closest('[clip-path]');
    const base={m:[m.a,m.b,m.c,m.d,m.e,m.f],fill:cs.fill,stroke:cs.stroke,w:parseFloat(cs.strokeWidth)*Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)),fo:+cs.fillOpacity*+cs.opacity,so:+cs.strokeOpacity*+cs.opacity,clip:cp?geo(document.querySelector(cp.getAttribute('clip-path').slice(4,-1)+' circle')):''};
-   if(e.tagName=='text')l.push({...base,text:e.textContent,x:+e.getAttribute('x'),y:+e.getAttribute('y'),size:+e.getAttribute('font-size')});else l.push({...base,d:geo(e)})}
+   if(e.tagName=='text'){const x=+e.getAttribute('x'),y=+e.getAttribute('y');l.push({...base,text:e.textContent,x:Math.round(m.a*x+m.c*y+m.e),y:Math.round(m.b*x+m.d*y+m.f),size:+e.getAttribute('font-size')})}else l.push({...base,d:geo(e)})}
   r[k]=l}return r},D);
- const col=(c,o)=>{if(c=='none')return null;const [r,g,b]=c.match(/[\d.]+/g).map(Number),h=[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');const a=Math.round(o*255).toString(16).padStart(2,'0');return (h=='f0f0f1'?'F':h=='f0f0f2'?'K':'#'+h)+(o<1?'/'+a:'')};
+ const col=(c,o)=>{if(c=='none')return null;const [r,g,b,q=1]=c.match(/[\d.]+/g).map(Number),h=[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');const a=Math.round(o*q*255).toString(16).padStart(2,'0');return (h=='f0f0f1'?'F':h=='f0f0f2'?'K':'#'+h)+(o*q<1?'/'+a:'')};
  let t='# Hecho con ideas/dibujos.js. f: relleno, s: trazo, t: texto, c: recorte. F: color del dibujo, K: lo que se recorta.\n';
  for(const k in out){t+='@'+k+'\n';let clip='';for(const e of out[k]){if(e.clip!=clip){clip=e.clip;t+='c '+svgpath(clip).abs().unarc().round(2)+'\n'}
   if(e.text!==undefined){t+=`t ${col(e.fill,e.fo)} ${e.size} ${e.x} ${e.y} ${e.text}\n`;continue}
