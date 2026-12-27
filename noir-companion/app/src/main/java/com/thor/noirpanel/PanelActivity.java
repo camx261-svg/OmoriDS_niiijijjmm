@@ -10,7 +10,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -21,14 +20,13 @@ import android.text.TextUtils;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.function.Consumer;
@@ -37,7 +35,7 @@ import java.util.function.Consumer;
 public final class PanelActivity extends Activity {
     private static final int RED = Art.RED, CARD = 0xFF1C1C22, DARK = 0xFF2A2A32, GREY = 0xFFB4B4BE;
     /** Over a picture: see-through buttons and lighter small print. */
-    private static final int GLASS = 0x26FFFFFF, PALE = 0xFFE4E4EA;
+    private static final int GLASS = 0x99000000, PALE = 0xFFE4E4EA;
 
     private static PanelActivity current;
 
@@ -47,15 +45,17 @@ public final class PanelActivity extends Activity {
     private boolean started;
     private boolean covered; // a page the user opened is on top: do not replace it by surprise
     private FrameLayout root;
-    private ImageView[] pictures; // the one showing and the one fading in or out
+    private ArtView picture;
+    private StageView stage; // kept from page to page, so that it never misses a beat
     private Art art; // what the page was built with
 
     private static final long TICK_MS = 500;
     private final Handler ticker = new Handler(Looper.getMainLooper());
-    private SeekBar bar; // null when the page has none
-    private TextView elapsed, remaining;
-    private boolean dragging, seeking; // the bar shows what the user chose, not the video
+    private boolean dragging, seeking; // the ring shows what the user chose, not the video
     private long chosen;
+    private int skips; // ten-second skips asked for and not yet sent
+    private boolean playingGuess = true; // for videos that do not tell
+    private Showing built; // what the page on screen was made for
     private boolean stale; // the page should change, but not under the user's finger
 
     private interface Request { void send(NoirService s, Consumer<String> done); }
@@ -69,12 +69,9 @@ public final class PanelActivity extends Activity {
         root = new FrameLayout(this);
         FrameLayout screen = new FrameLayout(this);
         screen.setBackgroundColor(Color.BLACK);
-        pictures = new ImageView[]{new ImageView(this), new ImageView(this)};
-        for (ImageView p : pictures) {
-            p.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            p.setAlpha(0f);
-            screen.addView(p, new FrameLayout.LayoutParams(-1, -1));
-        }
+        picture = new ArtView(this);
+        screen.addView(picture, new FrameLayout.LayoutParams(-1, -1));
+        stage = new StageView(this, new Controls());
         screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(
@@ -96,6 +93,8 @@ public final class PanelActivity extends Activity {
     @Override protected void onStop() {
         started = false;
         ticker.removeCallbacksAndMessages(null);
+        skips = 0;
+        seeking = false;
         if (NoirService.instance != null) NoirService.instance.watch(false);
         super.onStop();
     }
@@ -115,33 +114,33 @@ public final class PanelActivity extends Activity {
         if (current == null || NoirService.instance == null) return;
         if (NoirService.instance.showing.mode == Showing.Mode.BROWSING) current.menu = false;
         if (current.dragging) current.stale = true;
-        else if (!current.covered) current.show();
+        else if (!current.covered) current.refresh();
     }
 
     private boolean onBottomScreen() {
         return getWindowManager().getDefaultDisplay().getDisplayId() != Display.DEFAULT_DISPLAY;
     }
 
+    /** Like {@link #show}, but leaves the page alone when only the picture is new. */
+    private void refresh() {
+        NoirService s = NoirService.instance;
+        if (s.showing.equals(built) && (art == null) == (s.art == null)) paint(s.art);
+        else show();
+    }
+
     private void show() {
         NoirService s = NoirService.instance;
-        bar = null;
         paint(s == null ? null : s.art);
         open(s == null ? setup() : panel(s.showing));
+        built = s == null ? null : s.showing;
         covered = false;
         showTime();
     }
 
-    /** Changes the background, fading from the previous one. */
     private void paint(Art next) {
-        if (next == art) return;
         art = next;
-        ImageView old = pictures[0], now = pictures[1];
-        pictures = new ImageView[]{now, old};
-        old.animate().alpha(0).setDuration(600);
-        now.animate().cancel();
-        now.setAlpha(0f);
-        now.setImageBitmap(next == null ? null : next.picture);
-        if (next != null) now.animate().alpha(1).setDuration(600);
+        picture.show(next);
+        stage.setAccent(accent());
     }
 
     private int accent() { return art == null ? RED : art.accent; }
@@ -150,6 +149,7 @@ public final class PanelActivity extends Activity {
         covered = true;
         dragging = false;
         stale = false;
+        built = null;
         root.removeAllViews();
         root.addView(page);
     }
@@ -163,88 +163,141 @@ public final class PanelActivity extends Activity {
     private View panel(Showing showing) {
         boolean browsing = showing.mode == Showing.Mode.BROWSING;
         LinearLayout page = column();
-        page.addView(header(showing), new LinearLayout.LayoutParams(-1, dp(52)));
         if (browsing || menu) {
+            page.addView(header(showing), new LinearLayout.LayoutParams(-1, dp(52)));
             page.addView(row(section("Inicio"), section("En Vivo"), section("Películas")), weight(1));
             page.addView(row(section("Series"), sheet("Deportes"), sheet("Anime")), weight(1));
             page.addView(row(sheet("Infantil"),
                     button("Biblioteca", CARD, 17, ask(NoirService::library)),
                     button("Buscar", CARD, 17, ask(NoirService::search))), weight(1));
         } else {
-            Button play = button("⏯", accent(), 40, ask(NoirService::playPause));
-            page.addView(showing.mode == Showing.Mode.LIVE
-                    ? row(player("Ant", "◀ Canal", 20), play, player("Sig", "Canal ▶", 20))
-                    : row(player("-10s", "-10s", 24), play, player("+10s", "+10s", 24)), weight(2));
-            if (showing.mode == Showing.Mode.MOVIE || showing.mode == Showing.Mode.SERIES) {
-                page.addView(progress(), weight(0.9f));
-            }
-            if (!showing.options.isEmpty()) {
-                View[] options = new View[showing.options.size()];
-                for (int i = 0; i < options.length; i++) {
-                    options[i] = player(showing.options.get(i), showing.options.get(i), 16);
-                }
-                page.addView(row(options), weight(1));
-            }
+            return remote(page, showing);
         }
         page.addView(row(
                 button("Volver", DARK, 16, ask(NoirService::back)),
-                button("Vol −", DARK, 16, v -> volume(AudioManager.ADJUST_LOWER)),
-                button("Vol +", DARK, 16, v -> volume(AudioManager.ADJUST_RAISE)),
                 browsing
                         ? button("Más…", DARK, 16, v -> open(tools()))
-                        : button(menu ? "Mando" : "Menú", DARK, 16, v -> {
-                            menu = !menu;
+                        : button("Mando", DARK, 16, v -> {
+                            menu = false;
                             show();
                         })), weight(0.8f));
         return page;
     }
 
-    /** The video's own progress bar: drag it, or touch any point, and the video goes there. */
-    private View progress() {
-        LinearLayout l = new LinearLayout(this);
-        l.setGravity(Gravity.CENTER_VERTICAL);
-        elapsed = label("--:--", 18, Color.WHITE);
-        remaining = label("--:--", 18, small());
-        for (TextView t : new TextView[]{elapsed, remaining}) {
-            t.setSingleLine();
-            t.setGravity(Gravity.CENTER);
-            t.setMinWidth(dp(84));
-        }
-        bar = new SeekBar(this);
-        bar.setEnabled(false);
-        bar.setProgressTintList(ColorStateList.valueOf(accent()));
-        bar.setProgressBackgroundTintList(ColorStateList.valueOf(GREY));
-        bar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
-        bar.setMinimumHeight(dp(48));
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar b, int seconds, boolean fromUser) {
-                if (!fromUser) return;
-                showClocks(seconds * 1000L, b.getMax() * 1000L);
-                say("Soltar en " + Timeline.clock(seconds * 1000L));
-            }
-
-            @Override public void onStartTrackingTouch(SeekBar b) { dragging = true; }
-
-            @Override public void onStopTrackingTouch(SeekBar b) {
-                dragging = false;
-                seek(b.getProgress() * 1000L);
-                if (stale) show();
-            }
+    /** The page for what is playing: title, stage and options. */
+    private View remote(LinearLayout page, Showing showing) {
+        boolean starts = built == null || built.mode == Showing.Mode.BROWSING;
+        if (built == null || !built.title.equals(showing.title)) playingGuess = true;
+        LinearLayout top = new LinearLayout(this);
+        View back = chip(R.drawable.ic_back, "", "Volver", -1, false, ask(NoirService::back));
+        View sections = chip(R.drawable.ic_menu, "", "Menú", -1, false, v -> {
+            menu = true;
+            show();
         });
-        l.addView(elapsed);
-        l.addView(bar, new LinearLayout.LayoutParams(0, -1, 1));
-        l.addView(remaining);
-        return l;
+        top.addView(back, new LinearLayout.LayoutParams(dp(56), -1));
+        top.addView(header(showing), new LinearLayout.LayoutParams(0, -1, 1));
+        top.addView(sections, new LinearLayout.LayoutParams(dp(56), -1));
+        page.addView(top, new LinearLayout.LayoutParams(-1, dp(52)));
+
+        boolean live = showing.mode == Showing.Mode.LIVE;
+        stage.setSides(live ? "◀ Canal" : "−10", live ? "Canal ▶" : "+10");
+        stage.setAccent(accent());
+        if (stage.getParent() != null) ((ViewGroup) stage.getParent()).removeView(stage);
+        if (starts) stage.enter();
+        page.addView(stage, weight(1));
+
+        if (!showing.options.isEmpty()) {
+            LinearLayout options = new LinearLayout(this);
+            for (int i = 0; i < showing.options.size(); i++) {
+                String name = showing.options.get(i);
+                options.addView(chip(icon(name), name, name, i, starts,
+                        ask((s, done) -> s.playerButton(name, name, done))), new LinearLayout.LayoutParams(0, -1, 1));
+            }
+            page.addView(options, new LinearLayout.LayoutParams(-1, dp(86)));
+        }
+        return page;
     }
+
+    private View chip(int icon, String name, String description, int order, boolean pops, View.OnClickListener action) {
+        ChipView c = new ChipView(this, icon, name, description, order, pops);
+        c.setOnClickListener(action);
+        return c;
+    }
+
+    private static int icon(String option) {
+        switch (option) {
+            case "Canales": return R.drawable.ic_channels;
+            case "Audio": return R.drawable.ic_audio;
+            case "Subtítulos": return R.drawable.ic_subtitles;
+            case "Calidad": return R.drawable.ic_quality;
+            default: return R.drawable.ic_episodes;
+        }
+    }
+
+    private final class Controls implements StageView.Listener {
+        @Override public void play() {
+            ask(NoirService::playPause, text -> {
+                if (text.startsWith("✓")) playingGuess = !playingGuess;
+                say(text);
+                showTime();
+            }).onClick(stage);
+        }
+
+        @Override public void side(int side) {
+            NoirService s = NoirService.instance;
+            if (s != null && s.showing.mode == Showing.Mode.LIVE) {
+                String noirLabel = side < 0 ? "Ant" : "Sig";
+                ask((n, done) -> n.playerButton(noirLabel, side < 0 ? "Canal anterior" : "Canal siguiente", done))
+                        .onClick(stage);
+            } else if (s == null || s.timeline == null) {
+                String noirLabel = side < 0 ? "-10s" : "+10s";
+                ask((n, done) -> n.playerButton(noirLabel, noirLabel, done)).onClick(stage);
+            } else {
+                // Several quick touches become a single jump.
+                if (skips == 0) chosen = position(s.timeline);
+                skips += side;
+                chosen = Math.max(0, Math.min(s.timeline.duration, chosen + side * 10_000L));
+                say((skips < 0 ? "−" : "+") + Math.abs(skips * 10) + " s");
+                seeking = true;
+                showTime();
+                ticker.removeCallbacks(skip);
+                ticker.postDelayed(skip, SKIP_MS);
+            }
+        }
+
+        @Override public void seek(long position, boolean released) {
+            dragging = !released;
+            if (!released) {
+                say("Soltar en " + Timeline.clock(position));
+                return;
+            }
+            if (position >= 0) PanelActivity.this.seek(position);
+            else say("Listo");
+            if (stale) show();
+        }
+
+        @Override public void frame(float seconds) { picture.drift(seconds); }
+    }
+
+    private static final long SKIP_MS = 500;
+    private final Runnable skip = () -> {
+        skips = 0;
+        seek(chosen);
+    };
+
+    private long position(Timeline t) { return seeking ? chosen : t.positionAt(SystemClock.uptimeMillis()); }
 
     private void seek(long target) {
         NoirService s = NoirService.instance;
-        if (s == null || s.timeline == null) return;
+        if (s == null || s.timeline == null) {
+            seeking = false;
+            return;
+        }
         seeking = true;
         chosen = target;
         say("Saltando a " + Timeline.clock(target) + "…");
         boolean accepted = s.seek(target, s.timeline.duration, text -> {
-            seeking = false;
+            seeking = skips != 0; // more touches came in meanwhile
             if (current != this) return;
             say(text);
             showTime();
@@ -256,25 +309,18 @@ public final class PanelActivity extends Activity {
     }
 
     private void tick() {
-        ticker.removeCallbacksAndMessages(null);
+        ticker.removeCallbacks(tick);
         showTime();
-        ticker.postDelayed(this::tick, TICK_MS);
+        ticker.postDelayed(tick, TICK_MS);
     }
+
+    private final Runnable tick = this::tick;
 
     private void showTime() {
-        if (bar == null || dragging) return;
+        if (dragging) return;
         Timeline t = NoirService.instance == null ? null : NoirService.instance.timeline;
-        bar.setEnabled(t != null);
-        if (t == null) return;
-        long now = seeking ? chosen : t.positionAt(SystemClock.uptimeMillis());
-        bar.setMax((int) (t.duration / 1000));
-        bar.setProgress((int) (now / 1000));
-        showClocks(now, t.duration);
-    }
-
-    private void showClocks(long position, long duration) {
-        elapsed.setText(Timeline.clock(position));
-        remaining.setText("-" + Timeline.clock(duration - position));
+        if (t == null) stage.setTime(0, 0, playingGuess);
+        else stage.setTime(position(t), t.duration, t.playing);
     }
 
     private View header(Showing showing) {
@@ -361,10 +407,6 @@ public final class PanelActivity extends Activity {
         return button(name, CARD, 17, ask((s, done) -> s.sheetSection(name, done)));
     }
 
-    private Button player(String noirLabel, String name, int sp) {
-        return button(name, DARK, sp, ask((s, done) -> s.playerButton(noirLabel, name, done)));
-    }
-
     private View.OnClickListener ask(Request request) {
         return ask(request, this::say);
     }
@@ -381,13 +423,6 @@ public final class PanelActivity extends Activity {
                 if (current == this) done.accept(text);
             });
         };
-    }
-
-    private void volume(int direction) {
-        AudioManager am = getSystemService(AudioManager.class);
-        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0);
-        say("Volumen " + am.getStreamVolume(AudioManager.STREAM_MUSIC)
-                + " / " + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
     }
 
     private void openNoir() {

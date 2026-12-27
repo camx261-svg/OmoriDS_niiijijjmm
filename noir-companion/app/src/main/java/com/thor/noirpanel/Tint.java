@@ -22,16 +22,44 @@ final class Tint {
             blur(tmp, px, h, w, radius);
         }
         // Dimmed by its bright areas; a few brighter spots are held back on their own.
-        int[] count = new int[256];
-        for (int p : px) count[luma(p)]++;
-        int bright = 255;
-        for (int left = px.length / 20; bright > 1 && left >= count[bright]; bright--) left -= count[bright];
-        float all = Math.min(0.75f, (float) BRIGHTEST / bright);
+        float all = Math.min(0.75f, (float) BRIGHTEST / bright(px));
         for (int i = 0; i < px.length; i++) {
             int p = px[i];
             float k = Math.min(all, (float) GLINT / Math.max(1, luma(p)));
             px[i] = rgb((int) (r(p) * k), (int) (g(p) * k), (int) (b(p) * k));
         }
+    }
+
+    /** What only one pixel in twenty is brighter than. */
+    private static int bright(int[] px) {
+        int[] count = new int[256];
+        for (int p : px) count[luma(p)]++;
+        int bright = 255;
+        for (int left = px.length / 20; bright > 1 && left >= count[bright]; bright--) left -= count[bright];
+        return bright;
+    }
+
+    /** How much light a sharp picture may keep. More than a blurred one: its controls bring their own shade. */
+    static float dim(int[] px) { return Math.max(0.45f, Math.min(0.92f, 165f / bright(px))); }
+
+    /** The picture inside the black bars, as {left, top, right, bottom}. */
+    static int[] withoutBars(int[] px, int w, int h) {
+        int top = 0, bottom = h, left = 0, right = w;
+        while (top < h / 4 && dark(px, top * w, 1, w)) top++;
+        while (bottom > h * 3 / 4 && dark(px, (bottom - 1) * w, 1, w)) bottom--;
+        while (left < w / 4 && dark(px, left, w, h)) left++;
+        while (right > w * 3 / 4 && dark(px, right - 1, w, h)) right--;
+        // One more on each side with a bar: that row mixes both.
+        if (top > 0) top++;
+        if (bottom < h) bottom--;
+        if (left > 0) left++;
+        if (right < w) right--;
+        return new int[] {left, top, right, bottom};
+    }
+
+    private static boolean dark(int[] px, int from, int step, int n) {
+        for (int i = 0; i < n; i++) if (luma(px[from + i * step]) > 8) return false;
+        return true;
     }
 
     private static void blur(int[] in, int[] out, int w, int h, int radius) {

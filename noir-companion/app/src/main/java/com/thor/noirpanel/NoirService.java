@@ -157,7 +157,8 @@ public final class NoirService extends AccessibilityService {
         UiNode start = Finder.startButton(s.nodes);
         // The page's picture fills it from the top down to that button.
         boolean page = start != null && !s.menuWindow && start.top - s.bounds.top > s.bounds.height() / 4;
-        boolean clear = !s.menuWindow && Finder.looksLikeHiddenPlayer(s.nodes, s.area());
+        boolean clear = !s.menuWindow && !Finder.playerControlsVisible(s.nodes)
+                && Finder.byLabel(s.nodes, Finder.CLOSE) == null;
         Backdrop.Shot shot = backdrop.next(seen, Finder.browsing(s.nodes), page, clear, SystemClock.uptimeMillis());
         if (shot == Backdrop.Shot.NONE) return;
         Rect part = new Rect(s.bounds);
@@ -169,7 +170,10 @@ public final class NoirService extends AccessibilityService {
                 Art made = null;
                 try (HardwareBuffer buffer = result.getHardwareBuffer()) {
                     Bitmap screen = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
-                    if (screen != null) made = Art.from(screen.copy(Bitmap.Config.ARGB_8888, false), part);
+                    if (screen != null) {
+                        Bitmap copy = screen.copy(Bitmap.Config.ARGB_8888, false);
+                        made = shot == Backdrop.Shot.COVER ? Art.ofPage(copy, part) : Art.ofFrame(copy, part);
+                    }
                 } catch (RuntimeException e) {
                     note("fondo: " + e);
                 }

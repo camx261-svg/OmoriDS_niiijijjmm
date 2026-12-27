@@ -1,5 +1,6 @@
 package com.thor.noirpanel;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -60,5 +61,12 @@ public class TintTest {
             assertTrue(1.05 / (Tint.light(a) + 0.05) > 3.2);
             assertTrue(Tint.light(a) >= 0.149);
         }
+    }
+
+    @Test public void blackBarsAreLeftOut() {
+        int[] px = fill(32 * 20, 0xFF000000);
+        for (int y = 3; y < 17; y++) Arrays.fill(px, y * 32, y * 32 + 32, 0xFF707070);
+        assertArrayEquals(new int[] {0, 4, 32, 16}, Tint.withoutBars(px, 32, 20));
+        assertArrayEquals(new int[] {0, 0, 32, 20}, Tint.withoutBars(fill(32 * 20, 0xFF707070), 32, 20));
     }
 }
