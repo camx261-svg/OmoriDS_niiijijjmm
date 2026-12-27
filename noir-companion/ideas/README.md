@@ -13,14 +13,17 @@ animada con la que se puede jugar. Un toque normal en el icono sigue volviendo a
 | Películas | Cubo de palomitas que saltan ante la luz del proyector | Al tocar el cubo, explotan |
 | Deportes | Balón botando, la grada hace la ola, confeti | Toques al balón, con contador |
 | En Vivo | Tele antigua que cambia de canal sola | Girar la rueda cambia el canal |
-| Series | Sofá de noche ante la tele y una manta que respira | Por decidir |
+| Series | Maratón en el sofá, bajo una manta que respira | Despertarlo a toques; cuántos capítulos aguanta |
 | Infantil | El oso hace pompas de jabón | Explotarlas |
-| Biblioteca | Estantería con libros que se asoman y un gusanito | Por decidir |
+| Biblioteca | Estantería de Doña Pendiente con un gusanito | Atraparlo antes de que se coma los libros |
 
 Buscar se queda con su teclado. Pendiente: cómo se sale de la escena (propuesta: una casita arriba a la
 derecha) y moverla más despacio tras un rato sin tocar, por la batería.
 
-Boceto: `escenas.jpg`; `escenas.js` genera los fotogramas (Node con Playwright).
+Los protagonistas son los personajes: Michi araña si te pasas de caricias, Golazo es el balón, Zapi es la tele, Don
+Claqueta aguanta las palomitas y Osito Tito mete frases tristes en las pompas. Boceto nuevo: `juegos.js`.
+
+Boceto viejo, sin personajes: `escenas.jpg`; `escenas.js` genera los fotogramas (Node con Playwright).
 
 ## Mini jardín de categorías
 
