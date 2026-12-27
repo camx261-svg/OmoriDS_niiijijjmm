@@ -1,6 +1,6 @@
 # Los diálogos de los personajes
 
-50 por personaje. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
+50 por personaje, y desde el 51 los de Re:Zero. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
 Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, octavos del Mundial 2026.
 
 ## Michi
@@ -56,6 +56,27 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 ¡Los gatos vemos de noche! ¡Tú no! ¡Duérmete! ¡O ponle otro!
 49. 🌙 ¡Hasta Goku duerme! ¡Bueno, entrena! ¡Mal ejemplo!
 50. 💤 ¿Hola? ¿HOLA? ¡¿ERES TÚ EL DEL RELLENO?!
+51. ¡¡RE:ZERO!! ¡¡PEAK FICTION!! ¡¡NO ACEPTO PREGUNTAS!!
+52. ¡Subaru salió por unas papas y acabó en OTRO MUNDO! ¡Yo no salgo!
+53. ¡E-M-T! ¡EMILIA-TAN ES UN ÁNGEL! ¡Dilo conmigo! ¡E-M-T!
+54. ¿Quién es Rem? …¡¿CÓMO QUE QUIÉN ES REM?! ¡¡FUERA DE MI CASA!!
+55. ¡El capítulo 18! ¡Desde cero! ¡¡Yo también lloré DESDE CERO!!
+56. ¡Él le abrió su corazón a Rem! ¡Y dijo "amo a Emilia"! ¡¡SUBARU!!
+57. ¡Mi cerebro… TIEMBLA! ¡TIEMBLA! ¡¡TIEMBLAAA!!
+58. ¡Eres un PEREZOSO! ¡Lo dice Betelgeuse! ¡Yo también, soy gata!
+59. ¡Puedo volver de la muerte! ¡Pero si lo cuento, me…! ¡¡AY, MI CORAZÓN!!
+60. ¡Yo tengo siete vidas! ¡Subaru: "principiante"!
+61. ¡Beako esperó cuatrocientos años! ¡Tú no esperas ni el opening, supongo!
+62. ¡Nunca, NUNCA aceptes el té de Echidna! ¡No preguntes de qué es!
+63. ¡Otto le dio un puñetazo de AMISTAD! ¡El mejor golpe del anime!
+64. ¡El Gran Conejo! ¡Tan esponjadito! ¡¡CORRE!!
+65. ¡Regulus lleva media hora hablando de SUS DERECHOS! ¡¡YA CÁLLATE!!
+66. ¡En la torre, Subaru olvidó a Subaru! ¡¡LEÍ ESO CON UNA ALMOHADA ENCIMA!!
+67. ¡Reid te gana con unos PALILLOS! ¡Yo ni el sushi agarro!
+68. ¡Shaula lo esperó siglos! ¡"¡Maestro!"! ¡¡NO ME HABLES DEL FINAL!!
+69. ¡Natsumi Schwartz conquistó una ciudad CON PELUCA! ¡¡REINA!!
+70. ¡Rem despertó! ¡¡Y LE ROMPIÓ LOS DEDOS!! ¡El amor es hermoso!
+71. ¿Que si ya leí las novelas? ¡Volví de la muerte para leerlas OTRA VEZ!
 
 ## Don Claqueta
 *Películas · el crítico insoportable*
@@ -110,6 +131,7 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Empezar una de tres horas a las dos de la mañana. Eso sí es terror.
 49. 🌙 Fundido a negro. Es decir: váyase a dormir.
 50. 💤 Plano fijo. Sin diálogo. Diez minutos. Por fin, cine de autor.
+51. Re:Zero. El protagonista sufre, muere y repite. …Diez de diez. No lo divulgue.
 
 ## Maratón
 *Series · sin dormir desde el martes*
@@ -164,6 +186,7 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Ya canta un pájaro. Ponle pausa al pájaro.
 49. 🌙 Vete a dormir. Uno de los dos tiene que lograrlo.
 50. 💤 zzz… zzz… ¡NO ESTABA DORMIDO! Descansaba los ojos.
+51. Regreso por muerte… yo regreso por café. Mismo capítulo, tercera vez… zzz.
 
 ## Golazo
 *Deportes · el enojón*
@@ -326,6 +349,7 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 La biblioteca cierra. Tus ojos también deberían.
 49. 🌙 Guarda esta para luego: dormir.
 50. 💤 Te quedaste viendo la lista. Otra vez. Lo anoto.
+51. Leíste todas las novelas de Re:Zero. …Bien. Hoy no te juzgo, supongo.
 
 ## Zapi
 *En Vivo · cambia de canal a mitad de frase*
@@ -380,3 +404,4 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Termina nuestra transmisión. / Himno. / Rayitas de colores.
 49. 🌙 Pronóstico para ti: ojeras… / con ráfagas de bostezo.
 50. 💤 ¿Hay alguien del otro lado? / Bajó el rating. / Era uno. Eras tú.
+51. ¡Mi cerebro tiembla! / ¡Magnitud seis punto dos! / ¡Con crema batida!
