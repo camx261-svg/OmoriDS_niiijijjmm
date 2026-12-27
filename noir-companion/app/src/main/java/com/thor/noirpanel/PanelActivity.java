@@ -29,11 +29,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /** The bottom screen: NoirTV's sections and player controls as large buttons. */
@@ -66,11 +61,6 @@ public final class PanelActivity extends Activity {
     private boolean reading; // NoirTV's list is being scrolled to read the rest of it
     private Runnable afterReading; // what the user pressed meanwhile
     private FrameLayout front; // of the page with the garden
-    private View load; // loads all sections; only with the whole garden
-    private Button loadThis; // for a section of which nothing is known
-    private LoadingView loading; // on screen while NoirTV is being gone through
-    private long takenAt; // when the user chose the section
-    private final Map<Section, String> tabs = new EnumMap<>(Section.class); // the row open in each
     private View corner; // the button that shares its corner with the chosen section's icon
     private ShelfPage shelfPage; // kept while the user looks at something from it
     private boolean stale; // the page should change, but not under the user's finger
@@ -122,10 +112,7 @@ public final class PanelActivity extends Activity {
             going = false;
             garden.reset();
         }
-        if (NoirService.instance != null) {
-            NoirService.instance.stopLoading();
-            NoirService.instance.watch(false);
-        }
+        if (NoirService.instance != null) NoirService.instance.watch(false);
         super.onStop();
     }
 
@@ -154,14 +141,6 @@ public final class PanelActivity extends Activity {
     /** Like {@link #show}, but leaves the page alone when only the picture is new. */
     private void refresh() {
         NoirService s = NoirService.instance;
-        if (s.scan != null && loading != null) {
-            loading.set(s.scan);
-            return;
-        }
-        if (s.scan != null || loading != null) {
-            show();
-            return;
-        }
         if (list != null && wantsList(s) && list.kind == s.menu.kind) {
             paint(s.art);
             list.update(s.menu, accent());
@@ -176,8 +155,7 @@ public final class PanelActivity extends Activity {
     private void show() {
         NoirService s = NoirService.instance;
         paint(s == null ? null : s.art);
-        loading = null;
-        open(s == null ? setup() : s.scan != null ? loading(s) : wantsList(s) ? list(s) : panel(s.showing));
+        open(s == null ? setup() : wantsList(s) ? list(s) : panel(s.showing));
         built = s == null ? null : s.showing;
         covered = false;
         showTime();
@@ -242,43 +220,20 @@ public final class PanelActivity extends Activity {
         right.setMargins(0, dp(6), dp(6), 0);
         page.addView(back, left);
         page.addView(other, right);
-        load = chip(R.drawable.ic_load, "Cargar", "Cargar todas las secciones", 1, false, v -> load(LOADABLE));
-        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(dp(64), dp(76), Gravity.BOTTOM | Gravity.END);
-        low.setMargins(0, 0, dp(4), dp(4));
-        page.addView(load, low);
-        loadThis = button("Cargar", 0xFFFFFFFF, 18, v -> {
-            if (garden.taken() != null) load(Collections.singletonList(garden.taken()));
-        });
-        loadThis.setTextColor(0xFF1C1C22);
-        FrameLayout.LayoutParams middle = new FrameLayout.LayoutParams(dp(190), dp(60), Gravity.TOP | Gravity.START);
-        middle.setMargins(dp(26), dp(178), 0, 0);
-        page.addView(loadThis, middle);
         front = page;
         corner = other;
         arrange();
         return page;
     }
 
-    /** Puts what the chosen section offers in front of its colour, as soon as there is something. */
+    /** Puts the keyboard and what it finds in front of the colour of the search. */
     private void arrange() {
         NoirService s = NoirService.instance;
         if (s == null || front == null || garden.getParent() != front) return;
-        Section section = garden.taken();
-        boolean browsing = s.showing.mode == Showing.Mode.BROWSING;
-        load.setVisibility(browsing && section == null ? View.VISIBLE : View.GONE);
-        Shelf shelf = browsing && section != null ? offer(s, section) : null;
-        boolean known = shelf != null && shelfPage != null && shelfPage.section == section;
+        Shelf shelf = s.showing.mode == Showing.Mode.BROWSING ? s.shelf : null;
+        boolean known = shelf != null && shelfPage != null && shelfPage.section == shelf.section;
         // Once there, the page stays while NoirTV loads something else.
-        boolean fits = shelf != null && (known || !shelf.empty());
-        loadThis.setVisibility(browsing && !fits && section != null && section != Section.SEARCH ? View.VISIBLE : View.GONE);
-        if (section != null) loadThis.setText("Cargar " + section.label);
-        long rest = takenAt + 700 - SystemClock.uptimeMillis();
-        if (fits && !known && rest > 0) { // the big icon has its moment first
-            ticker.removeCallbacks(arrange);
-            ticker.postDelayed(arrange, rest);
-            loadThis.setVisibility(View.GONE);
-            fits = false;
-        }
+        boolean fits = shelf != null && shelf.section == garden.taken() && (known || !shelf.empty());
         garden.setAside(fits);
         corner.setVisibility(fits ? View.GONE : View.VISIBLE);
         if (!fits) {
@@ -287,7 +242,7 @@ public final class PanelActivity extends Activity {
         }
         if (!known) {
             if (shelfPage != null) front.removeView(shelfPage);
-            shelfPage = new ShelfPage(this, section, s.pictures, new Browsing());
+            shelfPage = new ShelfPage(this, shelf.section, new Browsing());
             // It waits for the big icon to be on its way to the corner.
             shelfPage.setAlpha(0);
             shelfPage.animate().alpha(1).setStartDelay(220).setDuration(250);
@@ -298,37 +253,7 @@ public final class PanelActivity extends Activity {
             p.topMargin = dp(68);
             front.addView(shelfPage, p);
         }
-        shelfPage.update(shelf);
-    }
-
-    private final Runnable arrange = this::arrange;
-
-    /** What the panel has to show for a section; null for nothing. */
-    private Shelf offer(NoirService s, Section section) {
-        boolean live = s.shelf != null && s.shelf.section == section;
-        // Searches and the page of a film come straight from NoirTV.
-        if (live && (section == Section.SEARCH || !s.shelf.start.isEmpty())) return s.shelf;
-        return s.catalog.shelf(section, tabs.get(section));
-    }
-
-    private static final List<Section> LOADABLE = Arrays.asList(Section.MOVIES, Section.SERIES, Section.ANIME,
-            Section.KIDS, Section.LIVE, Section.SPORTS, Section.LIBRARY);
-
-    private void load(List<Section> which) {
-        insist((s, done) -> s.load(which, done), garden::notice);
-    }
-
-    /** While NoirTV is being gone through. */
-    private View loading(NoirService s) {
-        LinearLayout page = column();
-        loading = new LoadingView(this);
-        loading.set(s.scan);
-        page.addView(loading, weight(1));
-        page.addView(button("Detener", DARK, 16, v -> {
-            s.stopLoading();
-            ((Button) v).setText("Deteniendo…");
-        }), size(52));
-        return page;
+        shelfPage.update(shelf, s.pictures);
     }
 
     private final class Browsing implements ShelfPage.Listener {
@@ -337,12 +262,7 @@ public final class PanelActivity extends Activity {
         @Override public void card(Shelf.Card card) {
             ShelfPage from = shelfPage;
             from.waitFor(card.key());
-            Section section = from.section;
-            insist((s, done) -> {
-                List<Row> rows = s.catalog.of(section);
-                return section == Section.SEARCH || rows.isEmpty() ? s.openCard(card, done)
-                        : s.openFrom(section, rows, Catalog.row(rows, tabs.get(section)), card, done);
-            }, text -> {
+            insist((s, done) -> s.openCard(card, done), text -> {
                 from.waitFor(null);
                 tell(text);
             });
@@ -350,11 +270,6 @@ public final class PanelActivity extends Activity {
 
         @Override public void category(String name) {
             shelfPage.clear();
-            if (shelfPage.section != Section.SEARCH) { // it is all here already
-                tabs.put(shelfPage.section, name);
-                arrange();
-                return;
-            }
             insist((s, done) -> s.openCategory(name, done), this::tell);
         }
 
@@ -375,8 +290,6 @@ public final class PanelActivity extends Activity {
                 }, 500);
             }
         }
-
-        @Override public void reload() { load(Collections.singletonList(shelfPage.section)); }
 
         @Override public void start() { insist(NoirService::startFilm, this::tell); }
 
@@ -420,8 +333,6 @@ public final class PanelActivity extends Activity {
     /** The user chose a section in the garden, or went back home. */
     private void go(Section section) {
         wanted = section;
-        takenAt = SystemClock.uptimeMillis();
-        ticker.postDelayed(arrange, 750);
         insisting++;
         shelfPage = null;
         if (NoirService.instance != null) NoirService.instance.follow(null);
@@ -453,7 +364,7 @@ public final class PanelActivity extends Activity {
             if (garden.taken() != to) return;
             if (text.startsWith("✓")) {
                 garden.setState("Listo, mira arriba");
-                s.follow(to);
+                if (to == Section.SEARCH) s.follow(to);
             }
             else garden.release();
         });

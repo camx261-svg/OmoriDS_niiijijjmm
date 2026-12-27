@@ -36,14 +36,11 @@ final class CardView extends View {
     private final long startAt;
     private long last;
     private Shelf.Card card;
-    private Bitmap picture; // as of the last drawing
-    private final Pictures pictures;
-    private final Runnable arrived = this::invalidate;
+    private Bitmap picture;
     private boolean waiting; // pressed, and NoirTV has not answered yet
 
-    CardView(Context c, Section section, Shelf.Card card, boolean poster, int order, Pictures pictures) {
+    CardView(Context c, Section section, Shelf.Card card, boolean poster, int order) {
         super(c);
-        this.pictures = pictures;
         this.section = section;
         this.card = card;
         this.poster = poster;
@@ -57,9 +54,11 @@ final class CardView extends View {
 
     Shelf.Card card() { return card; }
 
-    void set(Shelf.Card card) {
+    void set(Shelf.Card card, Bitmap picture) {
+        if (this.picture == picture && this.card.equals(card)) return;
         this.card = card;
-        invalidate(); // there may be a better picture, too
+        this.picture = picture;
+        invalidate();
     }
 
     void setWaiting(boolean waiting) {
@@ -77,7 +76,6 @@ final class CardView extends View {
             last = busy ? now : 0;
         }
         float in = Math.max(0, size.value), w = getWidth(), h = getHeight();
-        picture = pictures.get(card.key(), arrived);
         c.save();
         c.scale(in, in, w / 2, h / 2);
         if (poster) drawPoster(c, w, h, now);

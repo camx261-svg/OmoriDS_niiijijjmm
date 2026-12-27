@@ -350,37 +350,6 @@ final class Finder {
         if (tall != s.card.tall) s.card = new Shelf.Card(s.card.title, s.card.detail, s.card.number, tall);
     }
 
-    // ---- The rows of a section, each with its name and "Ver todo" above
-
-    private static final String SEE_ALL = "Ver todo";
-
-    /** The names of the rows in view, from the top down. */
-    static List<UiNode> headers(List<UiNode> nodes) {
-        List<UiNode> out = new ArrayList<>();
-        for (UiNode all : nodes) {
-            if (!all.visible() || !all.text.equals(SEE_ALL)) continue;
-            UiNode name = null;
-            for (UiNode n : nodes) {
-                if (!n.visible() || n.text.isEmpty() || n.text.equals(SEE_ALL) || n.left >= all.left) continue;
-                if (Math.abs(n.cy() - all.cy()) > (all.bottom - all.top) || n.target().clickable) continue;
-                if (name == null || n.left < name.left) name = n;
-            }
-            if (name != null) out.add(name);
-        }
-        out.sort((a, b) -> a.top - b.top);
-        return out;
-    }
-
-    /** The cards of the row with that name above, from left to right. */
-    static List<Spot> rail(List<Spot> spots, List<UiNode> headers, UiNode header) {
-        int next = Integer.MAX_VALUE;
-        for (UiNode h : headers) if (h.top > header.bottom) next = Math.min(next, h.top);
-        List<Spot> out = new ArrayList<>();
-        for (Spot s : spots) if (s.node.cy() > header.bottom && s.node.top < next) out.add(s);
-        out.sort((a, b) -> a.node.left - b.node.left);
-        return out;
-    }
-
     private static Spot card(UiNode box, List<UiNode> parts, int width, int height) {
         List<String> texts = new ArrayList<>();
         for (UiNode n : parts) if (!n.text.isEmpty()) texts.add(n.text);

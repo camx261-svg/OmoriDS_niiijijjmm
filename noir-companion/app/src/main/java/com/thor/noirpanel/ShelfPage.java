@@ -3,6 +3,7 @@ package com.thor.noirpanel;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +19,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.List;
+import java.util.Map;
 
 /** What a section has to offer: posters side by side, channels in two columns, or a keyboard to search. */
 @SuppressLint("ViewConstructor")
@@ -30,9 +32,6 @@ final class ShelfPage extends LinearLayout {
         /** The user is getting to the end of the cards. */
         void more();
 
-        /** The section is to be loaded again. */
-        void reload();
-
         void start();
 
         void typed(String text, boolean search);
@@ -42,7 +41,6 @@ final class ShelfPage extends LinearLayout {
 
     final Section section;
     private final Listener listener;
-    private final Pictures pictures;
     private final float dp = getResources().getDisplayMetrics().density;
     private final TextView query, note;
     private final LinearLayout tabs;
@@ -62,9 +60,8 @@ final class ShelfPage extends LinearLayout {
     private String text = "";
     private String waiting;
 
-    ShelfPage(Context c, Section section, Pictures pictures, Listener listener) {
+    ShelfPage(Context c, Section section, Listener listener) {
         super(c);
-        this.pictures = pictures;
         this.section = section;
         this.listener = listener;
         typing = section == Section.SEARCH;
@@ -134,13 +131,13 @@ final class ShelfPage extends LinearLayout {
 
     private int px(float v) { return Math.round(v * dp); }
 
-    void update(Shelf next) {
+    void update(Shelf next, Map<String, Bitmap> pictures) {
         Shelf before = shelf;
         shelf = next;
         if (before == null || !before.tabs.equals(next.tabs) || !before.tab.equals(next.tab)) showTabs();
         // On the page of a film the cards stay as they were, for when the user comes back.
-        if (next.start.isEmpty()) showCards();
-        else showFilm();
+        if (next.start.isEmpty()) showCards(pictures);
+        else showFilm(pictures);
         arrange();
         post(this::checkEnd);
     }
@@ -171,7 +168,7 @@ final class ShelfPage extends LinearLayout {
         query.setText(text.isEmpty() ? "¿Qué quieres ver?" : typing ? text + "|" : text);
         keys.setVisibility(write ? VISIBLE : GONE);
         film.setVisibility(onFilm ? VISIBLE : GONE);
-        tabScroll.setVisibility(cards && shelf != null && (!search || !shelf.tabs.isEmpty()) ? VISIBLE : GONE);
+        tabScroll.setVisibility(cards && shelf != null && !shelf.tabs.isEmpty() ? VISIBLE : GONE);
         across.setVisibility(cards && posters ? VISIBLE : GONE);
         down.setVisibility(cards && !posters ? VISIBLE : GONE);
         note.setVisibility(cards && board.getChildCount() == 0 ? VISIBLE : GONE);
@@ -180,7 +177,7 @@ final class ShelfPage extends LinearLayout {
 
     // ---- Cards
 
-    private void showCards() {
+    private void showCards(Map<String, Bitmap> pictures) {
         int tall = 0;
         for (Shelf.Card c : shelf.cards) if (c.tall) tall++;
         boolean nowPosters = shelf.cards.isEmpty() ? posters : tall * 2 >= shelf.cards.size();
@@ -201,13 +198,13 @@ final class ShelfPage extends LinearLayout {
         }
         if (same < board.getChildCount()) board.removeViews(same, board.getChildCount() - same);
         for (int i = same; i < cards.size(); i++) {
-            CardView v = new CardView(getContext(), section, cards.get(i), posters, i - same, pictures);
+            CardView v = new CardView(getContext(), section, cards.get(i), posters, i - same);
             v.setOnClickListener(x -> listener.card(v.card()));
             v.setWaiting(cards.get(i).key().equals(waiting));
             board.addView(v);
         }
         for (int i = 0; i < cards.size(); i++) {
-            ((CardView) board.getChildAt(i)).set(cards.get(i));
+            ((CardView) board.getChildAt(i)).set(cards.get(i), pictures.get(cards.get(i).key()));
         }
         lay();
     }
@@ -235,7 +232,7 @@ final class ShelfPage extends LinearLayout {
         if (moved && left < (posters ? across.getWidth() : down.getHeight())) listener.more();
     }
 
-    private void showFilm() {
+    private void showFilm(Map<String, Bitmap> pictures) {
         startButton.setText(shelf.start);
         Shelf.Card c = shelf.opened;
         CardView had = filmCard;
@@ -245,11 +242,11 @@ final class ShelfPage extends LinearLayout {
         }
         if (c == null) return;
         if (had == null) {
-            filmCard = had = new CardView(getContext(), section, c, true, 0, pictures);
+            filmCard = had = new CardView(getContext(), section, c, true, 0);
             had.setClickable(false);
             film.addView(had, 0, new LayoutParams(px(180), px(300)));
         }
-        had.set(c);
+        had.set(c, pictures.get(c.key()));
     }
 
     // ---- Categories
@@ -265,17 +262,6 @@ final class ShelfPage extends LinearLayout {
             tabs.addView(t, p);
             if (on) t.post(() -> tabScroll.scrollTo(Math.max(0, t.getLeft() - px(60)), 0));
         }
-        if (section != Section.SEARCH) addReload();
-    }
-
-    private void addReload() {
-        TextView t = pill("↻", false);
-        t.setTextSize(19);
-        t.setContentDescription("Volver a cargar esta sección");
-        t.setOnClickListener(v -> listener.reload());
-        LayoutParams p = new LayoutParams(-2, px(38));
-        p.setMargins(0, 0, px(7), 0);
-        tabs.addView(t, p);
     }
 
     private TextView pill(String name, boolean on) {
