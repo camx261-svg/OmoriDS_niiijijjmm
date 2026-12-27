@@ -6,7 +6,8 @@ import android.graphics.Rect;
 /** A background for the panel and the colour that goes with it. Kept in memory only. */
 final class Art {
     static final int RED = 0xFFE50914;
-    private static final int WIDTH = 160;
+    /** Enough blur to hide the writing on the page, little enough to make out the artwork. */
+    private static final int WIDTH = 320, BLUR = 2;
 
     final Bitmap picture;
     final int accent;
@@ -31,7 +32,7 @@ final class Art {
         small.getPixels(px, 0, WIDTH, 0, 0, WIDTH, height);
         if (Tint.blank(px)) return null;
         int accent = Tint.accent(px, RED);
-        Tint.soften(px, WIDTH, height, 5);
+        Tint.soften(px, WIDTH, height, BLUR);
         return new Art(Bitmap.createBitmap(px, WIDTH, height, Bitmap.Config.ARGB_8888), accent);
     }
 }

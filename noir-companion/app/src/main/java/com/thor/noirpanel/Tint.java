@@ -2,7 +2,7 @@ package com.thor.noirpanel;
 
 /** Turns a small picture into a background that white text can sit on. Pixels are 0xAARRGGBB. */
 final class Tint {
-    private static final int BRIGHTEST = 85, TOO_DARK = 10;
+    private static final int BRIGHTEST = 85, GLINT = 110, TOO_DARK = 10;
     private static final int HUES = 24;
 
     private Tint() {}
@@ -21,11 +21,15 @@ final class Tint {
             blur(px, tmp, w, h, radius); // rows, written out as columns
             blur(tmp, px, h, w, radius);
         }
-        int max = 1;
-        for (int p : px) max = Math.max(max, luma(p));
-        float k = Math.min(0.7f, (float) BRIGHTEST / max);
+        // Dimmed by its bright areas; a few brighter spots are held back on their own.
+        int[] count = new int[256];
+        for (int p : px) count[luma(p)]++;
+        int bright = 255;
+        for (int left = px.length / 20; bright > 1 && left >= count[bright]; bright--) left -= count[bright];
+        float all = Math.min(0.75f, (float) BRIGHTEST / bright);
         for (int i = 0; i < px.length; i++) {
             int p = px[i];
+            float k = Math.min(all, (float) GLINT / Math.max(1, luma(p)));
             px[i] = rgb((int) (r(p) * k), (int) (g(p) * k), (int) (b(p) * k));
         }
     }

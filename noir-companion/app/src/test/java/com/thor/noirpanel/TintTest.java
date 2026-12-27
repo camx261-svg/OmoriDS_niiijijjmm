@@ -28,6 +28,14 @@ public class TintTest {
         for (int p : px) assertTrue(1.05 / (Tint.light(p) + 0.05) > 7);
     }
 
+    @Test public void aBrightSpotDoesNotDarkenEverythingElse() {
+        int[] px = fill(100 * 100, 0xFF606060);
+        for (int y = 40; y < 55; y++) Arrays.fill(px, y * 100 + 40, y * 100 + 55, 0xFFFFFFFF);
+        Tint.soften(px, 100, 100, 1);
+        assertTrue(Tint.luma(px[0]) > 60);
+        for (int p : px) assertTrue(1.05 / (Tint.light(p) + 0.05) > 4.5);
+    }
+
     @Test public void blurKeepsPlaceAndSpreadsEdges() {
         int[] px = new int[40 * 20];
         for (int i = 0; i < px.length; i++) px[i] = i % 40 < 20 ? 0xFF000000 : 0xFF808080;
