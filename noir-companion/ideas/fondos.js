@@ -88,20 +88,13 @@ vivo:[
 const TAU=2*Math.PI,sin=Math.sin,mod=(a,b)=>((a%b)+b)%b;
 // staggered like polka dots; the pattern repeats every 8 columns / 8 rows so a loop closes exactly
 const CX=112,CY=92;
-const MOVE={ // from t 0..1: whole-pattern drift in cells (even rows only), then each one's own: dx dy rot scale
-anime:{d:[1,-2],o:(t,i)=>[6*sin(TAU*(t+i*.13)),0,16*sin(TAU*(t+i*.21)),1]},
-pelis:{row:1,o:(t,i)=>[0,0,-8,1]},
-series:{d:[0,2],o:(t,i)=>[7*sin(TAU*(t+i*.1)),0,12*sin(TAU*(t+i*.17)),1]},
-deportes:{d:[2,0],o:(t,i)=>{const p=mod(t*3+i*.37,1);return[0,10-26*4*p*(1-p)*.8,10*sin(TAU*(t+i*.3)),1]}},
-infantil:{d:[-1,-2],o:(t,i)=>[0,0,14*sin(TAU*(t*2+i*.25)),1+.13*sin(TAU*(t*2+i*.31))]},
-biblio:{d:[1,2],o:(t,i)=>[0,0,-10,1]},
-vivo:{d:[-2,0],o:(t,i)=>{const p=mod(t*2+i*.29,1),g=p<.07;return[g?7*sin(p*400):0,0,0,g?1.180:1]}}};
+const MOVE={anime:{d:[1,-2]},pelis:{row:1},series:{d:[0,2]},deportes:{d:[2,0]},infantil:{d:[-1,-2]},biblio:{d:[1,2]},vivo:{d:[-2,0]}};
 function bgd(n,t){const[,, c,l]=by[n],A=G[n],M=MOVE[n];let o='';const dx=M.d?M.d[0]*CX*t:0,dy=M.d?M.d[1]*CY*t:0;
  for(let r=-3;r<9;r++)for(let q=-4;q<10;q++){
   const rs=M.row?(mod(r,2)?1:-1)*CX*t*1:0;
   const x=q*CX+(mod(r,2)?CX/2:0)+dx+rs+30,y=r*CY+dy+34;
   if(x<-60||x>680||y<-60||y>600)continue;
-  const id=mod(q*3+r*5+Math.floor(r/2),8),i=mod(q,8)*3+mod(r,8);const [a,b,w,s]=M.o(t,i);
+  const id=mod(q*3+r*5+Math.floor(r/2),8);const sw=sin(TAU*(t*3+q*.09+r*.13)),[a,b,w,s]=[7*sw,-2.500*sw*sw,20*sw,1];
   // the loop: a cell takes the drawing of its neighbour when the drift ends
   o+=`<g transform="translate(${x+a} ${y+b}) rotate(${w}) scale(${s*1.150}) translate(-24 -24)">${A[id]('#ffffff','url(#none)').replaceAll('url(#none)','VOID')}</g>`;
   o+=`<circle cx="${x+CX/2}" cy="${y}" r="4.500" fill="#fff"/>`}
