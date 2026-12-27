@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Panel Noir</string>
+    <string name="service_description">Pulsa los botones de NoirTV desde la pantalla inferior. Solo lee las ventanas de NoirTV, no guarda nada y no tiene acceso a Internet.</string>
+</resources>

@@ -1,0 +1,104 @@
+package com.thor.noirpanel;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9. */
+final class Finder {
+    static final String[] NAV = {"Inicio", "En Vivo", "Películas", "Series", "Más"};
+    static final String MORE = "Más";
+    static final String SHEET_TITLE = "Explorar secciones";
+    static final String LIBRARY = "Mi Perfil (Historial y Marcadores)";
+    static final String BACK = "Volver";
+    static final String LOCKED = "Pantalla bloqueada";
+
+    private Finder() {}
+
+    static UiNode byLabel(List<UiNode> nodes, String label) {
+        for (UiNode n : nodes) if (n.visible() && n.is(label)) return n.target();
+        return null;
+    }
+
+    /**
+     * A button of the main navigation bar. "Películas" or "Series" are also headings elsewhere,
+     * so it only counts when other sections are lined up with it.
+     */
+    static UiNode nav(List<UiNode> nodes, String label) {
+        for (UiNode n : nodes) {
+            if (!n.visible() || !n.is(label)) continue;
+            UiNode t = n.target();
+            if (t.clickable && alignedSections(nodes, t) >= 3) return t;
+        }
+        return null;
+    }
+
+    static boolean browsing(List<UiNode> nodes) { return nav(nodes, NAV[0]) != null; }
+
+    private static int alignedSections(List<UiNode> nodes, UiNode with) {
+        int tolerance = Math.max(8, (with.bottom - with.top) / 2);
+        Set<String> found = new HashSet<>();
+        for (UiNode n : nodes) {
+            if (!n.visible()) continue;
+            for (String s : NAV) {
+                if (n.is(s) && Math.abs(n.target().cy() - with.cy()) <= tolerance) found.add(s);
+            }
+        }
+        return found.size();
+    }
+
+    /** An entry of the "Más" sheet: the first one with that name below the sheet's title. */
+    static UiNode inSheet(List<UiNode> nodes, String label) {
+        UiNode title = null;
+        for (UiNode n : nodes) if (n.visible() && n.is(SHEET_TITLE)) title = n;
+        if (title == null) return null;
+        UiNode best = null;
+        for (UiNode n : nodes) {
+            if (!n.visible() || !n.is(label) || n.top < title.bottom) continue;
+            UiNode t = n.target();
+            if (t.clickable && (best == null || t.top < best.top)) best = t;
+        }
+        return best;
+    }
+
+    /** Play/pause has no label: it is the button halfway between the ones at its sides. */
+    static UiNode playPause(List<UiNode> nodes) {
+        UiNode found = between(nodes, "-10s", "+10s");
+        return found != null ? found : between(nodes, "Ant", "Sig");
+    }
+
+    private static UiNode between(List<UiNode> nodes, String leftLabel, String rightLabel) {
+        UiNode l = byLabel(nodes, leftLabel), r = byLabel(nodes, rightLabel);
+        if (l == null || r == null) return null;
+        int x = (l.cx() + r.cx()) / 2, y = (l.cy() + r.cy()) / 2;
+        UiNode best = null;
+        for (UiNode n : nodes) {
+            if (!n.clickable || !n.visible() || n == l || n == r) continue;
+            if (n.left < l.right - 4 || n.right > r.left + 4) continue; // skips the full-screen layer
+            if (x < n.left || x > n.right || y < n.top || y > n.bottom) continue;
+            if (best == null || n.area() < best.area()) best = n;
+        }
+        return best;
+    }
+
+    static boolean playerControlsVisible(List<UiNode> nodes) {
+        return byLabel(nodes, "-10s") != null || byLabel(nodes, "Ant") != null
+                || byLabel(nodes, "Bloquear pantalla") != null;
+    }
+
+    static boolean locked(List<UiNode> nodes) {
+        for (UiNode n : nodes) if (n.visible() && n.text.startsWith(LOCKED)) return true;
+        return false;
+    }
+
+    /**
+     * Video playing with its controls hidden: almost nothing to press on screen. Only then is it
+     * safe to tap the middle of NoirTV; anywhere else that tap could open something.
+     */
+    static boolean looksLikeHiddenPlayer(List<UiNode> nodes, long screenArea) {
+        if (browsing(nodes) || playerControlsVisible(nodes)) return false;
+        int small = 0;
+        for (UiNode n : nodes) if (n.clickable && n.visible() && n.area() < screenArea / 2) small++;
+        return small <= 1;
+    }
+}

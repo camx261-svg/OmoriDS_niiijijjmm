@@ -1,0 +1,38 @@
+package com.thor.noirpanel;
+
+/** One on-screen element of NoirTV. Free of Android types so {@link Finder} can be unit tested. */
+final class UiNode {
+    final UiNode parent;
+    final String text;
+    final String desc;
+    final boolean clickable;
+    final int left, top, right, bottom;
+    /** The AccessibilityNodeInfo behind it (null in tests). */
+    final Object source;
+
+    UiNode(UiNode parent, CharSequence text, CharSequence desc, boolean clickable,
+           int left, int top, int right, int bottom, Object source) {
+        this.parent = parent;
+        this.text = text == null ? "" : text.toString().trim();
+        this.desc = desc == null ? "" : desc.toString().trim();
+        this.clickable = clickable;
+        this.left = left;
+        this.top = top;
+        this.right = right;
+        this.bottom = bottom;
+        this.source = source;
+    }
+
+    int cx() { return (left + right) / 2; }
+    int cy() { return (top + bottom) / 2; }
+    long area() { return Math.max(0L, right - left) * Math.max(0L, bottom - top); }
+    boolean visible() { return right > left && bottom > top; }
+
+    boolean is(String label) { return text.equals(label) || desc.equals(label); }
+
+    /** The element that reacts to a press: this one or the closest clickable ancestor. */
+    UiNode target() {
+        for (UiNode n = this; n != null; n = n.parent) if (n.clickable) return n;
+        return this;
+    }
+}
