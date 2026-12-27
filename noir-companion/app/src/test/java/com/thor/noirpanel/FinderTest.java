@@ -104,4 +104,47 @@ public class FinderTest {
         UiNode audio = iconButton("Audio", 200, 950, 340, 1030);
         assertEquals(audio, Finder.byLabel(nodes, "Audio"));
     }
+
+    private Finder.Step next(boolean menuWindow, boolean inPlayer, String label) {
+        return Finder.next(nodes, menuWindow, inPlayer, SCREEN, n -> Finder.byLabel(n, label));
+    }
+
+    @Test public void openMenuIsClosedBeforePressingAnotherOption() {
+        iconButton("Audio", 200, 950, 340, 1030); // still readable behind the menu
+        assertEquals(Finder.Step.CLOSE_WINDOW, next(true, true, "Audio"));
+        iconButton("Cerrar", 1800, 40, 1860, 100);
+        assertEquals(Finder.Step.CLOSE_PANEL, next(false, true, "Audio"));
+    }
+
+    @Test public void visibleButtonIsPressedAndAbsentOneIsMissing() {
+        iconButton("-10s", 700, 500, 800, 600);
+        iconButton("Audio", 200, 950, 340, 1030);
+        assertEquals(Finder.Step.PRESS, next(false, true, "Audio"));
+        assertEquals(Finder.Step.MISSING, next(false, true, "Calidad"));
+    }
+
+    @Test public void hiddenControlsAreRevealedEvenWithOtherButtonsOverTheVideo() {
+        iconButton("Reproducir ahora", 1500, 800, 1800, 860);
+        iconButton("Cancelar", 1500, 880, 1800, 940);
+        assertEquals(Finder.Step.REVEAL, next(false, true, "Audio"));
+        assertEquals(Finder.Step.UNKNOWN, next(false, false, "Audio"));
+    }
+
+    @Test public void nothingIsTappedOutsideTheVideo() {
+        navBar();
+        assertEquals(Finder.Step.NO_VIDEO, next(false, true, "Audio"));
+        nodes.clear();
+        iconButton("Volver", 20, 20, 100, 100);
+        assertEquals(Finder.Step.NO_VIDEO, next(false, true, "Audio"));
+        add(root, "Pantalla bloqueada", "", false, 800, 500, 1100, 560);
+        assertEquals(Finder.Step.LOCKED, next(false, true, "Audio"));
+    }
+
+    @Test public void tapAvoidsButtonsAndChangesPlaceOnRetry() {
+        add(root, "", "", true, 0, 0, 1920, 1080); // the video's own layer does not count
+        assertEquals(540, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 0)[1]);
+        assertEquals(378, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 1)[1]);
+        iconButton("Reintentar", 860, 480, 1060, 600);
+        assertEquals(378, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 0)[1]);
+    }
 }

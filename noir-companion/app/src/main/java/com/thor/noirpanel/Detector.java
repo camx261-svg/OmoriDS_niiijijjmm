@@ -13,6 +13,9 @@ final class Detector {
     private Showing now = Showing.BROWSING;
     private int bare, gone;
 
+    /** Whether a video was playing the last time NoirTV could be read. */
+    boolean inPlayer() { return now.mode != Showing.Mode.BROWSING; }
+
     /** @param present whether NoirTV is on screen at all */
     Showing observe(List<UiNode> nodes, boolean present, long screenArea) {
         gone = present ? 0 : gone + 1;

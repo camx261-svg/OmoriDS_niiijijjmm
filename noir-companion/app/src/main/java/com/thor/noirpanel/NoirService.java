@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
@@ -20,8 +21,11 @@ import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Presses NoirTV's own buttons on request. Only ever reads windows that belong to NoirTV. */
 public final class NoirService extends AccessibilityService {
@@ -42,6 +46,7 @@ public final class NoirService extends AccessibilityService {
     private boolean busy; // main thread only
     private boolean watching; // main thread only
     private final Detector detector = new Detector(); // worker thread only
+    private final StringBuilder trace = new StringBuilder(); // worker thread only
     private final Runnable look = this::look;
 
     /** What NoirTV is showing right now. */
@@ -50,6 +55,11 @@ public final class NoirService extends AccessibilityService {
         final Rect bounds = new Rect();
         int displayId = Display.DEFAULT_DISPLAY;
         boolean present;
+        int windows;
+        /** NoirTV has a menu in a window of its own, and that window is the one that gets "back". */
+        boolean menuWindow;
+
+        long area() { return (long) bounds.width() * bounds.height(); }
     }
 
     @Override protected void onServiceConnected() {
@@ -106,7 +116,7 @@ public final class NoirService extends AccessibilityService {
 
     private void look() {
         Screen s = read();
-        Showing seen = detector.observe(s.nodes, s.present, (long) s.bounds.width() * s.bounds.height());
+        Showing seen = detector.observe(s.nodes, s.present, s.area());
         main.post(() -> {
             if (instance != this) return;
             // NoirTV going away sends no event, hence the slow repeat.
@@ -138,17 +148,15 @@ public final class NoirService extends AccessibilityService {
         run(() -> player(name, nodes -> Finder.byLabel(nodes, label)), done);
     }
 
-    void back(Consumer<String> done) {
+    void back(Consumer<String> done) { run(this::goBack, done); }
+
+    void diagnose(Consumer<String> done) {
         run(() -> {
-            Screen s = read();
-            if (!s.present) return notOpen();
-            UiNode b = Finder.back(s.nodes);
-            if (b == null && revealControls(s)) b = waitFor(Finder::back, 1500);
-            return b == null ? "Aquí no hay botón Volver" : press(b, s.displayId, "Volver");
+            String report = describe();
+            trace.setLength(0);
+            return report;
         }, done);
     }
-
-    void diagnose(Consumer<String> done) { run(this::describe, done); }
 
     private interface Job { String run(); }
 
@@ -159,6 +167,7 @@ public final class NoirService extends AccessibilityService {
             String result;
             try {
                 result = job.run();
+                if (result.indexOf('\n') < 0) note(result); // the diagnosis itself is not a step
             } catch (RuntimeException e) {
                 result = "Error: " + e;
             }
@@ -176,7 +185,7 @@ public final class NoirService extends AccessibilityService {
     private String openSection(String label) {
         String problem = reachMenu();
         if (problem != null) return problem;
-        Screen s = read();
+        Screen s = fresh();
         UiNode n = Finder.nav(s.nodes, label);
         return n == null ? notFound(label) : press(n, s.displayId, label);
     }
@@ -184,80 +193,182 @@ public final class NoirService extends AccessibilityService {
     private String openHeader(String label, String name) {
         String problem = reachMenu();
         if (problem != null) return problem;
-        Screen s = read();
+        Screen s = fresh();
         UiNode n = Finder.byLabel(s.nodes, label);
         return n == null ? notFound(name) : press(n, s.displayId, name);
     }
 
     private String openSheetSection(String label) {
-        if (Finder.inSheet(read().nodes, label) == null) {
+        if (Finder.inSheet(fresh().nodes, label) == null) {
             String r = openSection(Finder.MORE);
             if (!r.startsWith("✓")) return r;
         }
         UiNode n = waitFor(nodes -> Finder.inSheet(nodes, label), 2500);
         if (n == null) return notFound(label);
         SystemClock.sleep(350); // let the sheet finish sliding in
-        Screen s = read();
+        Screen s = fresh();
         n = Finder.inSheet(s.nodes, label);
         return n == null ? notFound(label) : press(n, s.displayId, label);
     }
 
     private String player(String name, Function<List<UiNode>, UiNode> find) {
-        Screen s = read();
-        if (!s.present) return notOpen();
-        if (Finder.locked(s.nodes)) return "NoirTV tiene la pantalla bloqueada";
-        UiNode n = find.apply(s.nodes);
-        if (n == null) {
-            if (Finder.browsing(s.nodes)) return "Primero abre un vídeo o un canal";
-            if (!revealControls(s)) return notFound(name);
-            n = waitFor(find, 1500);
+        begin(name);
+        boolean inPlayer = detector.inPlayer();
+        int taps = 0, missing = 0;
+        for (int step = 0; step < 9; step++) {
+            Screen s = fresh();
+            if (!s.present) return notOpen();
+            Finder.Step next = Finder.next(s.nodes, s.menuWindow, inPlayer, s.area(), find);
+            note(next + " (" + s.nodes.size() + " elementos, " + s.windows + " ventanas)");
+            switch (next) {
+                case LOCKED:
+                    return locked();
+                case NO_VIDEO:
+                    return "Primero abre un vídeo o un canal";
+                case PRESS:
+                    return press(find.apply(s.nodes), s.displayId, name);
+                case MISSING:
+                    // The controls may still be sliding in.
+                    if (++missing > 2) return notFound(name);
+                    SystemClock.sleep(250);
+                    break;
+                case REVEAL:
+                    if (taps == 3) return "NoirTV no mostró sus controles";
+                    reveal(s, taps++);
+                    break;
+                case CLOSE_WINDOW:
+                case CLOSE_PANEL:
+                    closeMenu(s);
+                    break;
+                default:
+                    return notFound(name);
+            }
         }
-        return n == null ? notFound(name) : press(n, s.displayId, name);
+        return notFound(name);
+    }
+
+    private String goBack() {
+        begin("Volver");
+        boolean inPlayer = detector.inPlayer();
+        Screen s = fresh();
+        if (!s.present) return notOpen();
+        if (Finder.locked(s.nodes)) return locked();
+        if (s.menuWindow || (inPlayer && Finder.byLabel(s.nodes, Finder.CLOSE) != null)) {
+            closeMenu(s);
+            return "✓ Volver";
+        }
+        UiNode b = Finder.back(s.nodes);
+        if (b == null && (inPlayer || Finder.looksLikeHiddenPlayer(s.nodes, s.area()))) {
+            reveal(s, 0);
+            s = fresh();
+            b = Finder.back(s.nodes);
+            if (b == null && inPlayer && !Finder.browsing(s.nodes)) {
+                return systemBack() ? "✓ Volver" : "NoirTV no aceptó: Volver";
+            }
+        }
+        return b == null ? "Aquí no hay botón Volver" : press(b, s.displayId, "Volver");
     }
 
     /** Leaves the player or an info page until the section bar is on screen. Null when it is. */
     private String reachMenu() {
-        boolean triedHome = false;
-        for (int step = 0; step < 6; step++) {
-            Screen s = read();
+        begin("Ir al menú");
+        boolean inPlayer = detector.inPlayer();
+        Screen s = fresh();
+        if (!s.present) return notOpen();
+        if (Finder.browsing(s.nodes)) {
+            if (s.menuWindow) closeMenu(s); // the "Más" sheet, for instance
+            return null;
+        }
+        if (Finder.locked(s.nodes)) return locked();
+        // NoirTV's own link to its home page leaves the video in one go, whatever covers it.
+        if (inPlayer || Finder.playerControlsVisible(s.nodes)
+                || Finder.looksLikeHiddenPlayer(s.nodes, s.area())) {
+            if (goHome()) return null;
+        }
+        for (int step = 0; step < 5; step++) {
+            s = fresh();
             if (!s.present) return notOpen();
             if (Finder.browsing(s.nodes)) return null;
-            if (Finder.locked(s.nodes)) return "NoirTV tiene la pantalla bloqueada";
+            if (Finder.locked(s.nodes)) return locked();
             UiNode back = Finder.back(s.nodes);
-            if (back != null) {
+            note("volver=" + (back != null) + " (" + s.nodes.size() + " elementos, " + s.windows + " ventanas)");
+            if (s.menuWindow) {
+                closeMenu(s);
+            } else if (back != null) {
                 press(back, s.displayId, Finder.BACK);
-            } else if (!revealControls(s) && !triedHome) {
-                triedHome = true;
-                openNoir(this, true);
-            }
-            long until = SystemClock.uptimeMillis() + 900;
-            while (SystemClock.uptimeMillis() < until) {
-                SystemClock.sleep(150);
-                List<UiNode> nodes = read().nodes;
-                if (Finder.browsing(nodes)) return null;
-                if (back == null && Finder.back(nodes) != null) break;
+                if (waitUntil(n -> Finder.browsing(n.nodes), 900)) return null;
+            } else if (inPlayer && step < 2) {
+                reveal(s, step);
+            } else if (goHome()) {
+                return null;
             }
         }
-        return "No pude llegar al menú de NoirTV";
+        return Finder.browsing(fresh().nodes) ? null : "No pude llegar al menú de NoirTV";
     }
 
-    /** Taps the video once so NoirTV shows its controls. False when it does not look like a video. */
-    private boolean revealControls(Screen s) {
-        long area = (long) s.bounds.width() * s.bounds.height();
-        if (!Finder.looksLikeHiddenPlayer(s.nodes, area)) return false;
-        tap(s.bounds.centerX(), s.bounds.centerY(), s.displayId);
-        return true;
+    private boolean goHome() {
+        boolean sent = openNoir(this, true);
+        boolean arrived = sent && waitUntil(s -> Finder.browsing(s.nodes), 2500);
+        note("enlace a inicio: enviado=" + sent + " llegó=" + arrived);
+        return arrived;
     }
 
-    private UiNode waitFor(Function<List<UiNode>, UiNode> find, long millis) {
+    /** Closes the menu that is open over the video, the way its kind allows. */
+    private void closeMenu(Screen s) {
+        if (s.menuWindow) {
+            // Safe: "back" goes to the menu's own window, not to the video behind it.
+            systemBack();
+            waitUntil(n -> !n.menuWindow, 900);
+        } else {
+            UiNode close = Finder.byLabel(s.nodes, Finder.CLOSE);
+            if (close == null) return;
+            press(close, s.displayId, Finder.CLOSE);
+            waitUntil(n -> Finder.byLabel(n.nodes, Finder.CLOSE) == null, 900);
+        }
+    }
+
+    private boolean systemBack() {
+        boolean ok = performGlobalAction(GLOBAL_ACTION_BACK);
+        note("atrás del sistema=" + ok);
+        return ok;
+    }
+
+    /** Taps the video once so NoirTV shows its controls, and waits for them. */
+    private void reveal(Screen s, int attempt) {
+        int[] at = Finder.emptySpot(s.nodes, s.bounds.left, s.bounds.top,
+                s.bounds.right, s.bounds.bottom, attempt);
+        if (at == null) {
+            note("sin hueco libre donde tocar");
+            return;
+        }
+        boolean landed = tap(at[0], at[1], s.displayId);
+        // NoirTV waits a moment before reacting, in case a second tap follows.
+        boolean shown = waitUntil(n -> Finder.playerControlsVisible(n.nodes), 1200);
+        note("toque en " + at[0] + "," + at[1] + ": entregado=" + landed + " controles=" + shown);
+    }
+
+    private boolean waitUntil(Predicate<Screen> condition, long millis) {
         long until = SystemClock.uptimeMillis() + millis;
         do {
             SystemClock.sleep(100);
-            UiNode n = find.apply(read().nodes);
-            if (n != null) return n;
+            if (condition.test(fresh())) return true;
         } while (SystemClock.uptimeMillis() < until);
-        return null;
+        return false;
     }
+
+    private UiNode waitFor(Function<List<UiNode>, UiNode> find, long millis) {
+        UiNode[] found = new UiNode[1];
+        waitUntil(s -> (found[0] = find.apply(s.nodes)) != null, millis);
+        return found[0];
+    }
+
+    /** What the last request did, step by step; shown by the diagnosis. */
+    private void begin(String name) {
+        if (trace.length() > 3000) trace.setLength(0);
+        trace.append("— ").append(name).append(" [").append(detector.inPlayer() ? "vídeo" : "menús").append("]\n");
+    }
+
+    private void note(String line) { trace.append("  ").append(line).append('\n'); }
 
     private String press(UiNode n, int displayId, String name) {
         AccessibilityNodeInfo info = (AccessibilityNodeInfo) n.source;
@@ -266,18 +377,44 @@ public final class NoirService extends AccessibilityService {
         return ok ? "✓ " + name : "NoirTV no aceptó: " + name;
     }
 
+    /** Taps and waits for it to land. False when Android refused or interrupted it. */
     private boolean tap(int x, int y, int displayId) {
         Path p = new Path();
         p.moveTo(x, y);
-        return dispatchGesture(new GestureDescription.Builder()
+        CountDownLatch over = new CountDownLatch(1);
+        boolean[] landed = new boolean[1];
+        // The answer arrives on the main thread; this one is free to wait.
+        boolean sent = dispatchGesture(new GestureDescription.Builder()
                 .setDisplayId(displayId)
                 .addStroke(new GestureDescription.StrokeDescription(p, 0, 50))
-                .build(), null, null);
+                .build(), new GestureResultCallback() {
+                    @Override public void onCompleted(GestureDescription g) {
+                        landed[0] = true;
+                        over.countDown();
+                    }
+
+                    @Override public void onCancelled(GestureDescription g) { over.countDown(); }
+                }, null);
+        if (!sent) return false;
+        try {
+            return over.await(1, TimeUnit.SECONDS) && landed[0];
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /** Reads NoirTV itself rather than Android's copy, which can lag behind while things move. */
+    private Screen fresh() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) clearCache();
+        return read();
     }
 
     private Screen read() {
         Screen s = new Screen();
         SparseArray<List<AccessibilityWindowInfo>> all = getWindowsOnAllDisplays();
+        int topLayer = Integer.MIN_VALUE;
+        boolean topFocused = false;
         for (int i = 0; i < all.size(); i++) {
             for (AccessibilityWindowInfo w : all.valueAt(i)) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
@@ -285,14 +422,20 @@ public final class NoirService extends AccessibilityService {
                 if (root == null || !NOIR.contentEquals(String.valueOf(root.getPackageName()))) continue;
                 Rect r = new Rect();
                 w.getBoundsInScreen(r);
-                if (!s.present || (long) r.width() * r.height() > (long) s.bounds.width() * s.bounds.height()) {
+                if (!s.present || (long) r.width() * r.height() > s.area()) {
                     s.bounds.set(r);
                     s.displayId = all.keyAt(i);
                 }
                 s.present = true;
+                s.windows++;
+                if (w.getLayer() > topLayer) {
+                    topLayer = w.getLayer();
+                    topFocused = w.isFocused();
+                }
                 collect(root, null, s.nodes);
             }
         }
+        s.menuWindow = s.windows > 1 && topFocused;
         return s;
     }
 
@@ -310,16 +453,17 @@ public final class NoirService extends AccessibilityService {
     }
 
     private String describe() {
-        Screen s = read();
-        if (!s.present) return notOpen();
-        StringBuilder b = new StringBuilder("Pantalla ").append(s.displayId).append(' ')
+        String steps = trace.length() == 0 ? "" : "Últimos botones:\n" + trace + '\n';
+        Screen s = fresh();
+        if (!s.present) return steps + notOpen();
+        StringBuilder b = new StringBuilder(steps).append("Pantalla ").append(s.displayId).append(' ')
                 .append(s.bounds.toShortString())
-                .append("\npanel=").append(detector.observe(s.nodes, true,
-                        (long) s.bounds.width() * s.bounds.height()).mode)
+                .append("\npanel=").append(detector.observe(s.nodes, true, s.area()).mode)
                 .append(" título=").append(Finder.title(s.nodes))
                 .append("\nmenú=").append(Finder.browsing(s.nodes))
                 .append(" controles=").append(Finder.playerControlsVisible(s.nodes))
                 .append(" pausa=").append(Finder.playPause(s.nodes) != null)
+                .append(" ventanas=").append(s.windows).append(s.menuWindow ? " (menú)" : "")
                 .append(" elementos=").append(s.nodes.size()).append('\n');
         for (UiNode n : s.nodes) {
             if (!n.clickable && n.text.isEmpty() && n.desc.isEmpty()) continue;
@@ -333,6 +477,8 @@ public final class NoirService extends AccessibilityService {
     }
 
     private static String notOpen() { return "NoirTV no está abierta en pantalla"; }
+
+    private static String locked() { return "NoirTV tiene la pantalla bloqueada"; }
 
     private static String notFound(String name) { return "No encontré: " + name; }
 

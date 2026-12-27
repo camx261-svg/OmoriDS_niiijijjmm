@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 /** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9. */
 final class Finder {
@@ -12,6 +13,7 @@ final class Finder {
     static final String SHEET_TITLE = "Explorar secciones";
     static final String LIBRARY = "Mi Perfil (Historial y Marcadores)";
     static final String BACK = "Volver";
+    static final String CLOSE = "Cerrar";
     static final String LOCKED = "Pantalla bloqueada";
 
     /** Extra buttons of the player, in the order the panel shows them. */
@@ -107,6 +109,45 @@ final class Finder {
         int small = 0;
         for (UiNode n : nodes) if (n.clickable && n.visible() && n.area() < screenArea / 2) small++;
         return small <= 1;
+    }
+
+    /** What has to happen next for one of the player's buttons to be pressed. */
+    enum Step { CLOSE_WINDOW, CLOSE_PANEL, PRESS, MISSING, REVEAL, NO_VIDEO, LOCKED, UNKNOWN }
+
+    /**
+     * @param menuWindow a menu of NoirTV is open in a window of its own, on top of the video
+     * @param inPlayer   a video was playing the last time NoirTV could be read
+     */
+    static Step next(List<UiNode> nodes, boolean menuWindow, boolean inPlayer, long screenArea,
+            Function<List<UiNode>, UiNode> find) {
+        if (locked(nodes)) return Step.LOCKED;
+        boolean controls = playerControlsVisible(nodes);
+        boolean player = controls || inPlayer;
+        // An open menu covers the buttons, so it goes first even if they can be read behind it.
+        if (player && menuWindow) return Step.CLOSE_WINDOW;
+        if (player && byLabel(nodes, CLOSE) != null) return Step.CLOSE_PANEL;
+        if (browsing(nodes)) return Step.NO_VIDEO;
+        if (find.apply(nodes) != null) return Step.PRESS;
+        if (controls) return Step.MISSING;
+        if (infoPage(nodes)) return Step.NO_VIDEO;
+        return inPlayer || looksLikeHiddenPlayer(nodes, screenArea) ? Step.REVEAL : Step.UNKNOWN;
+    }
+
+    /** Where to tap the video, as {x, y}: a spot with no button under it. Null if there is none. */
+    static int[] emptySpot(List<UiNode> nodes, int left, int top, int right, int bottom, int attempt) {
+        long area = (long) (right - left) * (bottom - top);
+        int[] heights = {50, 35, 65};
+        for (int i = 0; i < heights.length; i++) {
+            int x = (left + right) / 2;
+            int y = top + (bottom - top) * heights[(i + attempt) % heights.length] / 100;
+            boolean free = true;
+            for (UiNode n : nodes) {
+                if (n.clickable && n.visible() && n.area() < area / 2
+                        && x >= n.left && x <= n.right && y >= n.top && y <= n.bottom) free = false;
+            }
+            if (free) return new int[] {x, y};
+        }
+        return null;
     }
 
     /** NoirTV's own back button; most screens call it "Volver", some "Atrás". */
