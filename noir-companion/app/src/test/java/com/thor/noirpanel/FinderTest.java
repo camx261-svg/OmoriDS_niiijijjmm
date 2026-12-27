@@ -151,6 +151,15 @@ public class FinderTest {
         assertFalse(Finder.infoPage(nodes));
     }
 
+    @Test public void timelineIsTheSliderThatCountsMilliseconds() {
+        UiNode volume = add(root, "", "", false, 100, 800, 1800, 840);
+        volume.max = 1;
+        assertNull(Finder.timeline(nodes));
+        UiNode bar = add(root, "", "", false, 100, 900, 1800, 940);
+        bar.max = 5_400_000;
+        assertSame(bar, Finder.timeline(nodes));
+    }
+
     @Test public void tapAvoidsButtonsAndChangesPlaceOnRetry() {
         add(root, "", "", true, 0, 0, 1920, 1080); // the video's own layer does not count
         assertEquals(540, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 0)[1]);

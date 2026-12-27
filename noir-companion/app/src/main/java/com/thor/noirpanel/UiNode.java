@@ -9,6 +9,8 @@ final class UiNode {
     final int left, top, right, bottom;
     /** The AccessibilityNodeInfo behind it (null in tests). */
     final Object source;
+    /** Of a slider: its value and the highest it can take. Zero for everything else. */
+    float value, max;
 
     UiNode(UiNode parent, CharSequence text, CharSequence desc, boolean clickable,
            int left, int top, int right, int bottom, Object source) {

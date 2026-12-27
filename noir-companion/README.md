@@ -6,6 +6,8 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
 - No modifica NoirTV ni contiene código suyo. Un servicio de accesibilidad busca sus botones
   por su etiqueta y los pulsa (`NoirService`, `Finder`).
 - Solo lee ventanas de `com.noir.tv` y no tiene permiso de Internet.
+- La barra de progreso usa la de NoirTV. NoirTV solo la muestra junto a sus controles; mientras
+  están ocultos, el panel calcula el minuto por el tiempo transcurrido.
 - Las etiquetas son las de NoirTV 1.9.9 a 2.1.0; si otra versión las cambia, se ajustan en `Finder`
   y `PanelActivity`. El botón «Diagnóstico» muestra lo que ve en pantalla.
 

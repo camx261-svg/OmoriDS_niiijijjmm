@@ -9,6 +9,7 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -40,12 +42,16 @@ public final class NoirService extends AccessibilityService {
     /** What NoirTV is showing. Main thread only. */
     Showing showing = Showing.BROWSING;
 
+    /** Where the film or episode is; null when unknown or live. Main thread only. */
+    Timeline timeline;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread thread;
     private Handler worker;
     private boolean busy; // main thread only
     private boolean watching; // main thread only
     private final Detector detector = new Detector(); // worker thread only
+    private Timeline time; // worker thread only
     private final StringBuilder trace = new StringBuilder(); // worker thread only
     private final Runnable look = this::look;
 
@@ -115,8 +121,15 @@ public final class NoirService extends AccessibilityService {
     }
 
     private void look() {
-        Screen s = read();
+        Screen s = detector.inPlayer() ? fresh() : read();
         Showing seen = detector.observe(s.nodes, s.present, s.area());
+        UiNode bar = Finder.timeline(s.nodes);
+        if (seen.mode != Showing.Mode.MOVIE && seen.mode != Showing.Mode.SERIES) {
+            time = null;
+        } else if (bar != null) {
+            time = Timeline.read(time, (long) bar.value, (long) bar.max, SystemClock.uptimeMillis());
+        }
+        publishTime();
         main.post(() -> {
             if (instance != this) return;
             // NoirTV going away sends no event, hence the slow repeat.
@@ -130,6 +143,11 @@ public final class NoirService extends AccessibilityService {
         });
     }
 
+    private void publishTime() {
+        Timeline t = time;
+        main.post(() -> timeline = t);
+    }
+
     // ---- Requests from the panel (main thread). The result is a line of text for the user.
 
     void section(String label, Consumer<String> done) { run(() -> openSection(label), done); }
@@ -141,7 +159,23 @@ public final class NoirService extends AccessibilityService {
     void sheetSection(String label, Consumer<String> done) { run(() -> openSheetSection(label), done); }
 
     void playPause(Consumer<String> done) {
-        run(() -> player("Pausa / Reproducir", Finder::playPause), done);
+        run(() -> {
+            String r = player("Pausa / Reproducir", Finder::playPause);
+            if (r.startsWith("✓") && time != null) {
+                time = time.toggled(SystemClock.uptimeMillis());
+                publishTime();
+            }
+            return r;
+        }, done);
+    }
+
+    /**
+     * @return false when another request is still being carried out
+     * @param duration of the video the user was looking at, in case NoirTV has moved on to another
+     */
+    boolean seek(long target, long duration, Consumer<String> done) {
+        return run(() -> player("Ir a " + Timeline.clock(target), Finder::timeline,
+                (s, bar) -> moveTo(bar, target, duration)), done);
     }
 
     void playerButton(String label, String name, Consumer<String> done) {
@@ -160,8 +194,8 @@ public final class NoirService extends AccessibilityService {
 
     private interface Job { String run(); }
 
-    private void run(Job job, Consumer<String> done) {
-        if (busy) return; // a press is still being carried out; repeating it would double it
+    private boolean run(Job job, Consumer<String> done) {
+        if (busy) return false; // a press is still being carried out; repeating it would double it
         busy = true;
         worker.post(() -> {
             String result;
@@ -178,6 +212,7 @@ public final class NoirService extends AccessibilityService {
                 lookIn(SETTLE_MS);
             });
         });
+        return true;
     }
 
     // ---- Jobs (worker thread)
@@ -212,6 +247,11 @@ public final class NoirService extends AccessibilityService {
     }
 
     private String player(String name, Function<List<UiNode>, UiNode> find) {
+        return player(name, find, (s, n) -> press(n, s.displayId, name));
+    }
+
+    private String player(String name, Function<List<UiNode>, UiNode> find,
+            BiFunction<Screen, UiNode, String> action) {
         begin(name);
         boolean inPlayer = detector.inPlayer();
         int taps = 0, missing = 0;
@@ -226,7 +266,7 @@ public final class NoirService extends AccessibilityService {
                 case NO_VIDEO:
                     return "Primero abre un vídeo o un canal";
                 case PRESS:
-                    return press(find.apply(s.nodes), s.displayId, name);
+                    return action.apply(s, find.apply(s.nodes));
                 case MISSING:
                     // The controls may still be sliding in.
                     if (++missing > 2) return notFound(name);
@@ -245,6 +285,28 @@ public final class NoirService extends AccessibilityService {
             }
         }
         return notFound(name);
+    }
+
+    /** Sets NoirTV's own progress bar, and checks that the video followed. */
+    private String moveTo(UiNode bar, long target, long duration) {
+        if (Math.abs(bar.max - duration) > 2000) return "El vídeo ha cambiado: prueba otra vez";
+        long to = Math.max(0, Math.min((long) bar.max, target));
+        Bundle args = new Bundle();
+        args.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, to);
+        boolean ok = ((AccessibilityNodeInfo) bar.source).performAction(
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId(), args);
+        note("barra de " + (long) bar.value + " a " + to + " de " + (long) bar.max + ": aceptado=" + ok);
+        if (!ok) return "NoirTV no aceptó el salto";
+        boolean there = waitUntil(s -> {
+            UiNode b = Finder.timeline(s.nodes);
+            return b != null && Math.abs(b.value - to) < 10_000;
+        }, 1500);
+        if (!there) return "NoirTV no confirmó el salto";
+        if (time != null) {
+            time = time.movedTo(to, SystemClock.uptimeMillis());
+            publishTime();
+        }
+        return "✓ " + Timeline.clock(to);
     }
 
     private String goBack() {
@@ -445,6 +507,11 @@ public final class NoirService extends AccessibilityService {
         info.getBoundsInScreen(r);
         UiNode n = new UiNode(parent, info.getText(), info.getContentDescription(),
                 info.isClickable(), r.left, r.top, r.right, r.bottom, info);
+        AccessibilityNodeInfo.RangeInfo range = info.getRangeInfo();
+        if (range != null) {
+            n.value = range.getCurrent();
+            n.max = range.getMax();
+        }
         out.add(n);
         for (int i = 0; i < info.getChildCount(); i++) {
             AccessibilityNodeInfo c = info.getChild(i);
@@ -466,10 +533,11 @@ public final class NoirService extends AccessibilityService {
                 .append(" ventanas=").append(s.windows).append(s.menuWindow ? " (menú)" : "")
                 .append(" elementos=").append(s.nodes.size()).append('\n');
         for (UiNode n : s.nodes) {
-            if (!n.clickable && n.text.isEmpty() && n.desc.isEmpty()) continue;
+            if (!n.clickable && n.text.isEmpty() && n.desc.isEmpty() && n.max == 0) continue;
             b.append(n.clickable ? "[●] " : "[ ] ");
             if (!n.text.isEmpty()) b.append('"').append(n.text).append("\" ");
             if (!n.desc.isEmpty()) b.append('<').append(n.desc).append("> ");
+            if (n.max != 0) b.append("barra ").append(n.value).append('/').append(n.max).append(' ');
             b.append(n.left).append(',').append(n.top).append(' ')
                     .append(n.right).append(',').append(n.bottom).append('\n');
         }

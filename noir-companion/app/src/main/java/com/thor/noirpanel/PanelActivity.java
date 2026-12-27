@@ -13,6 +13,9 @@ import android.graphics.drawable.RippleDrawable;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Display;
@@ -24,6 +27,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.function.Consumer;
@@ -40,6 +44,14 @@ public final class PanelActivity extends Activity {
     private boolean started;
     private boolean covered; // a page the user opened is on top: do not replace it by surprise
     private FrameLayout root;
+
+    private static final long TICK_MS = 500;
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private SeekBar bar; // null when the page has none
+    private TextView elapsed, remaining;
+    private boolean dragging, seeking; // the bar shows what the user chose, not the video
+    private long chosen;
+    private boolean stale; // the page should change, but not under the user's finger
 
     private interface Request { void send(NoirService s, Consumer<String> done); }
 
@@ -65,10 +77,12 @@ public final class PanelActivity extends Activity {
         super.onStart();
         started = true;
         if (NoirService.instance != null) NoirService.instance.watch(true);
+        tick();
     }
 
     @Override protected void onStop() {
         started = false;
+        ticker.removeCallbacksAndMessages(null);
         if (NoirService.instance != null) NoirService.instance.watch(false);
         super.onStop();
     }
@@ -87,7 +101,8 @@ public final class PanelActivity extends Activity {
     static void showingChanged() {
         if (current == null || NoirService.instance == null) return;
         if (NoirService.instance.showing.mode == Showing.Mode.BROWSING) current.menu = false;
-        if (!current.covered) current.show();
+        if (current.dragging) current.stale = true;
+        else if (!current.covered) current.show();
     }
 
     private boolean onBottomScreen() {
@@ -96,12 +111,16 @@ public final class PanelActivity extends Activity {
 
     private void show() {
         NoirService s = NoirService.instance;
+        bar = null;
         open(s == null ? setup() : panel(s.showing));
         covered = false;
+        showTime();
     }
 
     private void open(View page) {
         covered = true;
+        dragging = false;
+        stale = false;
         root.removeAllViews();
         root.addView(page);
     }
@@ -127,6 +146,9 @@ public final class PanelActivity extends Activity {
             page.addView(showing.mode == Showing.Mode.LIVE
                     ? row(player("Ant", "◀ Canal", 20), play, player("Sig", "Canal ▶", 20))
                     : row(player("-10s", "-10s", 24), play, player("+10s", "+10s", 24)), weight(2));
+            if (showing.mode == Showing.Mode.MOVIE || showing.mode == Showing.Mode.SERIES) {
+                page.addView(progress(), weight(0.9f));
+            }
             if (!showing.options.isEmpty()) {
                 View[] options = new View[showing.options.size()];
                 for (int i = 0; i < options.length; i++) {
@@ -146,6 +168,84 @@ public final class PanelActivity extends Activity {
                             show();
                         })), weight(0.8f));
         return page;
+    }
+
+    /** The video's own progress bar: drag it, or touch any point, and the video goes there. */
+    private View progress() {
+        LinearLayout l = new LinearLayout(this);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        elapsed = label("--:--", 18, Color.WHITE);
+        remaining = label("--:--", 18, GREY);
+        for (TextView t : new TextView[]{elapsed, remaining}) {
+            t.setSingleLine();
+            t.setGravity(Gravity.CENTER);
+            t.setMinWidth(dp(84));
+        }
+        bar = new SeekBar(this);
+        bar.setEnabled(false);
+        bar.setProgressTintList(ColorStateList.valueOf(RED));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(GREY));
+        bar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+        bar.setMinimumHeight(dp(48));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar b, int seconds, boolean fromUser) {
+                if (!fromUser) return;
+                showClocks(seconds * 1000L, b.getMax() * 1000L);
+                say("Soltar en " + Timeline.clock(seconds * 1000L));
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar b) { dragging = true; }
+
+            @Override public void onStopTrackingTouch(SeekBar b) {
+                dragging = false;
+                seek(b.getProgress() * 1000L);
+                if (stale) show();
+            }
+        });
+        l.addView(elapsed);
+        l.addView(bar, new LinearLayout.LayoutParams(0, -1, 1));
+        l.addView(remaining);
+        return l;
+    }
+
+    private void seek(long target) {
+        NoirService s = NoirService.instance;
+        if (s == null || s.timeline == null) return;
+        seeking = true;
+        chosen = target;
+        say("Saltando a " + Timeline.clock(target) + "…");
+        boolean accepted = s.seek(target, s.timeline.duration, text -> {
+            seeking = false;
+            if (current != this) return;
+            say(text);
+            showTime();
+        });
+        if (!accepted) {
+            seeking = false;
+            say("Espera un momento y repite el salto");
+        }
+    }
+
+    private void tick() {
+        ticker.removeCallbacksAndMessages(null);
+        showTime();
+        ticker.postDelayed(this::tick, TICK_MS);
+    }
+
+    private void showTime() {
+        if (bar == null || dragging) return;
+        Timeline t = NoirService.instance == null ? null : NoirService.instance.timeline;
+        bar.setEnabled(t != null);
+        if (t == null) return;
+        long now = seeking ? chosen : t.positionAt(SystemClock.uptimeMillis());
+        bar.setMax((int) (t.duration / 1000));
+        bar.setProgress((int) (now / 1000));
+        showClocks(now, t.duration);
+    }
+
+    private void showClocks(long position, long duration) {
+        elapsed.setText(Timeline.clock(position));
+        remaining.setText("-" + Timeline.clock(duration - position));
     }
 
     private View header(Showing showing) {

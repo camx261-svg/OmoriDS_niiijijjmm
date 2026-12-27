@@ -90,6 +90,16 @@ final class Finder {
         return best;
     }
 
+    /** The player's progress bar. It counts milliseconds, which tells it from any other slider. */
+    static UiNode timeline(List<UiNode> nodes) {
+        UiNode best = null;
+        for (UiNode n : nodes) {
+            if (!n.visible() || n.max < 10_000) continue;
+            if (best == null || n.right - n.left > best.right - best.left) best = n;
+        }
+        return best;
+    }
+
     static boolean playerControlsVisible(List<UiNode> nodes) {
         return byLabel(nodes, "-10s") != null || byLabel(nodes, "Ant") != null
                 || byLabel(nodes, "Bloquear pantalla") != null;
