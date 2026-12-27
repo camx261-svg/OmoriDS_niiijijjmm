@@ -22,12 +22,13 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
@@ -68,8 +69,15 @@ public final class NoirService extends AccessibilityService {
     private final Backdrop<Art> backdrop = new Backdrop<>(); // worker thread only
     /** What the section the user is in has to offer; null when there is none. Main thread only. */
     Shelf shelf;
-    /** The cards' pictures, by key. Kept in memory only. */
-    final Map<String, Bitmap> pictures = new ConcurrentHashMap<>();
+    Pictures pictures;
+    /** What was loaded of NoirTV's sections. Main thread only, like the next one. */
+    Catalog catalog = Catalog.EMPTY;
+    /** How far the loading has got; null when there is none. */
+    Scan scan;
+    private volatile boolean stopScan;
+    private Section at; // the section NoirTV was last taken to; worker thread only
+    private final Legs legs = new Legs();
+    private final Scout scout = new Scout(legs);
 
     private boolean searching; // main thread only
     private Section following; // worker thread only, like the rest of these
@@ -106,6 +114,15 @@ public final class NoirService extends AccessibilityService {
         worker = new Handler(thread.getLooper(), m -> {
             look();
             return true;
+        });
+        pictures = new Pictures(new File(getFilesDir(), "caratulas"));
+        worker.post(() -> {
+            Catalog saved = Catalog.load(catalogFile());
+            main.post(() -> {
+                if (instance != this) return;
+                catalog = saved;
+                PanelActivity.showingChanged();
+            });
         });
         instance = this;
         PanelActivity.serviceChanged();
@@ -268,7 +285,6 @@ public final class NoirService extends AccessibilityService {
 
     private void forgetCards() {
         stock.clear();
-        pictures.clear();
         shares.clear();
         shots.clear();
     }
@@ -280,14 +296,21 @@ public final class NoirService extends AccessibilityService {
         if (start != null) {
             String says = "";
             for (UiNode n : s.nodes) if (says.isEmpty() && n.target() == start) says = n.text;
-            publishShelf(new Shelf(following, stock.cards(), new ArrayList<>(), "", false, false, says, opened, changes));
+            // The user may have opened another one by hand.
+            boolean same = false;
+            for (UiNode n : s.nodes) same |= opened != null && n.text.equalsIgnoreCase(opened.title);
+            publishShelf(new Shelf(following, stock.cards(), new ArrayList<>(), "", false, false, says,
+                    same ? opened : null, changes));
+            return;
+        }
+        if (following != Section.SEARCH) { // its cards come from the catalogue
+            publishShelf(new Shelf(following, new ArrayList<>(), new ArrayList<>(), "", false, false, "", null, changes));
             return;
         }
         List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
         stock.look(cards(spots), SystemClock.uptimeMillis() - followedAt < 2500);
-        if (!spots.isEmpty()) opened = null;
         publishShelf(shelfFrom(s));
-        photograph(s, spots, false);
+        photograph(s, spots, false, false);
         publishShelf(shelfFrom(s));
     }
 
@@ -327,7 +350,7 @@ public final class NoirService extends AccessibilityService {
      *
      * @param wait whether to wait until Android allows another one; it limits them to about one a second
      */
-    private void photograph(Screen s, List<Finder.Spot> spots, boolean wait) {
+    private void photograph(Screen s, List<Finder.Spot> spots, boolean wait, boolean keep) {
         List<Finder.Spot> wanted = new ArrayList<>();
         for (Finder.Spot p : spots) {
             String key = p.card.key();
@@ -357,7 +380,7 @@ public final class NoirService extends AccessibilityService {
             if (now == null || now.picture.top != p.picture.top || now.picture.left != p.picture.left) continue;
             Bitmap b = Art.cut(screen, new Rect(p.picture.left, p.top, p.picture.right, p.bottom));
             if (b == null || shares.getOrDefault(key, 0f) > p.share + 0.05f) continue;
-            pictures.put(key, b);
+            pictures.put(key, b, keep);
             shares.put(key, p.share);
             changes++;
         }
@@ -395,7 +418,7 @@ public final class NoirService extends AccessibilityService {
             Screen s = fresh();
             List<Finder.Spot> spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
             if (following == null || spots.isEmpty()) return "";
-            photograph(s, spots, true); // the last chance to see these
+            photograph(s, spots, true, false); // the last chance to see these
             if (!scroll(spots.get(0).node.page(), true, NoirService::cardsInView)) {
                 stock.bottom = true;
             } else {
@@ -404,7 +427,7 @@ public final class NoirService extends AccessibilityService {
                 spots = Finder.cards(s.nodes, s.bounds.width(), s.bounds.height());
                 stock.below(cards(spots));
                 publishShelf(shelfFrom(s));
-                photograph(s, spots, true);
+                photograph(s, spots, true, false);
             }
             publishShelf(shelfFrom(s));
             return "";
@@ -498,17 +521,197 @@ public final class NoirService extends AccessibilityService {
         }, done);
     }
 
+    // ---- Loading the sections
+
+    private File catalogFile() { return new File(getFilesDir(), "catalogo.json"); }
+
+    /** Goes through these sections of NoirTV and keeps what they offer. Takes a few minutes. */
+    boolean load(List<Section> which, Consumer<String> done) {
+        if (busy) return false;
+        stopScan = false;
+        scan = new Scan(which, 0, 0);
+        PanelActivity.showingChanged();
+        return run(() -> {
+            begin("Cargar secciones");
+            List<String> failed = new ArrayList<>();
+            int total = 0;
+            for (int i = 0; i < which.size() && !stopScan; i++) {
+                Section section = which.get(i);
+                legs.start(which, i);
+                forgetCards();
+                long from = SystemClock.uptimeMillis();
+                List<Row> rows = new ArrayList<>();
+                try {
+                    rows = scout.scan(section);
+                } catch (RuntimeException e) {
+                    note(section + ": " + e);
+                }
+                int cards = 0;
+                for (Row r : rows) cards += r.cards.size();
+                note(section + ": " + rows.size() + " filas, " + cards + " títulos, "
+                        + (SystemClock.uptimeMillis() - from) / 1000 + " s");
+                total += cards;
+                if (rows.isEmpty()) {
+                    if (!stopScan) failed.add(section.label);
+                    continue;
+                }
+                keep(section, rows);
+            }
+            forgetCards();
+            if (which.size() > 1) enter(Section.HOME);
+            String r = stopScan ? "Carga detenida: " + total + " títulos guardados" : "✓ " + total + " títulos cargados";
+            return failed.isEmpty() ? r : "No pude leer: " + String.join(", ", failed);
+        }, text -> {
+            scan = null;
+            PanelActivity.showingChanged();
+            done.accept(text);
+        });
+    }
+
+    void stopLoading() { stopScan = true; }
+
+    /** Adds a section to the catalogue; half of one never replaces a whole one. */
+    private void keep(Section section, List<Row> rows) {
+        boolean half = stopScan;
+        CountDownLatch over = new CountDownLatch(1);
+        Catalog[] all = new Catalog[1];
+        main.post(() -> {
+            if (!half || catalog.of(section).isEmpty()) catalog = catalog.with(section, rows);
+            all[0] = catalog;
+            over.countDown();
+        });
+        try {
+            if (!over.await(2, TimeUnit.SECONDS)) return;
+            all[0].save(catalogFile());
+            pictures.keepOnly(all[0].keys());
+        } catch (IOException e) {
+            note("guardar: " + e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Opens something of the catalogue in NoirTV, wherever that is now. */
+    boolean openFrom(Section section, List<Row> rows, Row row, Shelf.Card card, Consumer<String> done) {
+        return run(() -> {
+            begin(card.title);
+            stopScan = false;
+            legs.start(null, 0);
+            Screen s = fresh();
+            if (!s.present) return notOpen();
+            boolean here = at == section && Finder.browsing(s.nodes) && !s.menuWindow;
+            UiNode n = scout.reach(section, rows, row, card, here);
+            if (n == null) return "No encontré «" + card.title + "». Prueba a recargar la sección";
+            opened = card;
+            return press(n, fresh().displayId, card.title);
+        }, done);
+    }
+
+    /** What {@link Scout} moves NoirTV with. */
+    private final class Legs implements Scout.Noir {
+        private static final long LONGEST = 150_000;
+        private List<Section> which; // null while looking for a single card
+        private int index;
+        private long until;
+
+        void start(List<Section> which, int index) {
+            this.which = which;
+            this.index = index;
+            until = SystemClock.uptimeMillis() + LONGEST;
+            found(0);
+        }
+
+        private Scout.Page page(Screen s) { return new Scout.Page(s.nodes, s.bounds.width(), s.bounds.height()); }
+
+        @Override public Scout.Page look() { return page(fresh()); }
+
+        @Override public boolean enter(Section section) {
+            String r = NoirService.this.enter(section);
+            note(r);
+            // Until then the page is still the one before.
+            SystemClock.sleep(900);
+            return r.startsWith("✓");
+        }
+
+        @Override public boolean press(UiNode node) {
+            return NoirService.this.press(node, fresh().displayId, "").startsWith("✓");
+        }
+
+        @Override public void drag(int x, int y, int toX, int toY) {
+            Path p = new Path();
+            p.moveTo(x, y);
+            p.lineTo(toX, toY);
+            // Trembling on the spot at the end takes away the speed, and so the page does not run on.
+            boolean sideways = y == toY;
+            for (int i = 1; i <= 12; i++) {
+                int by = i % 2 == 0 ? 0 : 8;
+                p.lineTo(sideways ? toX : toX + by, sideways ? toY + by : toY);
+            }
+            gesture(p, 450, fresh().displayId);
+            still();
+        }
+
+        @Override public void turn(UiNode list, boolean forward) {
+            if (list == null || !(list.source instanceof AccessibilityNodeInfo)) return;
+            ((AccessibilityNodeInfo) list.source).performAction(forward
+                    ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+            SystemClock.sleep(120);
+            still();
+        }
+
+        private void still() {
+            String[] last = {""};
+            waitUntil(s -> {
+                String now = page(s).state();
+                boolean same = now.equals(last[0]);
+                last[0] = now;
+                return same;
+            }, 1200);
+        }
+
+        @Override public void photograph(List<Finder.Spot> spots) {
+            for (int i = 0; i < 2; i++) { // the second time only for those that had not loaded
+                List<Finder.Spot> left = new ArrayList<>();
+                for (Finder.Spot p : spots) if (!shares.containsKey(p.card.key())) left.add(p);
+                if (left.isEmpty() || stopped()) return;
+                NoirService.this.photograph(fresh(), left, true, true);
+            }
+        }
+
+        @Override public void sleep(long millis) { SystemClock.sleep(millis); }
+
+        @Override public boolean stopped() { return stopScan || SystemClock.uptimeMillis() > until; }
+
+        @Override public void found(int cards) {
+            if (which == null) return;
+            Scan next = new Scan(which, index, cards);
+            main.post(() -> {
+                if (instance != NoirService.this || scan == null) return;
+                scan = next;
+                PanelActivity.showingChanged();
+            });
+        }
+    }
+
+    private String enter(Section section) {
+        at = null;
+        String r;
+        switch (section) {
+            case LIBRARY: r = openHeader(Finder.LIBRARY, section.label); break;
+            case SEARCH: r = openHeader(section.label, section.label); break;
+            case SPORTS: case ANIME: case KIDS: r = openSheetSection(section.label); break;
+            default: r = openSection(section.label);
+        }
+        if (r.startsWith("✓")) at = section;
+        return r;
+    }
+
     // ---- Requests from the panel (main thread). The result is a line of text for the user.
 
     /** @return false when another request is still being carried out */
     boolean open(Section section, Consumer<String> done) {
         return run(() -> {
-            switch (section) {
-                case LIBRARY: return openHeader(Finder.LIBRARY, section.label);
-                case SEARCH: return openHeader(section.label, section.label);
-                case SPORTS: case ANIME: case KIDS: return openSheetSection(section.label);
-                default: return openSection(section.label);
-            }
+            return enter(section);
         }, done);
     }
 
@@ -924,12 +1127,16 @@ public final class NoirService extends AccessibilityService {
     private boolean tap(int x, int y, int displayId) {
         Path p = new Path();
         p.moveTo(x, y);
+        return gesture(p, 50, displayId);
+    }
+
+    private boolean gesture(Path p, long millis, int displayId) {
         CountDownLatch over = new CountDownLatch(1);
         boolean[] landed = new boolean[1];
         // The answer arrives on the main thread; this one is free to wait.
         boolean sent = dispatchGesture(new GestureDescription.Builder()
                 .setDisplayId(displayId)
-                .addStroke(new GestureDescription.StrokeDescription(p, 0, 50))
+                .addStroke(new GestureDescription.StrokeDescription(p, 0, millis))
                 .build(), new GestureResultCallback() {
                     @Override public void onCompleted(GestureDescription g) {
                         landed[0] = true;
@@ -940,7 +1147,7 @@ public final class NoirService extends AccessibilityService {
                 }, null);
         if (!sent) return false;
         try {
-            return over.await(1, TimeUnit.SECONDS) && landed[0];
+            return over.await(1000 + millis, TimeUnit.MILLISECONDS) && landed[0];
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;
@@ -1026,7 +1233,8 @@ public final class NoirService extends AccessibilityService {
                 .append("\nlista=").append(s.menu == null ? "no" : s.menu.kind + " " + s.menu.items.size() + " " + s.menu.tabs + " " + s.menu.tab)
                 .append("\nestante=").append(following).append(" a la vista=")
                 .append(Finder.cards(s.nodes, s.bounds.width(), s.bounds.height()).size())
-                .append(" total=").append(stock.cards().size()).append(" fotos=").append(pictures.size())
+                .append(" total=").append(stock.cards().size()).append(" fotos=").append(shares.size())
+                .append(" filas=").append(Finder.headers(s.nodes).size())
                 .append(" categorías=").append(Finder.categories(s.nodes, s.bounds.height()).size())
                 .append(" campo=").append(Finder.field(s.nodes) != null)
                 .append("\nficha=").append(Finder.startButton(s.nodes) != null)

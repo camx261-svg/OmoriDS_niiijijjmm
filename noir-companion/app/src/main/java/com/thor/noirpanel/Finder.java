@@ -290,7 +290,7 @@ final class Finder {
     /** A card on NoirTV's screen. */
     static final class Spot {
         final UiNode node, picture;
-        final Shelf.Card card;
+        Shelf.Card card;
         /** The part of the picture in view, and how much of it that is. */
         int top, bottom;
         float share = 1;
@@ -304,18 +304,22 @@ final class Finder {
         }
     }
 
+    /** The upper edge of the bar along the bottom, which lies over the page; the screen's end without one. */
+    static int barTop(List<UiNode> nodes, int height) {
+        UiNode home = nav(nodes, NAV[0]);
+        int top = home == null ? height : home.target().top;
+        return top > height * 3 / 4 ? Math.min(top, height) : height;
+    }
+
     /** Films, series and channels in view. NoirTV gives each picture the title as its description. */
     static List<Spot> cards(List<UiNode> nodes, int width, int height) {
         Map<UiNode, List<UiNode>> inside = new LinkedHashMap<>();
-        int barTop = Integer.MAX_VALUE;
+        int barTop = barTop(nodes, height);
         for (UiNode n : nodes) {
             if (!n.visible()) continue;
             UiNode t = n.target();
             if (t.clickable) inside.computeIfAbsent(t, k -> new ArrayList<>()).add(n);
         }
-        UiNode home = nav(nodes, NAV[0]);
-        // Only a bar along the bottom edge lies over the cards.
-        if (home != null && home.top > height * 3 / 4) barTop = home.top;
         List<Spot> out = new ArrayList<>();
         Set<String> keys = new HashSet<>();
         for (Map.Entry<UiNode, List<UiNode>> e : inside.entrySet()) {
@@ -324,16 +328,56 @@ final class Finder {
             Spot s = card(box, e.getValue(), width, height);
             if (s != null && s.top < barTop && keys.add(s.card.key())) out.add(s);
         }
-        for (Spot s : out) {
-            int full = 0, wide = s.picture.right - s.picture.left;
-            for (Spot o : out) {
-                if (Math.abs(o.picture.right - o.picture.left - wide) <= wide / 25) {
-                    full = Math.max(full, o.picture.bottom - o.picture.top);
-                }
-            }
-            s.bottom = Math.min(s.bottom, barTop);
-            s.share = full == 0 ? 0 : (float) (s.bottom - s.top) / full;
+        for (Spot s : out) s.bottom = Math.min(s.bottom, barTop);
+        for (Spot s : out) measure(s, out);
+        return out;
+    }
+
+    /** Works out how much of the picture is in view, from the cards that stand with it. */
+    private static void measure(Spot s, List<Spot> all) {
+        int wide = 0, high = 0;
+        for (Spot o : all) if (o.node.scroller() == s.node.scroller()) wide = Math.max(wide, o.picture.right - o.picture.left);
+        for (Spot o : all) {
+            int w = o.picture.right - o.picture.left;
+            if (o == s || Math.abs(w - wide) <= wide / 25) high = Math.max(high, o.picture.bottom - o.picture.top);
         }
+        if (wide == 0 || high == 0) {
+            s.share = 0;
+            return;
+        }
+        s.share = (float) (s.bottom - s.top) / high * (s.picture.right - s.picture.left) / wide;
+        boolean tall = high * 100 > wide * 115;
+        if (tall != s.card.tall) s.card = new Shelf.Card(s.card.title, s.card.detail, s.card.number, tall);
+    }
+
+    // ---- The rows of a section, each with its name and "Ver todo" above
+
+    private static final String SEE_ALL = "Ver todo";
+
+    /** The names of the rows in view, from the top down. */
+    static List<UiNode> headers(List<UiNode> nodes) {
+        List<UiNode> out = new ArrayList<>();
+        for (UiNode all : nodes) {
+            if (!all.visible() || !all.text.equals(SEE_ALL)) continue;
+            UiNode name = null;
+            for (UiNode n : nodes) {
+                if (!n.visible() || n.text.isEmpty() || n.text.equals(SEE_ALL) || n.left >= all.left) continue;
+                if (Math.abs(n.cy() - all.cy()) > (all.bottom - all.top) || n.target().clickable) continue;
+                if (name == null || n.left < name.left) name = n;
+            }
+            if (name != null) out.add(name);
+        }
+        out.sort((a, b) -> a.top - b.top);
+        return out;
+    }
+
+    /** The cards of the row with that name above, from left to right. */
+    static List<Spot> rail(List<Spot> spots, List<UiNode> headers, UiNode header) {
+        int next = Integer.MAX_VALUE;
+        for (UiNode h : headers) if (h.top > header.bottom) next = Math.min(next, h.top);
+        List<Spot> out = new ArrayList<>();
+        for (Spot s : spots) if (s.node.cy() > header.bottom && s.node.top < next) out.add(s);
+        out.sort((a, b) -> a.node.left - b.node.left);
         return out;
     }
 
