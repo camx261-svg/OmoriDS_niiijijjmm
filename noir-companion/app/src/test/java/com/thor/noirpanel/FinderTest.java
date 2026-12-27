@@ -140,6 +140,17 @@ public class FinderTest {
         assertEquals(Finder.Step.LOCKED, next(false, true, "Audio"));
     }
 
+    @Test public void infoPageIsRecognisedInEitherCapitalisation() {
+        UiNode old = add(root, "FICHA TÉCNICA", "", false, 100, 600, 400, 640);
+        assertTrue(Finder.infoPage(nodes));
+        nodes.remove(old);
+        assertFalse(Finder.infoPage(nodes));
+        add(root, "Temporadas y episodios", "", false, 100, 600, 400, 640);
+        assertTrue(Finder.infoPage(nodes));
+        iconButton("-10s", 700, 500, 800, 600);
+        assertFalse(Finder.infoPage(nodes));
+    }
+
     @Test public void tapAvoidsButtonsAndChangesPlaceOnRetry() {
         add(root, "", "", true, 0, 0, 1920, 1080); // the video's own layer does not count
         assertEquals(540, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 0)[1]);

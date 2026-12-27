@@ -10,8 +10,8 @@ android {
         applicationId = "com.thor.noirpanel"
         minSdk = 30 // windows and gestures on a chosen display
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3-prueba"
+        versionCode = 4
+        versionName = "0.4-prueba"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

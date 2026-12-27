@@ -6,7 +6,7 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
 - No modifica NoirTV ni contiene código suyo. Un servicio de accesibilidad busca sus botones
   por su etiqueta y los pulsa (`NoirService`, `Finder`).
 - Solo lee ventanas de `com.noir.tv` y no tiene permiso de Internet.
-- Las etiquetas son las de NoirTV 1.9.9; si otra versión las cambia, se ajustan en `Finder`
+- Las etiquetas son las de NoirTV 1.9.9 a 2.1.0; si otra versión las cambia, se ajustan en `Finder`
   y `PanelActivity`. El botón «Diagnóstico» muestra lo que ve en pantalla.
 
 Compilar: `./gradlew testDebugUnitTest assembleDebug` (Android SDK 35, JDK 17 o posterior).

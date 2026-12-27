@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-/** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9. */
+/** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9 to 2.1.0. */
 final class Finder {
     static final String[] NAV = {"Inicio", "En Vivo", "Películas", "Series", "Más"};
     static final String MORE = "Más";
@@ -18,9 +18,9 @@ final class Finder {
 
     /** Extra buttons of the player, in the order the panel shows them. */
     private static final String[] OPTIONS = {"Canales", "Episodios", "Audio", "Subtítulos", "Calidad"};
-    /** Headings of a film's or series' own page. */
+    /** Headings of a film's or series' own page; up to 1.9.9 they were all in capitals. */
     private static final String[] INFO = {
-            "SINOPSIS", "TEMPORADAS Y EPISODIOS", "TÍTULOS RELACIONADOS", "FICHA TÉCNICA"};
+            "Sinopsis", "Temporadas y episodios", "Títulos relacionados", "Ficha técnica"};
 
     private Finder() {}
 
@@ -160,7 +160,10 @@ final class Finder {
     static boolean infoPage(List<UiNode> nodes) {
         if (playerControlsVisible(nodes)) return false;
         if (back(nodes) != null) return true;
-        for (String s : INFO) if (byLabel(nodes, s) != null) return true;
+        for (UiNode n : nodes) {
+            if (!n.visible()) continue;
+            for (String s : INFO) if (n.text.equalsIgnoreCase(s)) return true;
+        }
         return false;
     }
 
