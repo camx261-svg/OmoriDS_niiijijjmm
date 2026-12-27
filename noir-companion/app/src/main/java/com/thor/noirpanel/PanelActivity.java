@@ -14,6 +14,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.View;
@@ -34,6 +35,10 @@ public final class PanelActivity extends Activity {
     private static PanelActivity current;
 
     private TextView status;
+    private String message = "Listo";
+    private boolean menu; // sections shown over the controls of what is playing
+    private boolean started;
+    private boolean covered; // a page the user opened is on top: do not replace it by surprise
     private FrameLayout root;
 
     private interface Request { void send(NoirService s, Consumer<String> done); }
@@ -56,9 +61,16 @@ public final class PanelActivity extends Activity {
         show();
     }
 
-    @Override protected void onResume() {
-        super.onResume();
-        show();
+    @Override protected void onStart() {
+        super.onStart();
+        started = true;
+        if (NoirService.instance != null) NoirService.instance.watch(true);
+    }
+
+    @Override protected void onStop() {
+        started = false;
+        if (NoirService.instance != null) NoirService.instance.watch(false);
+        super.onStop();
     }
 
     @Override protected void onDestroy() {
@@ -67,7 +79,15 @@ public final class PanelActivity extends Activity {
     }
 
     static void serviceChanged() {
-        if (current != null) current.show();
+        if (current == null) return;
+        if (NoirService.instance != null) NoirService.instance.watch(current.started);
+        current.show();
+    }
+
+    static void showingChanged() {
+        if (current == null || NoirService.instance == null) return;
+        if (NoirService.instance.showing.mode == Showing.Mode.BROWSING) current.menu = false;
+        if (!current.covered) current.show();
     }
 
     private boolean onBottomScreen() {
@@ -75,39 +95,95 @@ public final class PanelActivity extends Activity {
     }
 
     private void show() {
-        root.removeAllViews();
-        root.addView(NoirService.instance == null ? setup() : panel());
+        NoirService s = NoirService.instance;
+        open(s == null ? setup() : panel(s.showing));
+        covered = false;
     }
 
-    private View panel() {
-        LinearLayout page = column();
-        status = label("Listo", 14, GREY);
-        status.setGravity(Gravity.CENTER);
-        status.setSingleLine();
+    private void open(View page) {
+        covered = true;
+        root.removeAllViews();
+        root.addView(page);
+    }
 
+    private void say(String text) {
+        message = text;
+        if (status != null) status.setText(text);
+    }
+
+    /** Sections while browsing; only the controls that make sense while something plays. */
+    private View panel(Showing showing) {
+        boolean browsing = showing.mode == Showing.Mode.BROWSING;
+        LinearLayout page = column();
+        page.addView(header(showing), new LinearLayout.LayoutParams(-1, dp(52)));
+        if (browsing || menu) {
+            page.addView(row(section("Inicio"), section("En Vivo"), section("Películas")), weight(1));
+            page.addView(row(section("Series"), sheet("Deportes"), sheet("Anime")), weight(1));
+            page.addView(row(sheet("Infantil"),
+                    button("Biblioteca", CARD, 17, ask(NoirService::library)),
+                    button("Buscar", CARD, 17, ask(NoirService::search))), weight(1));
+        } else {
+            Button play = button("⏯", RED, 40, ask(NoirService::playPause));
+            page.addView(showing.mode == Showing.Mode.LIVE
+                    ? row(player("Ant", "◀ Canal", 20), play, player("Sig", "Canal ▶", 20))
+                    : row(player("-10s", "-10s", 24), play, player("+10s", "+10s", 24)), weight(2));
+            if (!showing.options.isEmpty()) {
+                View[] options = new View[showing.options.size()];
+                for (int i = 0; i < options.length; i++) {
+                    options[i] = player(showing.options.get(i), showing.options.get(i), 16);
+                }
+                page.addView(row(options), weight(1));
+            }
+        }
         page.addView(row(
-                section("Inicio"), section("En Vivo"), section("Películas"), section("Series")), weight(1));
-        page.addView(row(
-                sheet("Deportes"), sheet("Anime"), sheet("Infantil"),
-                button("Biblioteca", CARD, 15, ask(NoirService::library)),
-                button("Buscar", CARD, 15, ask(NoirService::search))), weight(0.8f));
-        page.addView(status, new LinearLayout.LayoutParams(-1, dp(28)));
-        page.addView(row(
-                player("-10s", "-10s", 22),
-                button("⏯", RED, 34, ask(NoirService::playPause)),
-                player("+10s", "+10s", 22)), weight(1.5f));
-        page.addView(row(
-                player("Ant", "◀ Anterior", 16), player("Sig", "Siguiente ▶", 16)), weight(0.9f));
-        page.addView(row(
-                player("Canales", "Canales", 14), player("Episodios", "Episodios", 14),
-                player("Audio", "Audio", 14), player("Subtítulos", "Subtítulos", 14),
-                player("Calidad", "Calidad", 14)), weight(0.75f));
-        page.addView(row(
-                button("↩ Volver", DARK, 15, ask(NoirService::back)),
-                button("Vol −", DARK, 15, v -> volume(AudioManager.ADJUST_LOWER)),
-                button("Vol +", DARK, 15, v -> volume(AudioManager.ADJUST_RAISE)),
-                button("Abrir Noir", DARK, 15, v -> openNoir()),
-                button("Diagnóstico", DARK, 13, ask(NoirService::diagnose, this::report))), weight(0.75f));
+                button("Volver", DARK, 16, ask(NoirService::back)),
+                button("Vol −", DARK, 16, v -> volume(AudioManager.ADJUST_LOWER)),
+                button("Vol +", DARK, 16, v -> volume(AudioManager.ADJUST_RAISE)),
+                browsing
+                        ? button("Más…", DARK, 16, v -> open(tools()))
+                        : button(menu ? "Mando" : "Menú", DARK, 16, v -> {
+                            menu = !menu;
+                            show();
+                        })), weight(0.8f));
+        return page;
+    }
+
+    private View header(Showing showing) {
+        LinearLayout h = new LinearLayout(this);
+        h.setOrientation(LinearLayout.VERTICAL);
+        h.setGravity(Gravity.CENTER);
+        TextView title = label(showing.title.isEmpty() ? kind(showing.mode) : showing.title, 17, Color.WHITE);
+        status = label(message, 13, GREY);
+        for (TextView t : new TextView[]{title, status}) {
+            t.setPadding(dp(8), 0, dp(8), 0);
+            t.setGravity(Gravity.CENTER);
+            t.setSingleLine();
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            h.addView(t);
+        }
+        return h;
+    }
+
+    private static String kind(Showing.Mode mode) {
+        switch (mode) {
+            case MOVIE: return "Película";
+            case SERIES: return "Serie";
+            case LIVE: return "En vivo";
+            case PLAYER: return "Reproduciendo";
+            default: return "NoirTV";
+        }
+    }
+
+    /** Rarely needed, so kept out of the way. */
+    private View tools() {
+        LinearLayout page = column();
+        page.setGravity(Gravity.CENTER);
+        page.addView(button("Abrir NoirTV", RED, 18, v -> {
+            openNoir();
+            show();
+        }), size(64));
+        page.addView(button("Diagnóstico", DARK, 16, ask(NoirService::diagnose, this::report)), size(60));
+        page.addView(button("Cerrar", DARK, 16, v -> show()), size(60));
         return page;
     }
 
@@ -141,8 +217,7 @@ public final class PanelActivity extends Activity {
                     ((Button) v).setText("Copiado");
                 }),
                 button("Cerrar", DARK, 16, v -> show())), size(60));
-        root.removeAllViews();
-        root.addView(page);
+        open(page);
     }
 
     // ---- Actions
@@ -152,7 +227,7 @@ public final class PanelActivity extends Activity {
     }
 
     private Button sheet(String name) {
-        return button(name, CARD, 15, ask((s, done) -> s.sheetSection(name, done)));
+        return button(name, CARD, 17, ask((s, done) -> s.sheetSection(name, done)));
     }
 
     private Button player(String noirLabel, String name, int sp) {
@@ -160,7 +235,7 @@ public final class PanelActivity extends Activity {
     }
 
     private View.OnClickListener ask(Request request) {
-        return ask(request, text -> status.setText(text));
+        return ask(request, this::say);
     }
 
     private View.OnClickListener ask(Request request, Consumer<String> done) {
@@ -170,7 +245,7 @@ public final class PanelActivity extends Activity {
                 show();
                 return;
             }
-            status.setText("…");
+            say("…");
             request.send(s, text -> {
                 if (current == this) done.accept(text);
             });
@@ -180,12 +255,12 @@ public final class PanelActivity extends Activity {
     private void volume(int direction) {
         AudioManager am = getSystemService(AudioManager.class);
         am.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0);
-        status.setText("Volumen " + am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        say("Volumen " + am.getStreamVolume(AudioManager.STREAM_MUSIC)
                 + " / " + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
     }
 
     private void openNoir() {
-        status.setText(NoirService.openNoir(this, false) ? "Abriendo NoirTV…" : "NoirTV no está instalada");
+        say(NoirService.openNoir(this, false) ? "Abriendo NoirTV…" : "NoirTV no está instalada");
     }
 
     private void settings(Intent i) {
@@ -208,7 +283,7 @@ public final class PanelActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         for (View v : views) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
-            p.setMargins(dp(3), dp(3), dp(3), dp(3));
+            p.setMargins(dp(6), dp(6), dp(6), dp(6));
             l.addView(v, p);
         }
         return l;

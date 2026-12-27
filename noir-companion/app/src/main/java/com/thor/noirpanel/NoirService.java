@@ -27,14 +27,22 @@ import java.util.function.Function;
 public final class NoirService extends AccessibilityService {
     static final String NOIR = "com.noir.tv";
     private static final int MAX_NODES = 4000;
+    private static final long SETTLE_MS = 250, POLL_MS = 1500;
+    private static final int LOOK_SOON = 1;
 
     /** Non-null while the user has the service switched on. Main thread only. */
     static NoirService instance;
+
+    /** What NoirTV is showing. Main thread only. */
+    Showing showing = Showing.BROWSING;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread thread;
     private Handler worker;
     private boolean busy; // main thread only
+    private boolean watching; // main thread only
+    private final Detector detector = new Detector(); // worker thread only
+    private final Runnable look = this::look;
 
     /** What NoirTV is showing right now. */
     private static final class Screen {
@@ -47,7 +55,10 @@ public final class NoirService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         thread = new HandlerThread("noir-panel");
         thread.start();
-        worker = new Handler(thread.getLooper());
+        worker = new Handler(thread.getLooper(), m -> {
+            look();
+            return true;
+        });
         instance = this;
         PanelActivity.serviceChanged();
     }
@@ -67,13 +78,47 @@ public final class NoirService extends AccessibilityService {
             instance = null;
             PanelActivity.serviceChanged();
         }
+        if (worker != null) worker.removeCallbacksAndMessages(null);
         if (thread != null) thread.quitSafely();
         thread = null;
+        worker = null;
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) {}
+    /** NoirTV changed something on screen: read it once things settle, without falling behind. */
+    @Override public void onAccessibilityEvent(AccessibilityEvent event) { lookIn(SETTLE_MS); }
 
     @Override public void onInterrupt() {}
+
+    // ---- Following what NoirTV shows
+
+    /** Only while the panel is on screen; the rest of the time NoirTV is not read at all. */
+    void watch(boolean on) {
+        watching = on;
+        if (worker == null) return;
+        worker.removeCallbacks(look);
+        if (on) worker.post(look);
+    }
+
+    private void lookIn(long millis) {
+        if (!watching || worker == null || worker.hasMessages(LOOK_SOON)) return;
+        worker.sendEmptyMessageDelayed(LOOK_SOON, millis);
+    }
+
+    private void look() {
+        Screen s = read();
+        Showing seen = detector.observe(s.nodes, s.present, (long) s.bounds.width() * s.bounds.height());
+        main.post(() -> {
+            if (instance != this) return;
+            // NoirTV going away sends no event, hence the slow repeat.
+            if (watching && worker != null) {
+                worker.removeCallbacks(look);
+                worker.postDelayed(look, POLL_MS);
+            }
+            if (seen.equals(showing)) return;
+            showing = seen;
+            PanelActivity.showingChanged();
+        });
+    }
 
     // ---- Requests from the panel (main thread). The result is a line of text for the user.
 
@@ -97,8 +142,8 @@ public final class NoirService extends AccessibilityService {
         run(() -> {
             Screen s = read();
             if (!s.present) return notOpen();
-            UiNode b = Finder.byLabel(s.nodes, Finder.BACK);
-            if (b == null && revealControls(s)) b = waitFor(n -> Finder.byLabel(n, Finder.BACK), 1500);
+            UiNode b = Finder.back(s.nodes);
+            if (b == null && revealControls(s)) b = waitFor(Finder::back, 1500);
             return b == null ? "Aquí no hay botón Volver" : press(b, s.displayId, "Volver");
         }, done);
     }
@@ -121,6 +166,7 @@ public final class NoirService extends AccessibilityService {
             main.post(() -> {
                 busy = false;
                 done.accept(r);
+                lookIn(SETTLE_MS);
             });
         });
     }
@@ -177,7 +223,7 @@ public final class NoirService extends AccessibilityService {
             if (!s.present) return notOpen();
             if (Finder.browsing(s.nodes)) return null;
             if (Finder.locked(s.nodes)) return "NoirTV tiene la pantalla bloqueada";
-            UiNode back = Finder.byLabel(s.nodes, Finder.BACK);
+            UiNode back = Finder.back(s.nodes);
             if (back != null) {
                 press(back, s.displayId, Finder.BACK);
             } else if (!revealControls(s) && !triedHome) {
@@ -189,7 +235,7 @@ public final class NoirService extends AccessibilityService {
                 SystemClock.sleep(150);
                 List<UiNode> nodes = read().nodes;
                 if (Finder.browsing(nodes)) return null;
-                if (back == null && Finder.byLabel(nodes, Finder.BACK) != null) break;
+                if (back == null && Finder.back(nodes) != null) break;
             }
         }
         return "No pude llegar al menú de NoirTV";
@@ -268,6 +314,9 @@ public final class NoirService extends AccessibilityService {
         if (!s.present) return notOpen();
         StringBuilder b = new StringBuilder("Pantalla ").append(s.displayId).append(' ')
                 .append(s.bounds.toShortString())
+                .append("\npanel=").append(detector.observe(s.nodes, true,
+                        (long) s.bounds.width() * s.bounds.height()).mode)
+                .append(" título=").append(Finder.title(s.nodes))
                 .append("\nmenú=").append(Finder.browsing(s.nodes))
                 .append(" controles=").append(Finder.playerControlsVisible(s.nodes))
                 .append(" pausa=").append(Finder.playPause(s.nodes) != null)

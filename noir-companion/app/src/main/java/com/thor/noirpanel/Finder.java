@@ -1,5 +1,6 @@
 package com.thor.noirpanel;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -12,6 +13,12 @@ final class Finder {
     static final String LIBRARY = "Mi Perfil (Historial y Marcadores)";
     static final String BACK = "Volver";
     static final String LOCKED = "Pantalla bloqueada";
+
+    /** Extra buttons of the player, in the order the panel shows them. */
+    private static final String[] OPTIONS = {"Canales", "Episodios", "Audio", "Subtítulos", "Calidad"};
+    /** Headings of a film's or series' own page. */
+    private static final String[] INFO = {
+            "SINOPSIS", "TEMPORADAS Y EPISODIOS", "TÍTULOS RELACIONADOS", "FICHA TÉCNICA"};
 
     private Finder() {}
 
@@ -100,5 +107,50 @@ final class Finder {
         int small = 0;
         for (UiNode n : nodes) if (n.clickable && n.visible() && n.area() < screenArea / 2) small++;
         return small <= 1;
+    }
+
+    /** NoirTV's own back button; most screens call it "Volver", some "Atrás". */
+    static UiNode back(List<UiNode> nodes) {
+        UiNode n = byLabel(nodes, BACK);
+        return n != null ? n : byLabel(nodes, "Atrás");
+    }
+
+    /** The page about a film or series, or any other page with a way back that is not the player. */
+    static boolean infoPage(List<UiNode> nodes) {
+        if (playerControlsVisible(nodes)) return false;
+        if (back(nodes) != null) return true;
+        for (String s : INFO) if (byLabel(nodes, s) != null) return true;
+        return false;
+    }
+
+    /** What the player's visible controls say about the video. Null when they are not conclusive. */
+    static Showing playing(List<UiNode> nodes) {
+        Showing.Mode mode;
+        // Skipping ten seconds exists only in recorded video; the channel buttons only in live TV.
+        if (byLabel(nodes, "-10s") != null) {
+            mode = byLabel(nodes, "Episodios") != null ? Showing.Mode.SERIES : Showing.Mode.MOVIE;
+        } else if (byLabel(nodes, "Ant") != null || byLabel(nodes, "Sig") != null
+                || byLabel(nodes, "Canales") != null) {
+            mode = Showing.Mode.LIVE;
+        } else {
+            return null;
+        }
+        List<String> options = new ArrayList<>();
+        for (String o : OPTIONS) if (byLabel(nodes, o) != null) options.add(o);
+        return new Showing(mode, title(nodes), options);
+    }
+
+    /** The title sits to the right of the back button; a second line may follow below it. */
+    static String title(List<UiNode> nodes) {
+        UiNode back = byLabel(nodes, BACK);
+        if (back == null) return "";
+        int reach = back.bottom - back.top;
+        UiNode best = null;
+        for (UiNode n : nodes) {
+            if (!n.visible() || n.text.isEmpty() || n.target().clickable) continue;
+            if (n.left < back.right || n.cy() < back.top - reach / 2 || n.cy() > back.bottom + reach / 2) continue;
+            if (best == null || n.left < best.left || (n.left == best.left && n.top < best.top)) best = n;
+        }
+        return best == null ? "" : best.text;
     }
 }
