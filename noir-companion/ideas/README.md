@@ -1,6 +1,6 @@
 # Ideas guardadas
 
-Nada de esto está en la app todavía.
+Los personajes, los fondos, los diálogos y 15 animaciones están en la app desde la 0.15. Lo demás, todavía no.
 
 ## Easter eggs: las escenas vivas
 
@@ -33,7 +33,7 @@ Descartado por ahora. Boceto: `minijardin.js`.
 ## Los personajes
 
 Los iconos gigantes como personajes que hablan con la cabeza partida. Diálogos en `dialogos.md`; boceto
-animado en `personajes.js` (Node con Playwright). Elegidos, todavía sin pasar a la app.
+animado en `personajes.js` (Node con Playwright). En la app desde la 0.15.
 
 Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del personaje abajo. Boceto en
 `fondos.js`; con el personaje encima, en `junto.js` (Node con Playwright).
@@ -42,3 +42,7 @@ Animaciones especiales: un tercio de los diálogos (177) lleva la suya, marcada 
 muestra en `especiales.js`.
 
 Decidido: van las 177, pero poco frecuentes (propuesta: 1 de cada 8 frases, sin repetir hasta que salgan todas).
+
+Hechas: las 15 de `especiales.js`. Para sumar una: su dibujo en `dibujos.js`, su clase en `Stunts.java` y su frase
+en `ANIMADAS` de `frases.py`. Regenerar dibujos: `node dibujos.js ../app/src/main/assets/dibujos.txt` (necesita
+Playwright y `svgpath`).

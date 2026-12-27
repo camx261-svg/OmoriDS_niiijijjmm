@@ -10,6 +10,9 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
   están ocultos, el panel calcula el minuto por el tiempo transcurrido.
 - El menú (`GardenView`) es el Inicio de NoirTV con sus secciones alrededor; la elegida ocupa la
   pantalla, y al tocar su icono se vuelve a Inicio. Los iconos están dibujados en `Icons`.
+- Cada sección, menos Buscar, tiene un personaje que habla (`Act`): `Cast` lo mueve, `Script` elige la frase,
+  `Speech` la escribe, `Motifs` dibuja el fondo y `Stunts` las animaciones de algunas frases. Las frases salen de
+  `ideas/dialogos.md` con `python3 ideas/frases.py`, y los dibujos (`assets/dibujos.txt`) de `ideas/dibujos.js`.
 - Buscar tiene teclado propio (`KeysView`) y muestra los resultados que NoirTV tiene a la vista; al
   deslizar abajo, el panel desplaza NoirTV y va sumando (`Shelf`, `ShelfPage`, `Stock`). Las imágenes se
   recortan de una captura de NoirTV y solo se guardan en memoria.

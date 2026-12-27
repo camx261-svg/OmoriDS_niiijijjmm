@@ -638,7 +638,7 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
    - 🎬 *la frase se corta con un cartel de espera*
 63. En Ares buscabas una canción. Bajaste un virus. Tenía tu nombre.
    - 🎬 *se llena de ventanas de error*
-64. "linkin_park_numb_FINAL.exe". Y le diste doble clic.
+64. "linkin_park_FINAL.exe". Y le diste doble clic.
 65. En Blockbuster cobraban por no rebobinar. Yo cobraría por cómo eliges.
    - 🎬 *casete dando vueltas y rayas de video*
 66. Debes un recargo en Blockbuster desde 2006. Yo no olvido.

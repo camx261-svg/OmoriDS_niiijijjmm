@@ -15,7 +15,15 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 /**
  * The sections as a garden, which stands for NoirTV's home. The one chosen takes over the screen, and
@@ -29,7 +37,7 @@ final class GardenView extends View {
     }
 
     private static final Section[] ALL = Section.values();
-    private static final long IDLE_FRAME_MS = 33, NOTICE_MS = 3500;
+    private static final long IDLE_FRAME_MS = 33, CALM_FRAME_MS = 80, NOTICE_MS = 3500;
     private static final float PETAL = 43, HOME = 60, BIG = 300, SMALL = 40, TRICK_S = 0.9f;
 
     private final Listener listener;
@@ -46,6 +54,9 @@ final class GardenView extends View {
     private final Shader[] skin = new Shader[ALL.length], glow = new Shader[ALL.length], sheet = new Shader[ALL.length];
     private final Spring take = new Spring(0, 90, 0.28f); // 1: the chosen section fills the screen
     private final Spring aside = new Spring(0, 110, 0.3f); // 1: its icon and name make room for its page
+    private Map<String, Drawing> drawings; // read when first needed
+    private Script script;
+    private Act act; // the chosen section's character; null for the search, which has a page
     private Section taken; // stays while the screen is given back
     private boolean open; // the chosen section has the screen, or is on its way
 
@@ -85,6 +96,7 @@ final class GardenView extends View {
     void reset() {
         open = false;
         taken = null;
+        act = null;
         take.target = 0;
         take.settle();
         aside.target = 0;
@@ -105,6 +117,7 @@ final class GardenView extends View {
     /** What the chosen section says below its name. */
     void setState(String state) {
         this.state = state;
+        if (act != null && open && state.startsWith("Listo")) act.ready();
         wake();
     }
 
@@ -157,9 +170,14 @@ final class GardenView extends View {
     }
 
     /** The middle of the chosen section's icon. */
-    private float bigX() { return mix(getWidth() - 0.40f * BIG * u, getWidth() - 36 * u); }
+    private float bigX() {
+        return act != null ? getWidth() - Act.ASIDE * unit() : mix(getWidth() - 0.40f * BIG * u, getWidth() - 36 * u);
+    }
 
-    private float bigY() { return mix(getHeight() - 0.36f * BIG * u, 35 * u); }
+    private float bigY() { return act != null ? getHeight() - Act.ASIDE * unit() : mix(getHeight() - 0.36f * BIG * u, 35 * u); }
+
+    /** One of the units of {@link Act}, in pixels. */
+    private float unit() { return u * 472 / 620; }
 
     private float mix(float whole, float small) { return whole + (small - whole) * aside.value; }
 
@@ -198,8 +216,8 @@ final class GardenView extends View {
         sparks.draw(c, taken == null ? 0xFFFFFF : taken.light);
         if (now < noticeUntil) drawNotice(c);
 
-        if (busy) postInvalidateOnAnimation();
-        else if (moves()) postInvalidateDelayed(IDLE_FRAME_MS);
+        if (busy || act != null && act.lively()) postInvalidateOnAnimation();
+        else if (moves() || act != null) postInvalidateDelayed(act != null && act.calm() ? CALM_FRAME_MS : IDLE_FRAME_MS);
         else if (now < noticeUntil) postInvalidateDelayed(noticeUntil - now);
     }
 
@@ -214,7 +232,11 @@ final class GardenView extends View {
                 busy = true;
             }
         }
-        if (!open && take.value < 0.02f && take.target == 0) taken = null;
+        if (!open && take.value < 0.02f && take.target == 0) {
+            taken = null;
+            act = null;
+        }
+        if (act != null) act.step(dt, Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
         if (moves()) {
             seconds += dt;
             if (seconds > nextTrick) {
@@ -305,6 +327,10 @@ final class GardenView extends View {
         line.setColor(0xCCFFFFFF);
         c.drawPath(path, line);
 
+        if (act != null) {
+            drawAct(c, i, t, x, y);
+            return;
+        }
         float big = mix(BIG, SMALL) * u, ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t;
         iy += 4 * u * k * (1 - aside.value) * (float) Math.sin(seconds * 1.4);
         // A flower of light turns behind the icon.
@@ -332,6 +358,39 @@ final class GardenView extends View {
         text.setAlpha(alpha * 4 / 5);
         c.drawText("Toca el icono para volver a Inicio", 26 * u, h - 20 * u, text);
         text.setAlpha(255);
+    }
+
+    /** The petal's icon grows into the character. */
+    private void drawAct(Canvas c, int i, float t, float x, float y) {
+        float k = unit(), small = radius(i) * 1.02f;
+        float ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t, size = small + (Act.SIZE * k - small) * t;
+        c.save();
+        if (t < 0.98f) c.clipPath(path);
+        c.scale(k, k);
+        act.draw(c, ix / k, iy / k, size / k, t,
+                (on, px, py, ps) -> icons.draw(on, ALL[i], px, py, ps, 0xFFFFFFFF, ALL[i].main, trick[i]));
+        c.restore();
+        text.setTextAlign(Paint.Align.LEFT);
+        text.setAlpha((int) (255 * Math.max(0, Math.min(1, 2 * t - 1))));
+        text.setTextSize(26 * u);
+        c.drawText(ALL[i].label, 68 * u - 40 * u * (1 - Math.min(1, t)), 41 * u, text);
+        text.setAlpha(255);
+    }
+
+    private List<String> asset(String name) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(getContext().getAssets().open(name), StandardCharsets.UTF_8))) {
+            return r.lines().collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new IllegalStateException(e); // it is part of the app
+        }
+    }
+
+    private void cast(Section section) {
+        if (script == null) {
+            drawings = Drawing.read(asset("dibujos.txt"));
+            script = new Script(asset("frases.txt"), random);
+        }
+        act = script.speaks(section) ? new Act(section, drawings, script, getWidth(), getHeight(), unit()) : null;
     }
 
     private void drawNotice(Canvas c) {
@@ -371,7 +430,9 @@ final class GardenView extends View {
             if (action == MotionEvent.ACTION_UP) {
                 if (open) {
                     trick[taken.ordinal()] = 0;
-                    if (Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < mix(BIG * 0.55f, 40) * u) {
+                    boolean home = Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < mix(BIG * 0.55f, 40) * u;
+                    if (act != null && !home) act.poke();
+                    if (home) {
                         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                         release();
                         listener.chosen(Section.HOME);
@@ -391,6 +452,7 @@ final class GardenView extends View {
             return;
         }
         taken = ALL[i];
+        cast(taken);
         open = true;
         aside.target = 0;
         aside.settle();
