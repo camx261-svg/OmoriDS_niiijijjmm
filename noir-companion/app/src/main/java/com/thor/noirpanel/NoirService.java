@@ -5,8 +5,10 @@ import android.accessibilityservice.GestureDescription;
 import android.app.ActivityOptions;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Path;
 import android.graphics.Rect;
+import android.hardware.HardwareBuffer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -45,6 +47,9 @@ public final class NoirService extends AccessibilityService {
     /** Where the film or episode is; null when unknown or live. Main thread only. */
     Timeline timeline;
 
+    /** What goes behind the controls; null for the plain background. Main thread only. */
+    Art art;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread thread;
     private Handler worker;
@@ -52,6 +57,7 @@ public final class NoirService extends AccessibilityService {
     private boolean watching; // main thread only
     private final Detector detector = new Detector(); // worker thread only
     private Timeline time; // worker thread only
+    private final Backdrop<Art> backdrop = new Backdrop<>(); // worker thread only
     private final StringBuilder trace = new StringBuilder(); // worker thread only
     private final Runnable look = this::look;
 
@@ -130,6 +136,8 @@ public final class NoirService extends AccessibilityService {
             time = Timeline.read(time, (long) bar.value, (long) bar.max, SystemClock.uptimeMillis());
         }
         publishTime();
+        if (s.present) illustrate(s, seen);
+        Art behind = backdrop.shown();
         main.post(() -> {
             if (instance != this) return;
             // NoirTV going away sends no event, hence the slow repeat.
@@ -137,9 +145,43 @@ public final class NoirService extends AccessibilityService {
                 worker.removeCallbacks(look);
                 worker.postDelayed(look, POLL_MS);
             }
-            if (seen.equals(showing)) return;
+            if (seen.equals(showing) && behind == art) return;
             showing = seen;
+            art = behind;
             PanelActivity.showingChanged();
+        });
+    }
+
+    /** Takes a picture for the background when it is time for one. */
+    private void illustrate(Screen s, Showing seen) {
+        UiNode start = Finder.startButton(s.nodes);
+        // The page's picture fills it from the top down to that button.
+        boolean page = start != null && !s.menuWindow && start.top - s.bounds.top > s.bounds.height() / 4;
+        boolean clear = !s.menuWindow && Finder.looksLikeHiddenPlayer(s.nodes, s.area());
+        Backdrop.Shot shot = backdrop.next(seen, Finder.browsing(s.nodes), page, clear, SystemClock.uptimeMillis());
+        if (shot == Backdrop.Shot.NONE) return;
+        Rect part = new Rect(s.bounds);
+        if (shot == Backdrop.Shot.COVER) part.bottom = start.top;
+        Handler here = worker;
+        if (here == null) return;
+        takeScreenshot(s.displayId, here::post, new TakeScreenshotCallback() {
+            @Override public void onSuccess(ScreenshotResult result) {
+                Art made = null;
+                try (HardwareBuffer buffer = result.getHardwareBuffer()) {
+                    Bitmap screen = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
+                    if (screen != null) made = Art.from(screen.copy(Bitmap.Config.ARGB_8888, false), part);
+                } catch (RuntimeException e) {
+                    note("fondo: " + e);
+                }
+                note("fondo " + shot + ": " + (made == null ? "vacío" : "listo"));
+                backdrop.took(shot, made);
+                main.post(() -> lookIn(0));
+            }
+
+            @Override public void onFailure(int error) {
+                note("fondo " + shot + ": error " + error);
+                backdrop.took(shot, null);
+            }
         });
     }
 
@@ -430,7 +472,10 @@ public final class NoirService extends AccessibilityService {
         trace.append("— ").append(name).append(" [").append(detector.inPlayer() ? "vídeo" : "menús").append("]\n");
     }
 
-    private void note(String line) { trace.append("  ").append(line).append('\n'); }
+    private void note(String line) {
+        if (trace.length() > 6000) trace.setLength(0);
+        trace.append("  ").append(line).append('\n');
+    }
 
     private String press(UiNode n, int displayId, String name) {
         AccessibilityNodeInfo info = (AccessibilityNodeInfo) n.source;
@@ -527,7 +572,8 @@ public final class NoirService extends AccessibilityService {
                 .append(s.bounds.toShortString())
                 .append("\npanel=").append(detector.observe(s.nodes, true, s.area()).mode)
                 .append(" título=").append(Finder.title(s.nodes))
-                .append("\nmenú=").append(Finder.browsing(s.nodes))
+                .append("\nficha=").append(Finder.startButton(s.nodes) != null)
+                .append(" menú=").append(Finder.browsing(s.nodes))
                 .append(" controles=").append(Finder.playerControlsVisible(s.nodes))
                 .append(" pausa=").append(Finder.playPause(s.nodes) != null)
                 .append(" ventanas=").append(s.windows).append(s.menuWindow ? " (menú)" : "")

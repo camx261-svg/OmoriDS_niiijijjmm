@@ -160,6 +160,18 @@ public class FinderTest {
         assertSame(bar, Finder.timeline(nodes));
     }
 
+    @Test public void startButtonMarksThePageOfAFilmOrSeries() {
+        add(root, "CONTINUAR VIENDO", "", false, 100, 100, 600, 140); // a heading of the home page
+        add(root, "Reproducir", "", true, 100, 200, 400, 260);
+        assertNull(Finder.startButton(nodes));
+        for (String s : new String[]{"REPRODUCIR", "CONTINUAR · 12:34", "CONTINUAR T2 E10", "VER T1 E1"}) {
+            UiNode button = add(root, "", "", true, 100, 600, 700, 680);
+            UiNode text = add(button, s, "", false, 200, 620, 600, 660);
+            assertSame(button, Finder.startButton(nodes));
+            nodes.remove(text);
+        }
+    }
+
     @Test public void tapAvoidsButtonsAndChangesPlaceOnRetry() {
         add(root, "", "", true, 0, 0, 1920, 1080); // the video's own layer does not count
         assertEquals(540, Finder.emptySpot(nodes, 0, 0, 1920, 1080, 0)[1]);

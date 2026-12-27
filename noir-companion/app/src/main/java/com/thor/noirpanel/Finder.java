@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9 to 2.1.0. */
 final class Finder {
@@ -21,6 +22,9 @@ final class Finder {
     /** Headings of a film's or series' own page; up to 1.9.9 they were all in capitals. */
     private static final String[] INFO = {
             "Sinopsis", "Temporadas y episodios", "Títulos relacionados", "Ficha técnica"};
+
+    /** The large button on that page: "REPRODUCIR", "CONTINUAR · 12:34", "CONTINUAR T1 E2", "VER T1 E1". */
+    private static final Pattern START = Pattern.compile("REPRODUCIR|CONTINUAR (· |T\\d).*|VER T\\d.*");
 
     private Finder() {}
 
@@ -175,6 +179,12 @@ final class Finder {
             for (String s : INFO) if (n.text.equalsIgnoreCase(s)) return true;
         }
         return false;
+    }
+
+    /** The button that starts the film or series whose page is open; its picture is right above. */
+    static UiNode startButton(List<UiNode> nodes) {
+        for (UiNode n : nodes) if (n.visible() && START.matcher(n.text).matches()) return n.target();
+        return null;
     }
 
     /** What the player's visible controls say about the video. Null when they are not conclusive. */

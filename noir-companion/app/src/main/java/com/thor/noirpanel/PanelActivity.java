@@ -25,6 +25,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -34,7 +35,9 @@ import java.util.function.Consumer;
 
 /** The bottom screen: NoirTV's sections and player controls as large buttons. */
 public final class PanelActivity extends Activity {
-    private static final int RED = 0xFFE50914, CARD = 0xFF1C1C22, DARK = 0xFF2A2A32, GREY = 0xFFB4B4BE;
+    private static final int RED = Art.RED, CARD = 0xFF1C1C22, DARK = 0xFF2A2A32, GREY = 0xFFB4B4BE;
+    /** Over a picture: see-through buttons and lighter small print. */
+    private static final int GLASS = 0x26FFFFFF, PALE = 0xFFE4E4EA;
 
     private static PanelActivity current;
 
@@ -44,6 +47,8 @@ public final class PanelActivity extends Activity {
     private boolean started;
     private boolean covered; // a page the user opened is on top: do not replace it by surprise
     private FrameLayout root;
+    private ImageView[] pictures; // the one showing and the one fading in or out
+    private Art art; // what the page was built with
 
     private static final long TICK_MS = 500;
     private final Handler ticker = new Handler(Looper.getMainLooper());
@@ -62,14 +67,22 @@ public final class PanelActivity extends Activity {
         // On its own screen the panel never takes focus, so the gamepad keeps driving NoirTV.
         if (onBottomScreen()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(Color.BLACK);
+        pictures = new ImageView[]{new ImageView(this), new ImageView(this)};
+        for (ImageView p : pictures) {
+            p.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            p.setAlpha(0f);
+            screen.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        }
+        screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsets.CONSUMED;
         });
-        setContentView(root);
+        setContentView(screen);
         show();
     }
 
@@ -112,10 +125,26 @@ public final class PanelActivity extends Activity {
     private void show() {
         NoirService s = NoirService.instance;
         bar = null;
+        paint(s == null ? null : s.art);
         open(s == null ? setup() : panel(s.showing));
         covered = false;
         showTime();
     }
+
+    /** Changes the background, fading from the previous one. */
+    private void paint(Art next) {
+        if (next == art) return;
+        art = next;
+        ImageView old = pictures[0], now = pictures[1];
+        pictures = new ImageView[]{now, old};
+        old.animate().alpha(0).setDuration(600);
+        now.animate().cancel();
+        now.setAlpha(0f);
+        now.setImageBitmap(next == null ? null : next.picture);
+        if (next != null) now.animate().alpha(1).setDuration(600);
+    }
+
+    private int accent() { return art == null ? RED : art.accent; }
 
     private void open(View page) {
         covered = true;
@@ -142,7 +171,7 @@ public final class PanelActivity extends Activity {
                     button("Biblioteca", CARD, 17, ask(NoirService::library)),
                     button("Buscar", CARD, 17, ask(NoirService::search))), weight(1));
         } else {
-            Button play = button("⏯", RED, 40, ask(NoirService::playPause));
+            Button play = button("⏯", accent(), 40, ask(NoirService::playPause));
             page.addView(showing.mode == Showing.Mode.LIVE
                     ? row(player("Ant", "◀ Canal", 20), play, player("Sig", "Canal ▶", 20))
                     : row(player("-10s", "-10s", 24), play, player("+10s", "+10s", 24)), weight(2));
@@ -175,7 +204,7 @@ public final class PanelActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setGravity(Gravity.CENTER_VERTICAL);
         elapsed = label("--:--", 18, Color.WHITE);
-        remaining = label("--:--", 18, GREY);
+        remaining = label("--:--", 18, small());
         for (TextView t : new TextView[]{elapsed, remaining}) {
             t.setSingleLine();
             t.setGravity(Gravity.CENTER);
@@ -183,7 +212,7 @@ public final class PanelActivity extends Activity {
         }
         bar = new SeekBar(this);
         bar.setEnabled(false);
-        bar.setProgressTintList(ColorStateList.valueOf(RED));
+        bar.setProgressTintList(ColorStateList.valueOf(accent()));
         bar.setProgressBackgroundTintList(ColorStateList.valueOf(GREY));
         bar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
         bar.setMinimumHeight(dp(48));
@@ -253,7 +282,7 @@ public final class PanelActivity extends Activity {
         h.setOrientation(LinearLayout.VERTICAL);
         h.setGravity(Gravity.CENTER);
         TextView title = label(showing.title.isEmpty() ? kind(showing.mode) : showing.title, 17, Color.WHITE);
-        status = label(message, 13, GREY);
+        status = label(message, 13, small());
         for (TextView t : new TextView[]{title, status}) {
             t.setPadding(dp(8), 0, dp(8), 0);
             t.setGravity(Gravity.CENTER);
@@ -263,6 +292,8 @@ public final class PanelActivity extends Activity {
         }
         return h;
     }
+
+    private int small() { return art == null ? GREY : PALE; }
 
     private static String kind(Showing.Mode mode) {
         switch (mode) {
@@ -418,7 +449,7 @@ public final class PanelActivity extends Activity {
         b.setMinimumWidth(0);
         b.setStateListAnimator(null);
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color);
+        shape.setColor(art != null && (color == DARK || color == CARD) ? GLASS : color);
         shape.setCornerRadius(dp(14));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), shape, null));
         b.setOnClickListener(action);
