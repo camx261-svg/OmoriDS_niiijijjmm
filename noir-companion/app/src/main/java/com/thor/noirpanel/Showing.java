@@ -1,5 +1,6 @@
 package com.thor.noirpanel;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -20,6 +21,15 @@ final class Showing {
         this.mode = mode;
         this.title = title;
         this.options = options;
+    }
+
+    /** Buttons seen before for the same video still exist, even if something covers them now. */
+    Showing with(Showing before) {
+        if (title.isEmpty() || !title.equals(before.title) || before.options.isEmpty()) return this;
+        if ((mode == Mode.LIVE) != (before.mode == Mode.LIVE) || options.containsAll(before.options)) return this;
+        List<String> all = new ArrayList<>();
+        for (String o : Finder.OPTIONS) if (options.contains(o) || before.options.contains(o)) all.add(o);
+        return new Showing(before.mode == Mode.SERIES ? Mode.SERIES : mode, title, all);
     }
 
     @Override public boolean equals(Object o) {

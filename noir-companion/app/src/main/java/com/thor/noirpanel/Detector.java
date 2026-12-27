@@ -16,6 +16,8 @@ final class Detector {
     /** Whether a video was playing the last time NoirTV could be read. */
     boolean inPlayer() { return now.mode != Showing.Mode.BROWSING; }
 
+    String title() { return now.title; }
+
     /** @param present whether NoirTV is on screen at all */
     Showing observe(List<UiNode> nodes, boolean present, long screenArea) {
         gone = present ? 0 : gone + 1;
@@ -28,7 +30,7 @@ final class Detector {
             now = Showing.BROWSING;
         } else if (Finder.playerControlsVisible(nodes)) {
             Showing seen = Finder.playing(nodes);
-            if (seen != null) now = seen;
+            if (seen != null) now = seen.with(now);
         } else if (hidden && bare >= SETTLED && now.mode == Showing.Mode.BROWSING) {
             now = Showing.PLAYER;
         }

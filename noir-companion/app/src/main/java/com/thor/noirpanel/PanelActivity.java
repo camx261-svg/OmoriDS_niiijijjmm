@@ -57,6 +57,9 @@ public final class PanelActivity extends Activity {
     private int skips; // ten-second skips asked for and not yet sent
     private boolean playingGuess = true; // for videos that do not tell
     private Showing built; // what the page on screen was made for
+    private ListPage list; // on screen while NoirTV has a list open
+    private boolean reading; // NoirTV's list is being scrolled to read the rest of it
+    private Runnable afterReading; // what the user pressed meanwhile
     private boolean stale; // the page should change, but not under the user's finger
 
     private interface Request { void send(NoirService s, Consumer<String> done); }
@@ -130,18 +133,26 @@ public final class PanelActivity extends Activity {
     /** Like {@link #show}, but leaves the page alone when only the picture is new. */
     private void refresh() {
         NoirService s = NoirService.instance;
-        if (s.showing.equals(built) && (art == null) == (s.art == null)) paint(s.art);
+        if (list != null && wantsList(s) && list.kind == s.menu.kind) {
+            paint(s.art);
+            list.update(s.menu, accent());
+            readOn();
+        } else if (list == null && !wantsList(s) && s.showing.equals(built) && (art == null) == (s.art == null)) paint(s.art);
         else show();
     }
 
     private void show() {
         NoirService s = NoirService.instance;
         paint(s == null ? null : s.art);
-        open(s == null ? setup() : panel(s.showing));
+        open(s == null ? setup() : wantsList(s) ? list(s) : panel(s.showing));
         built = s == null ? null : s.showing;
         covered = false;
         showTime();
+        readOn();
     }
+
+    /** Whether NoirTV's open list goes on screen: not while the user is looking at the sections. */
+    private boolean wantsList(NoirService s) { return s.menu != null && !menu; }
 
     private void paint(Art next) {
         art = next;
@@ -152,6 +163,7 @@ public final class PanelActivity extends Activity {
     private int accent() { return art == null ? RED : art.accent; }
 
     private void open(View page) {
+        if (list != null && list.getParent() != page) list = null;
         covered = true;
         dragging = false;
         stale = false;
@@ -213,6 +225,89 @@ public final class PanelActivity extends Activity {
             if (text.startsWith("✓")) garden.setState("Listo, mira arriba");
             else garden.release();
         }).onClick(garden);
+    }
+
+    /** What NoirTV has open: audio, subtitles, episodes… */
+    private View list(NoirService s) {
+        LinearLayout page = column();
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(chip(R.drawable.ic_back, "", "Volver", -1, false, v -> whenFree(() -> ask(NoirService::back).onClick(v))),
+                new LinearLayout.LayoutParams(dp(56), dp(52)));
+        LinearLayout names = new LinearLayout(this);
+        names.setOrientation(LinearLayout.VERTICAL);
+        TextView title = label(s.menu.kind.title, 22, Color.WHITE);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.START);
+        status = label(s.showing.title, 13, small());
+        status.setGravity(Gravity.START);
+        for (TextView t : new TextView[]{title, status}) {
+            t.setSingleLine();
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setPadding(dp(10), 0, dp(8), 0);
+            names.addView(t);
+        }
+        top.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(top, new LinearLayout.LayoutParams(-1, dp(56)));
+        list = new ListPage(this, s.menu.kind, new Choices());
+        list.update(s.menu, accent());
+        page.addView(list, weight(1));
+        return page;
+    }
+
+    private final class Choices implements ListPage.Listener {
+        @Override public void item(Menu.Item item) {
+            ListPage from = list;
+            if (from == null) return;
+            from.waitFor(item.key);
+            whenFree(() -> send(done -> NoirService.instance.choose(from.kind, item, done), text -> {
+                from.waitFor(null);
+                say(text);
+            }));
+        }
+
+        @Override public void season(String name) {
+            whenFree(() -> send(done -> NoirService.instance.chooseSeason(name, done), text -> {
+                say(text);
+                readOn();
+            }));
+        }
+    }
+
+    private interface Sending { boolean send(Consumer<String> done); }
+
+    private void send(Sending request, Consumer<String> done) {
+        if (NoirService.instance == null) {
+            show();
+            return;
+        }
+        say("…");
+        boolean accepted = request.send(text -> {
+            if (current == this) done.accept(text);
+        });
+        if (!accepted) done.accept("Espera un momento y repite");
+    }
+
+    /** Once the piece of list being read is done; that takes well under two seconds. */
+    private void whenFree(Runnable action) {
+        if (reading) afterReading = action;
+        else action.run();
+    }
+
+    /** Reads the rest of the open list, a piece at a time so that the user never waits for long. */
+    private void readOn() {
+        NoirService s = NoirService.instance;
+        if (reading || !started || list == null || s == null || s.menu == null) return;
+        if (list.kind == Menu.Kind.RESUME) return;
+        ListPage from = list;
+        reading = s.readOn(text -> {
+            reading = false;
+            if (current != this) return;
+            Runnable next = afterReading;
+            afterReading = null;
+            if (next != null) next.run();
+            else if (from == list && !text.isEmpty() && !text.startsWith("Error")) readOn();
+        });
     }
 
     /** The page for what is playing: title, stage and options. */

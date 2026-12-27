@@ -11,6 +11,7 @@ final class UiNode {
     final Object source;
     /** Of a slider: its value and the highest it can take. Zero for everything else. */
     float value, max;
+    boolean selected, scrollable;
 
     UiNode(UiNode parent, CharSequence text, CharSequence desc, boolean clickable,
            int left, int top, int right, int bottom, Object source) {
@@ -31,6 +32,18 @@ final class UiNode {
     boolean visible() { return right > left && bottom > top; }
 
     boolean is(String label) { return text.equals(label) || desc.equals(label); }
+
+    UiNode root() {
+        UiNode n = this;
+        while (n.parent != null) n = n.parent;
+        return n;
+    }
+
+    /** The list it is in. */
+    UiNode scroller() {
+        for (UiNode n = parent; n != null; n = n.parent) if (n.scrollable) return n;
+        return null;
+    }
 
     /** The element that reacts to a press: this one or the closest clickable ancestor. */
     UiNode target() {

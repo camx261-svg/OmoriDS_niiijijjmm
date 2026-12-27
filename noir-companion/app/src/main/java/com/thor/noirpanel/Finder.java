@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Finds NoirTV's buttons among its on-screen elements. Labels are those of NoirTV 1.9.9 to 2.1.0. */
@@ -18,7 +19,7 @@ final class Finder {
     static final String LOCKED = "Pantalla bloqueada";
 
     /** Extra buttons of the player, in the order the panel shows them. */
-    private static final String[] OPTIONS = {"Canales", "Episodios", "Audio", "Subtítulos", "Calidad"};
+    static final String[] OPTIONS = {"Canales", "Episodios", "Audio", "Subtítulos", "Calidad"};
     /** Headings of a film's or series' own page; up to 1.9.9 they were all in capitals. */
     private static final String[] INFO = {
             "Sinopsis", "Temporadas y episodios", "Títulos relacionados", "Ficha técnica"};
@@ -145,6 +146,139 @@ final class Finder {
         if (controls) return Step.MISSING;
         if (infoPage(nodes)) return Step.NO_VIDEO;
         return inPlayer || looksLikeHiddenPlayer(nodes, screenArea) ? Step.REVEAL : Step.UNKNOWN;
+    }
+
+    /** An episode's row starts with its number: "E12 • Title", or just "E12" beside the title. */
+    private static final Pattern EPISODE = Pattern.compile("E(\\d+)(?:\\s*[•·:-]\\s*(.*))?", Pattern.DOTALL);
+    private static final Pattern SEASON = Pattern.compile("Temporada \\d+|Especiales");
+    private static final String NOW_PLAYING = "REPRODUCIENDO", CHOSEN = "Seleccionado";
+
+    /** The list open over the video, with the part of it that is in view. Null if there is none. */
+    static Menu menu(List<UiNode> nodes) {
+        UiNode title = heading(nodes);
+        if (title != null) {
+            List<Menu.Item> items = new ArrayList<>();
+            for (Row r : rows(nodes, title)) items.add(r.item);
+            return items.isEmpty() ? null : new Menu(kind(title), new ArrayList<>(), "", items);
+        }
+        if (byLabel(nodes, CLOSE) == null) return null;
+        List<Menu.Item> items = new ArrayList<>();
+        for (Row r : episodes(nodes)) items.add(r.item);
+        if (items.isEmpty()) return null;
+        List<String> tabs = new ArrayList<>();
+        String tab = "";
+        for (UiNode n : nodes) {
+            if (!n.visible() || !SEASON.matcher(n.text).matches() || !n.target().clickable || tabs.contains(n.text)) continue;
+            tabs.add(n.text);
+            if (n.selected || n.target().selected) tab = n.text;
+        }
+        return new Menu(Menu.Kind.EPISODES, tabs, tab, items);
+    }
+
+    /** Where to press for an item of the open list. Null when it is out of view. */
+    static UiNode item(List<UiNode> nodes, String key) {
+        UiNode title = heading(nodes);
+        for (Row r : title != null ? rows(nodes, title) : episodes(nodes)) if (r.item.key.equals(key)) return r.node;
+        return null;
+    }
+
+    /** NoirTV's own list, to scroll it. Null when all of it fits on screen. */
+    static UiNode scroller(List<UiNode> nodes) {
+        UiNode title = heading(nodes);
+        for (Row r : title != null ? rows(nodes, title) : episodes(nodes)) return r.node.scroller();
+        return null;
+    }
+
+    static UiNode season(List<UiNode> nodes, String name) {
+        for (UiNode n : nodes) {
+            if (n.visible() && (name == null ? SEASON.matcher(n.text).matches() : n.text.equals(name))
+                    && n.target().clickable) return n.target();
+        }
+        return null;
+    }
+
+    private static final class Row {
+        final UiNode node;
+        final Menu.Item item;
+
+        Row(UiNode node, Menu.Item item) {
+            this.node = node;
+            this.item = item;
+        }
+    }
+
+    private static Menu.Kind kind(UiNode heading) {
+        String t = heading.text;
+        if (t.equalsIgnoreCase("Idioma y Audio")) return Menu.Kind.AUDIO;
+        if (t.equalsIgnoreCase("Calidad de Video")) return Menu.Kind.QUALITY;
+        if (t.equalsIgnoreCase("Subtítulos")) return Menu.Kind.SUBTITLES;
+        return t.equalsIgnoreCase("¿Continuar viendo?") ? Menu.Kind.RESUME : null;
+    }
+
+    private static UiNode heading(List<UiNode> nodes) {
+        // "Subtítulos" is also one of the player's buttons, but those can be pressed.
+        for (UiNode n : nodes) if (n.visible() && kind(n) != null && !n.target().clickable) return n;
+        return null;
+    }
+
+    /** Everything to press below the heading, in its own window. */
+    private static List<Row> rows(List<UiNode> nodes, UiNode heading) {
+        List<Row> out = new ArrayList<>();
+        Set<String> keys = new HashSet<>();
+        UiNode root = heading.root();
+        for (UiNode row : nodes) {
+            if (!row.clickable || !row.visible() || row.top < heading.bottom - 4 || row.root() != root) continue;
+            List<String> texts = new ArrayList<>();
+            boolean chosen = texts(nodes, row, texts);
+            if (texts.isEmpty() || texts.contains(CLOSE)) continue;
+            String key = texts.get(0);
+            for (int i = 2; !keys.add(key); i++) key = texts.get(0) + "#" + i;
+            out.add(new Row(row, new Menu.Item(key, texts.get(0), texts.size() > 1 ? texts.get(1) : "", 0, chosen)));
+        }
+        return out;
+    }
+
+    private static List<Row> episodes(List<UiNode> nodes) {
+        List<Row> out = new ArrayList<>();
+        Set<String> keys = new HashSet<>();
+        for (UiNode row : nodes) {
+            if (!row.clickable || !row.visible()) continue;
+            List<String> texts = new ArrayList<>();
+            boolean chosen = texts(nodes, row, texts);
+            int number = 0;
+            String title = "", detail = "";
+            for (String t : texts) {
+                Matcher m = EPISODE.matcher(t);
+                if (number == 0 && m.matches()) {
+                    number = m.group(1).length() > 6 ? 0 : Integer.parseInt(m.group(1));
+                    if (m.group(2) != null) title = m.group(2).trim();
+                } else if (t.equals(NOW_PLAYING)) {
+                    chosen = true;
+                } else if (number > 0 && title.isEmpty()) {
+                    title = t;
+                } else if (detail.isEmpty()) {
+                    detail = t;
+                }
+            }
+            if (number == 0 || !keys.add("E" + number)) continue;
+            out.add(new Row(row, new Menu.Item("E" + number, title.isEmpty() ? "Episodio " + number : title,
+                    chosen ? "Reproduciendo" : detail, number, chosen)));
+        }
+        return out;
+    }
+
+    /** What is written in a row. Returns whether it is marked as the chosen one. */
+    private static boolean texts(List<UiNode> nodes, UiNode row, List<String> out) {
+        boolean chosen = row.selected;
+        String only = "";
+        for (UiNode n : nodes) {
+            if (n.target() != row) continue;
+            chosen |= n.selected || n.desc.equals(CHOSEN);
+            if (!n.text.isEmpty() && !out.contains(n.text)) out.add(n.text);
+            if (only.isEmpty() && !n.desc.equals(CHOSEN)) only = n.desc;
+        }
+        if (out.isEmpty() && !only.isEmpty()) out.add(only);
+        return chosen;
     }
 
     /** Where to tap the video, as {x, y}: a spot with no button under it. Null if there is none. */

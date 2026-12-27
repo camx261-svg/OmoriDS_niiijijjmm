@@ -24,6 +24,7 @@ import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
@@ -50,6 +51,9 @@ public final class NoirService extends AccessibilityService {
     /** What goes behind the controls; null for the plain background. Main thread only. */
     Art art;
 
+    /** The list NoirTV has open; null if there is none. Main thread only. */
+    Menu menu;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private HandlerThread thread;
     private Handler worker;
@@ -58,6 +62,7 @@ public final class NoirService extends AccessibilityService {
     private final Detector detector = new Detector(); // worker thread only
     private Timeline time; // worker thread only
     private final Backdrop<Art> backdrop = new Backdrop<>(); // worker thread only
+    private final Roll roll = new Roll(); // worker thread only
     private final StringBuilder trace = new StringBuilder(); // worker thread only
     private final Runnable look = this::look;
 
@@ -70,6 +75,8 @@ public final class NoirService extends AccessibilityService {
         int windows;
         /** NoirTV has a menu in a window of its own, and that window is the one that gets "back". */
         boolean menuWindow;
+        /** The part in view of the list NoirTV has open, or null. */
+        Menu menu;
 
         long area() { return (long) bounds.width() * bounds.height(); }
     }
@@ -136,6 +143,7 @@ public final class NoirService extends AccessibilityService {
             time = Timeline.read(time, (long) bar.value, (long) bar.max, SystemClock.uptimeMillis());
         }
         publishTime();
+        Menu list = remember(s);
         if (s.present) illustrate(s, seen);
         Art behind = backdrop.shown();
         main.post(() -> {
@@ -145,7 +153,8 @@ public final class NoirService extends AccessibilityService {
                 worker.removeCallbacks(look);
                 worker.postDelayed(look, POLL_MS);
             }
-            if (seen.equals(showing) && behind == art) return;
+            if (seen.equals(showing) && behind == art && Objects.equals(list, menu)) return;
+            menu = list;
             showing = seen;
             art = behind;
             PanelActivity.showingChanged();
@@ -156,9 +165,8 @@ public final class NoirService extends AccessibilityService {
     private void illustrate(Screen s, Showing seen) {
         UiNode start = Finder.startButton(s.nodes);
         // The page's picture fills it from the top down to that button.
-        boolean page = start != null && !s.menuWindow && start.top - s.bounds.top > s.bounds.height() / 4;
-        boolean clear = !s.menuWindow && !Finder.playerControlsVisible(s.nodes)
-                && Finder.byLabel(s.nodes, Finder.CLOSE) == null;
+        boolean page = start != null && !s.menuWindow && s.menu == null && start.top - s.bounds.top > s.bounds.height() / 4;
+        boolean clear = clear(s);
         Backdrop.Shot shot = backdrop.next(seen, Finder.browsing(s.nodes), page, clear, SystemClock.uptimeMillis());
         if (shot == Backdrop.Shot.NONE) return;
         Rect part = new Rect(s.bounds);
@@ -168,16 +176,18 @@ public final class NoirService extends AccessibilityService {
         takeScreenshot(s.displayId, here::post, new TakeScreenshotCallback() {
             @Override public void onSuccess(ScreenshotResult result) {
                 Art made = null;
+                // Something may have opened just before the picture was taken.
+                boolean good = shot == Backdrop.Shot.COVER || clear(fresh());
                 try (HardwareBuffer buffer = result.getHardwareBuffer()) {
                     Bitmap screen = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
-                    if (screen != null) {
+                    if (screen != null && good) {
                         Bitmap copy = screen.copy(Bitmap.Config.ARGB_8888, false);
                         made = shot == Backdrop.Shot.COVER ? Art.ofPage(copy, part) : Art.ofFrame(copy, part);
                     }
                 } catch (RuntimeException e) {
                     note("fondo: " + e);
                 }
-                note("fondo " + shot + ": " + (made == null ? "vacío" : "listo"));
+                note("fondo " + shot + ": " + (!good ? "tapado" : made == null ? "vacío" : "listo"));
                 backdrop.took(shot, made);
                 main.post(() -> lookIn(0));
             }
@@ -186,6 +196,23 @@ public final class NoirService extends AccessibilityService {
                 note("fondo " + shot + ": error " + error);
                 backdrop.took(shot, null);
             }
+        });
+    }
+
+    /** Nothing but the video on screen. */
+    private boolean clear(Screen s) {
+        return s.present && s.windows == 1 && s.menu == null && Finder.byLabel(s.nodes, Finder.CLOSE) == null
+                && Finder.looksLikeHiddenPlayer(s.nodes, s.area());
+    }
+
+    /** The open list with everything seen of it so far. */
+    private Menu remember(Screen s) { return s.menu == null ? null : roll.add(s.menu, detector.title()); }
+
+    private void publishMenu(Menu list) {
+        main.post(() -> {
+            if (instance != this || Objects.equals(list, menu)) return;
+            menu = list;
+            PanelActivity.showingChanged();
         });
     }
 
@@ -228,6 +255,15 @@ public final class NoirService extends AccessibilityService {
         run(() -> player(name, nodes -> Finder.byLabel(nodes, label)), done);
     }
 
+    /** Scrolls NoirTV's list a little to read more of it. The result is empty once all of it is known. */
+    boolean readOn(Consumer<String> done) { return run(this::readMore, done); }
+
+    boolean choose(Menu.Kind kind, Menu.Item item, Consumer<String> done) {
+        return run(() -> pick(kind, item), done);
+    }
+
+    boolean chooseSeason(String name, Consumer<String> done) { return run(() -> pickSeason(name), done); }
+
     void back(Consumer<String> done) { run(this::goBack, done); }
 
     void diagnose(Consumer<String> done) {
@@ -247,7 +283,7 @@ public final class NoirService extends AccessibilityService {
             String result;
             try {
                 result = job.run();
-                if (result.indexOf('\n') < 0) note(result); // the diagnosis itself is not a step
+                if (!result.isEmpty() && result.indexOf('\n') < 0) note(result); // the diagnosis itself is not a step
             } catch (RuntimeException e) {
                 result = "Error: " + e;
             }
@@ -305,6 +341,7 @@ public final class NoirService extends AccessibilityService {
             Screen s = fresh();
             if (!s.present) return notOpen();
             Finder.Step next = Finder.next(s.nodes, s.menuWindow, inPlayer, s.area(), find);
+            if (s.menu != null && s.menu.kind == Menu.Kind.RESUME) return "Primero elige si continuar";
             note(next + " (" + s.nodes.size() + " elementos, " + s.windows + " ventanas)");
             switch (next) {
                 case LOCKED:
@@ -329,6 +366,116 @@ public final class NoirService extends AccessibilityService {
                 default:
                     return notFound(name);
             }
+        }
+        return notFound(name);
+    }
+
+    private String readMore() {
+        Screen s = fresh();
+        if (s.menu == null) return "";
+        remember(s);
+        if (!roll.allTabs) {
+            UiNode tab = Finder.season(s.nodes, null);
+            if (tab == null || !scroll(tab.scroller(), true)) roll.allTabs = true;
+        } else if (!roll.bottom) {
+            if (!scroll(Finder.scroller(s.nodes), true)) roll.bottom = true;
+        } else if (!roll.top) {
+            if (!scroll(Finder.scroller(s.nodes), false)) roll.top = true;
+        } else {
+            return "";
+        }
+        publishMenu(remember(fresh()));
+        return "…";
+    }
+
+    /** Scrolls a list of NoirTV by about a screenful. False when it was already at the end. */
+    private boolean scroll(UiNode list, boolean forward) {
+        if (list == null) return false;
+        AccessibilityNodeInfo info = (AccessibilityNodeInfo) list.source;
+        AccessibilityNodeInfo.AccessibilityAction action = forward
+                ? AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD
+                : AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD;
+        if (!info.getActionList().contains(action)) return false;
+        String before = inView(fresh());
+        if (!info.performAction(action.getId())) return false;
+        if (!waitUntil(s -> !inView(s).equals(before), 900)) return false;
+        // Until it stops: a press on something that moves can land on its neighbour.
+        String[] last = {""};
+        waitUntil(s -> {
+            String now = inView(s);
+            boolean still = now.equals(last[0]);
+            last[0] = now;
+            return still;
+        }, 900);
+        return true;
+    }
+
+    /** What the open list shows and where, to notice when it moves. */
+    private static String inView(Screen s) {
+        if (s.menu == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (Menu.Item i : s.menu.items) {
+            UiNode n = Finder.item(s.nodes, i.key);
+            b.append(i.key).append('@').append(n == null ? 0 : n.top).append(' ');
+        }
+        for (String t : s.menu.tabs) {
+            UiNode n = Finder.season(s.nodes, t);
+            b.append(t).append('@').append(n == null ? 0 : n.left).append(' ');
+        }
+        return b.toString();
+    }
+
+    private String pick(Menu.Kind kind, Menu.Item item) {
+        String name = item.number > 0 ? "Episodio " + item.number : item.label;
+        begin(name);
+        for (int step = 0; step < 80; step++) {
+            Screen s = fresh();
+            if (s.menu == null || s.menu.kind != kind) return "Esa lista ya no está abierta";
+            remember(s);
+            UiNode n = Finder.item(s.nodes, item.key);
+            if (n == null) {
+                if (!scroll(Finder.scroller(s.nodes), !roll.above(item.key, s.menu))) return notFound(name);
+                continue;
+            }
+            String r = press(n, s.displayId, name);
+            if (r.startsWith("✓")) tidyUp(kind);
+            return r;
+        }
+        return notFound(name);
+    }
+
+    /** NoirTV closes some lists by itself after a choice; the rest are closed here. */
+    private void tidyUp(Menu.Kind kind) {
+        if (waitUntil(s -> s.menu == null || s.menu.kind != kind, kind == Menu.Kind.EPISODES ? 1500 : 1200)) {
+            if (kind != Menu.Kind.RESUME) return;
+            SystemClock.sleep(300);
+        }
+        Screen s = fresh();
+        // After the question about resuming, the episodes may still be open behind it.
+        if (s.menu != null && s.menu.kind != Menu.Kind.RESUME) closeMenu(s);
+    }
+
+    private String pickSeason(String name) {
+        begin(name);
+        for (int step = 0; step < 30; step++) {
+            Screen s = fresh();
+            if (s.menu == null || s.menu.kind != Menu.Kind.EPISODES) return "Esa lista ya no está abierta";
+            UiNode n = Finder.season(s.nodes, name);
+            if (n != null) {
+                String before = inView(s);
+                String r = press(n, s.displayId, name);
+                if (!r.startsWith("✓")) return r;
+                waitUntil(w -> w.menu != null && !inView(w).equals(before), 1500);
+                SystemClock.sleep(200);
+                roll.expectTab(name);
+                publishMenu(remember(fresh()));
+                return r;
+            }
+            UiNode any = Finder.season(s.nodes, null);
+            if (any == null) return notFound(name);
+            Menu known = remember(s);
+            boolean forward = known.tabs.indexOf(name) > known.tabs.indexOf(s.menu.tabs.get(0));
+            if (!scroll(any.scroller(), forward)) return notFound(name);
         }
         return notFound(name);
     }
@@ -374,6 +521,8 @@ public final class NoirService extends AccessibilityService {
                 return systemBack() ? "✓ Volver" : "NoirTV no aceptó: Volver";
             }
         }
+        // Some window without a button of its own to leave it.
+        if (b == null && !Finder.browsing(s.nodes)) return systemBack() ? "✓ Volver" : "NoirTV no aceptó: Volver";
         return b == null ? "Aquí no hay botón Volver" : press(b, s.displayId, "Volver");
     }
 
@@ -547,6 +696,12 @@ public final class NoirService extends AccessibilityService {
             }
         }
         s.menuWindow = s.windows > 1 && topFocused;
+        Menu m = Finder.menu(s.nodes);
+        if (m != null && (m.kind == Menu.Kind.RESUME || detector.inPlayer())) {
+            s.menu = m;
+            // Android may leave out the windows behind such a list, so counting them is not enough.
+            s.menuWindow |= m.kind.ownWindow();
+        }
         return s;
     }
 
@@ -561,6 +716,8 @@ public final class NoirService extends AccessibilityService {
             n.value = range.getCurrent();
             n.max = range.getMax();
         }
+        n.selected = info.isSelected() || info.isChecked();
+        n.scrollable = info.isScrollable();
         out.add(n);
         for (int i = 0; i < info.getChildCount(); i++) {
             AccessibilityNodeInfo c = info.getChild(i);
@@ -576,6 +733,7 @@ public final class NoirService extends AccessibilityService {
                 .append(s.bounds.toShortString())
                 .append("\npanel=").append(detector.observe(s.nodes, true, s.area()).mode)
                 .append(" título=").append(Finder.title(s.nodes))
+                .append("\nlista=").append(s.menu == null ? "no" : s.menu.kind + " " + s.menu.items.size() + " " + s.menu.tabs + " " + s.menu.tab)
                 .append("\nficha=").append(Finder.startButton(s.nodes) != null)
                 .append(" menú=").append(Finder.browsing(s.nodes))
                 .append(" controles=").append(Finder.playerControlsVisible(s.nodes))
@@ -583,8 +741,8 @@ public final class NoirService extends AccessibilityService {
                 .append(" ventanas=").append(s.windows).append(s.menuWindow ? " (menú)" : "")
                 .append(" elementos=").append(s.nodes.size()).append('\n');
         for (UiNode n : s.nodes) {
-            if (!n.clickable && n.text.isEmpty() && n.desc.isEmpty() && n.max == 0) continue;
-            b.append(n.clickable ? "[●] " : "[ ] ");
+            if (!n.clickable && !n.scrollable && n.text.isEmpty() && n.desc.isEmpty() && n.max == 0) continue;
+            b.append(n.clickable ? "[●] " : "[ ] ").append(n.selected ? "elegido " : "").append(n.scrollable ? "lista " : "");
             if (!n.text.isEmpty()) b.append('"').append(n.text).append("\" ");
             if (!n.desc.isEmpty()) b.append('<').append(n.desc).append("> ");
             if (n.max != 0) b.append("barra ").append(n.value).append('/').append(n.max).append(' ');
