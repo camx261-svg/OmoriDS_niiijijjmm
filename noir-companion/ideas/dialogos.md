@@ -78,6 +78,35 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 70. ¡Rem despertó! ¡¡Y LE ROMPIÓ LOS DEDOS!! ¡El amor es hermoso!
 71. ¿Que si ya leí las novelas? ¡Volví de la muerte para leerlas OTRA VEZ!
 
+### Especial Re:Zero
+*Extra de Michi: se suman a sus 50*
+
+51. ¡¡RE:ZERO ES PEAK FICTION!! ¡¡PEAK!! ¡¡FICTION!!
+52. ¿Que quién es Rem? …¡¡¿QUE QUIÉN ES REM?!!
+53. ¡Emilia! ¡Rem! ¡NO ME HAGAS ELEGIR! …¡Puck! ¡Es gato!
+54. ¡Dijo "yo amo a Emilia"! ¡¡Y REM SONRIÓ!! ¡¡YO NO!!
+55. ¡Empecemos de cero! ¡No, desde CERO! ¡¡CAPÍTULO 18, LLORÉ!!
+56. ¡Mi cerebro TIEEEMBLA! ¡Ah, no, estoy ronroneando!
+57. ¡¿Eres… PEREZOSO?! ¡Sí! ¡Duermo dieciséis horas! ¡Soy gata!
+58. ¡Betelgeuse se come los dedos! ¡Y yo aquí con mis croquetas!
+59. ¡Subaru regresa al morir! ¡Yo tengo siete vidas! ¡Somos iguales!
+60. ¡No puede contarle a NADIE! ¡Yo no aguanto ni un spoiler!
+61. ¡Te amo, te amo, te amo! …¡Satella, suéltale el corazón!
+62. ¡Equidna te invita un té! ¡¡NO PREGUNTES DE QUÉ ES!!
+63. ¡Beatriz esperó cuatrocientos años! ¡¡ABRÁCENLA!! ¡"Supongo"!
+64. ¡"¡Elígeme, Betty!"! ¡¡Y ELLA LE DIO LA MANO!! ¡¡NOOO, MIS OJOS!!
+65. ¡Otto le dio un puñetazo a Subaru! ¡ESO es un amigo!
+66. ¡Regulus habla de sus derechos! ¡Y SIGUE! ¡¡YA CÁLLENLO!!
+67. ¡El conejo es chiquito y tierno! ¡¡NO ES TIERNO!! ¡¡CORRE!!
+68. ¡Se salta el opening para darte más historia! ¡SOLO A ÉL SE LO PERDONO!
+69. ¿Ya viste el anime? ¡Ahora las novelas! ¡Nos vemos el próximo año!
+70. ¡En la novela sufre MÁS! ¡¿Cómo que MÁS?! ¡¡SÍ, MÁS!!
+71. ¡Arco 6: una torre, un examen y CERO paz mental!
+72. ¡Shaula grita "¡Maestro!" y Subaru ni la conoce! ¡La amo!
+73. ¡Arco 7: Natsumi Schwartz! ¡¡QUÉ PORTE!! ¡¡QUÉ PELUCA!!
+74. ¡Tappei, déjalo descansar! ¡UN capítulo! ¡¡UNITO!!
+75. ¡Empezó como novela web en 2012! ¡Subaru no duerme desde entonces!
+
 ## Don Claqueta
 *Películas · el crítico insoportable*
 
