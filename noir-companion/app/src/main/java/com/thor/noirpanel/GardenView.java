@@ -1,0 +1,359 @@
+package com.thor.noirpanel;
+
+import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+
+import java.util.Random;
+
+/** The sections as a garden: home in the middle and the rest around it. The one chosen takes over the screen. */
+@SuppressLint("ViewConstructor")
+final class GardenView extends View {
+    interface Listener { void chosen(Section section); }
+
+    private static final Section[] ALL = Section.values();
+    private static final long IDLE_FRAME_MS = 33, NOTICE_MS = 3500;
+    private static final float PETAL = 43, HOME = 60, TRICK_S = 0.9f;
+
+    private final Listener listener;
+    private final Icons icons = new Icons();
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final Random random = new Random();
+    private final Sparks sparks = new Sparks(getResources().getDisplayMetrics().density);
+
+    private final Spring[] grown = new Spring[ALL.length], press = new Spring[ALL.length];
+    private final float[] trick = new float[ALL.length]; // 1: at rest
+    private final Shader[] skin = new Shader[ALL.length], glow = new Shader[ALL.length], sheet = new Shader[ALL.length];
+    private final Spring take = new Spring(0, 90, 0.28f); // 1: the chosen section fills the screen
+    private Section taken; // stays while the screen is given back
+    private boolean open; // the chosen section has the screen, or is on its way
+
+    private float u = 1; // one unit of the drawing, made for a view of 472 × 411
+    private float seconds, nextTrick = 1.5f;
+    private long lastFrame, enteredAt, noticeUntil;
+    private boolean overPicture;
+    private String notice = "", state = "";
+    private int touched = -1;
+
+    GardenView(Context c, Listener listener) {
+        super(c);
+        this.listener = listener;
+        for (int i = 0; i < ALL.length; i++) {
+            grown[i] = new Spring(0, 130, 0.62f);
+            press[i] = new Spring(0, 420, 0.65f);
+            trick[i] = 1;
+        }
+        line.setStyle(Paint.Style.STROKE);
+        text.setColor(0xFFFFFFFF);
+        text.setTypeface(Typeface.DEFAULT_BOLD);
+        setContentDescription("Secciones de NoirTV");
+    }
+
+    /** Everything sprouts from the middle again. */
+    void enter() {
+        for (Spring s : grown) {
+            s.target = 0;
+            s.settle();
+            s.target = 1;
+        }
+        enteredAt = SystemClock.uptimeMillis();
+        wake();
+    }
+
+    /** Back to the whole garden at once. */
+    void reset() {
+        open = false;
+        taken = null;
+        take.target = 0;
+        take.settle();
+    }
+
+    /** The size of the flower in the middle, in pixels; 0 when it is not in sight. */
+    float homeRadius() { return open ? 0 : HOME * u; }
+
+    Section taken() { return open ? taken : null; }
+
+    /** Something plays behind: the picture shows through. */
+    void setOverPicture(boolean over) {
+        overPicture = over;
+        wake();
+    }
+
+    /** What the chosen section says below its name. */
+    void setState(String state) {
+        this.state = state;
+        wake();
+    }
+
+    void release() {
+        open = false;
+        take.target = 0;
+        wake();
+    }
+
+    void notice(String text) {
+        notice = text;
+        noticeUntil = SystemClock.uptimeMillis() + NOTICE_MS;
+        wake();
+    }
+
+    private static boolean moves() { return ValueAnimator.areAnimatorsEnabled(); }
+
+    private void wake() {
+        if (!moves()) {
+            for (int i = 0; i < ALL.length; i++) {
+                grown[i].settle();
+                press[i].settle();
+            }
+            take.settle();
+        }
+        postInvalidateOnAnimation();
+    }
+
+    // ---- Places
+
+    private float cx() { return getWidth() / 2f; }
+
+    private float cy() { return getHeight() / 2f - 9 * u; }
+
+    private float x(int i, float spread) {
+        return i == 0 ? cx() : cx() + (float) Math.sin((i - 1) * Math.PI / 4) * (getWidth() / 2f - 54 * u) * spread;
+    }
+
+    private float y(int i, float spread) {
+        return i == 0 ? cy() : cy() - (float) Math.cos((i - 1) * Math.PI / 4) * (getHeight() / 2f - 61 * u) * spread;
+    }
+
+    private float radius(int i) { return (i == 0 ? HOME : PETAL) * u; }
+
+    @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        u = Math.min(w / 472f, h / 411f);
+        for (int i = 0; i < ALL.length; i++) {
+            float r = radius(i);
+            int main = ALL[i].main;
+            skin[i] = new LinearGradient(-r, -r, r, r, ALL[i].light, main, Shader.TileMode.CLAMP);
+            glow[i] = new RadialGradient(0, 0, r * 1.75f, main & 0xFFFFFF | 0x80000000, main & 0xFFFFFF, Shader.TileMode.CLAMP);
+            sheet[i] = new LinearGradient(0, 0, w, h, shade(main, 0.68f), main, Shader.TileMode.CLAMP);
+        }
+    }
+
+    private static int shade(int color, float k) {
+        return 0xFF000000 | (int) ((color >> 16 & 255) * k) << 16 | (int) ((color >> 8 & 255) * k) << 8 | (int) ((color & 255) * k);
+    }
+
+    // ---- Drawing
+
+    @Override protected void onDraw(Canvas c) {
+        long now = SystemClock.uptimeMillis();
+        float dt = lastFrame == 0 || now - lastFrame > 200 ? 0.016f : (now - lastFrame) / 1000f;
+        lastFrame = now;
+        boolean busy = step(now, dt);
+
+        if (overPicture) c.drawColor(0xB0000000);
+        float t = Math.max(0, take.value);
+        if (t < 0.98f) {
+            drawWave(c, t);
+            for (int i = 0; i < ALL.length; i++) if (ALL[i] != taken) drawPetal(c, i, t);
+        }
+        if (taken != null) drawTaken(c, taken.ordinal(), t);
+        sparks.draw(c, taken == null ? 0xFFFFFF : taken.light);
+        if (now < noticeUntil) drawNotice(c);
+
+        if (busy) postInvalidateOnAnimation();
+        else if (moves()) postInvalidateDelayed(IDLE_FRAME_MS);
+        else if (now < noticeUntil) postInvalidateDelayed(noticeUntil - now);
+    }
+
+    private boolean step(long now, float dt) {
+        boolean busy = sparks.step(dt) | take.step(dt);
+        for (int i = 0; i < ALL.length; i++) {
+            busy |= press[i].step(dt);
+            if (now >= enteredAt + i * 45L) busy |= grown[i].step(dt);
+            else busy = true;
+            if (trick[i] < 1) {
+                trick[i] = Math.min(1, trick[i] + dt / TRICK_S);
+                busy = true;
+            }
+        }
+        if (!open && take.value < 0.02f && take.target == 0) taken = null;
+        if (moves()) {
+            seconds += dt;
+            if (seconds > nextTrick) {
+                trick[open ? taken.ordinal() : random.nextInt(ALL.length)] = 0;
+                nextTrick = seconds + (open ? 3.5f : 1.3f + 1.2f * random.nextFloat());
+            }
+        }
+        return busy;
+    }
+
+    private void drawWave(Canvas c, float t) {
+        float r = 78 * u * Math.max(0, grown[0].value) * (1 + t);
+        path.rewind();
+        for (int i = 0; i < 360; i++) {
+            double a = Math.PI * i / 180, q = r + 3 * u * Math.sin(26 * a - seconds * 2);
+            float px = cx() + (float) (q * Math.sin(a)), py = cy() - (float) (q * Math.cos(a));
+            if (i == 0) path.moveTo(px, py);
+            else path.lineTo(px, py);
+        }
+        path.close();
+        line.setStrokeWidth(3 * u);
+        line.setColor(0x38FFFFFF);
+        c.drawPath(path, line);
+    }
+
+    private float turn(int i) { return i * 0.4f + (i == 0 ? 0.35f : i % 2 == 0 ? 0.22f : -0.22f) * seconds; }
+
+    /** Each floats at its own pace. */
+    private float sway(int i) { return i == 0 ? 0 : 3 * u * (float) Math.sin(seconds * (1.1 + i * 0.13) + i * 2); }
+
+    private void drawPetal(Canvas c, int i, float t) {
+        float in = Math.max(0, grown[i].value), spread = grown[i].value * (1 + 0.8f * t);
+        float x = x(i, spread), y = y(i, spread) + sway(i);
+        float r = radius(i) * in * (1 - 0.14f * press[i].value) * Math.max(0, 1 - t);
+        if (r <= 0) return;
+        c.save();
+        c.translate(x, y);
+        fill.setColor(0xFFFFFFFF); // its alpha counts for the shaders too
+        fill.setShader(glow[i]);
+        c.drawCircle(0, 0, radius(i) * 1.75f, fill);
+        StageView.flower(path, 0, 0, r, ALL[i].petals, ALL[i].depth * (1 + 0.8f * press[i].value), turn(i));
+        fill.setShader(skin[i]);
+        c.drawPath(path, fill);
+        fill.setShader(null);
+        line.setStrokeWidth(1.7f * u);
+        line.setColor(0xCCFFFFFF);
+        c.drawPath(path, line);
+        icons.draw(c, ALL[i], 0, i == 0 ? -r * 0.15f : 0, r * (i == 0 ? 0.95f : 1.02f), 0xFFFFFFFF, ALL[i].main, trick[i]);
+        text.setAlpha((int) (255 * Math.min(1, in) * Math.max(0, 1 - 2 * t)));
+        text.setTextAlign(Paint.Align.CENTER);
+        text.setTextSize(14 * u);
+        text.setShadowLayer(4 * u, 0, 0, 0xFF000000);
+        if (i == 0) text.clearShadowLayer();
+        c.drawText(ALL[i].label, 0, i == 0 ? r * 0.62f : radius(i) + 16 * u, text);
+        text.clearShadowLayer();
+        text.setAlpha(255);
+        c.restore();
+    }
+
+    /** From a petal in its place to the whole screen, with the icon peeking out of the corner. */
+    private void drawTaken(Canvas c, int i, float t) {
+        Section s = ALL[i];
+        float w = getWidth(), h = getHeight(), k = Math.min(1, t);
+        float x = x(i, 1), y = y(i, 1) + sway(i) * (1 - k);
+        float r = radius(i) * (1 - 0.14f * press[i].value) + 1.35f * (float) Math.hypot(w, h) * t;
+        StageView.flower(path, x, y, r, s.petals, s.depth, turn(i));
+        c.save();
+        c.translate(x, y);
+        path.offset(-x, -y);
+        fill.setColor(0xFFFFFFFF);
+        fill.setShader(skin[i]);
+        c.drawPath(path, fill);
+        path.offset(x, y);
+        c.restore();
+        fill.setShader(sheet[i]);
+        fill.setAlpha((int) (255 * k));
+        c.drawPath(path, fill);
+        fill.setShader(null);
+        fill.setAlpha(255);
+        line.setStrokeWidth(1.7f * u);
+        line.setColor(0xCCFFFFFF);
+        c.drawPath(path, line);
+
+        float big = 300 * u, ix = x + (w - 0.40f * big - x) * t, iy = y + (h - 0.36f * big - y) * t;
+        iy += 4 * u * k * (float) Math.sin(seconds * 1.4);
+        // A flower of light turns behind the icon.
+        StageView.flower(path, ix, iy, 190 * u * t, s.petals, s.depth, seconds * 0.12f);
+        fill.setColor(0x1FFFFFFF);
+        c.drawPath(path, fill);
+        float small = radius(i) * (i == 0 ? 0.95f : 1.02f);
+        c.save();
+        c.rotate(-10 * t, ix, iy);
+        icons.draw(c, s, ix, iy, small + (big - small) * t, 0xFFFFFFFF, s.main, trick[i]);
+        c.restore();
+
+        int alpha = (int) (255 * Math.max(0, Math.min(1, 2 * t - 1)));
+        if (alpha == 0) return;
+        text.setTextAlign(Paint.Align.LEFT);
+        text.setAlpha(alpha);
+        text.setTextSize(54 * u);
+        c.drawText(s.label, 26 * u - 40 * u * (1 - k), 122 * u, text);
+        text.setTextSize(16 * u);
+        c.drawText(state, 29 * u, 150 * u, text);
+        text.setTextSize(13 * u);
+        text.setAlpha(alpha * 4 / 5);
+        c.drawText("Toca para ver el jardín", 26 * u, h - 20 * u, text);
+        text.setAlpha(255);
+    }
+
+    private void drawNotice(Canvas c) {
+        text.setTextAlign(Paint.Align.CENTER);
+        text.setTextSize(15 * u);
+        float half = Math.min(getWidth() / 2f - 8 * u, text.measureText(notice) / 2 + 18 * u), y = getHeight() - 30 * u;
+        fill.setColor(0xF01C1C22);
+        c.drawRoundRect(cx() - half, y - 21 * u, cx() + half, y + 21 * u, 21 * u, 21 * u, fill);
+        c.drawText(notice, cx(), y + 5 * u, text);
+    }
+
+    // ---- Touch
+
+    private int find(float px, float py) {
+        int best = -1;
+        float least = 1.35f;
+        for (int i = 0; i < ALL.length; i++) {
+            float d = (float) Math.hypot(px - x(i, 1), py - y(i, 1)) / radius(i);
+            if (d < least) {
+                least = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    @SuppressLint("ClickableViewAccessibility") // there is one action for each place, not one for the view
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        int action = e.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            touched = open ? -1 : find(e.getX(), e.getY());
+            if (touched >= 0) press[touched].target = 1;
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            int was = touched;
+            touched = -1;
+            if (was >= 0) press[was].target = 0;
+            if (action == MotionEvent.ACTION_UP) {
+                if (open) release();
+                else if (was >= 0 && was == find(e.getX(), e.getY())) choose(was);
+                if (was >= 0 || !open) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            }
+        }
+        wake();
+        return true;
+    }
+
+    private void choose(int i) {
+        taken = ALL[i];
+        open = true;
+        state = "";
+        noticeUntil = 0;
+        take.target = 0;
+        take.settle();
+        take.target = 1;
+        trick[i] = 0;
+        nextTrick = seconds + 4;
+        if (moves()) sparks.burst(x(i, 1), y(i, 1), radius(i));
+        listener.chosen(taken);
+    }
+}

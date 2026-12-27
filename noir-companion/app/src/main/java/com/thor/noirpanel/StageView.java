@@ -14,11 +14,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Random;
-
 /** The player's controls: a ring that is the progress bar, a flower to pause, and both sides to skip. */
 @SuppressLint("ViewConstructor")
 final class StageView extends View {
@@ -39,8 +34,6 @@ final class StageView extends View {
     private static final int GLASS = 0x80000000, FAINT = 0x55FFFFFF, EDGE = 0x59FFFFFF, RIM = 0xCCFFFFFF;
     private static final long IDLE_FRAME_MS = 33;
 
-    private static final class Spark { float x, y, vx, vy, life, size, spin; int petals; }
-
     private final Listener listener;
     private final float dp = getResources().getDisplayMetrics().density;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -48,8 +41,7 @@ final class StageView extends View {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final RectF box = new RectF();
-    private final Random random = new Random();
-    private final List<Spark> sparks = new ArrayList<>();
+    private final Sparks sparks = new Sparks(dp);
 
     private final Spring alive = new Spring(1, 120, 0.65f); // 1 playing, 0 paused
     private final Spring press = new Spring(0, 500, 0.6f);
@@ -67,6 +59,7 @@ final class StageView extends View {
     private float chosen; // where the finger is on the ring
     private int notch;
     private float seconds;
+    private float sprout;
     private long lastFrame;
 
     StageView(Context c, Listener listener) {
@@ -79,8 +72,17 @@ final class StageView extends View {
         setContentDescription("Pausa o reproducción");
     }
 
-    /** Plays the entrance again; for when a video has just started. */
-    void enter() {
+    /**
+     * Plays the entrance again; for when a video has just started.
+     *
+     * @param from the size of a flower already in that place, which becomes this one; 0 if there is none
+     */
+    void enter(float from) {
+        sprout = from;
+        if (from > 0) {
+            accent = accentTo = Art.RED;
+            accentAt = 1;
+        }
         enter.value = 0;
         enter.target = 1;
         wake();
@@ -108,7 +110,7 @@ final class StageView extends View {
         if (this.playing != playing) {
             this.playing = playing;
             alive.target = playing ? 1 : 0;
-            burst();
+            if (moves() && getWidth() > 0) sparks.burst(cx(), cy(), flower());
         }
         wake();
     }
@@ -134,7 +136,7 @@ final class StageView extends View {
     /** A circle with waves on its edge. */
     static void flower(Path p, float x, float y, float r, int petals, float depth, float turn) {
         p.rewind();
-        int steps = petals * 16;
+        int steps = Math.max(96, petals * 16);
         for (int i = 0; i < steps; i++) {
             double t = 2 * Math.PI * i / steps;
             double q = r * (1 + depth * Math.cos(petals * t));
@@ -159,7 +161,7 @@ final class StageView extends View {
         drawSide(c, 1, rightLabel);
         drawRing(c);
         drawFlower(c);
-        drawSparks(c);
+        sparks.draw(c, accent);
 
         if (busy) postInvalidateOnAnimation();
         else if (playing && moves()) postInvalidateDelayed(IDLE_FRAME_MS);
@@ -180,17 +182,7 @@ final class StageView extends View {
             accent = (int) new ArgbEvaluator().evaluate(accentAt, accentFrom, accentTo);
             busy = true;
         }
-        for (Iterator<Spark> it = sparks.iterator(); it.hasNext(); ) {
-            Spark s = it.next();
-            s.life -= dt / 0.8f;
-            s.x += s.vx * dt;
-            s.y += s.vy * dt;
-            s.vx *= 1 - 2 * dt;
-            s.vy += 260 * dp * dt;
-            if (s.life <= 0) it.remove();
-            busy = true;
-        }
-        return busy;
+        return busy | sparks.step(dt);
     }
 
     private void drawRing(Canvas c) {
@@ -239,7 +231,7 @@ final class StageView extends View {
 
     private void drawFlower(Canvas c) {
         float x = cx(), y = cy(), breath = 0.015f * (float) Math.sin(seconds * 2.2) * alive.value;
-        float r = flower() * Math.max(0, enter.value) * (1 - 0.12f * press.value + breath);
+        float r = Math.max(0, sprout + (flower() - sprout) * enter.value) * (1 - 0.12f * press.value + breath);
         float depth = 0.085f * alive.value + 0.06f * press.value;
         flower(path, x, y, r, PETALS, depth, seconds * 0.35f);
         fill.setColor(accent);
@@ -315,14 +307,6 @@ final class StageView extends View {
         }
     }
 
-    private void drawSparks(Canvas c) {
-        for (Spark s : sparks) {
-            flower(path, s.x, s.y, s.size * s.life, s.petals, 0.2f, s.spin * s.life * 6);
-            fill.setColor(alpha(s.petals == 4 ? 0xFFFFFF : accent, (int) (255 * Math.min(1, s.life * 1.5f))));
-            c.drawPath(path, fill);
-        }
-    }
-
     private static int alpha(int color, int a) { return color & 0xFFFFFF | a << 24; }
 
     private void fit(Canvas c, String s, float x, float y, float sp, float width) {
@@ -330,26 +314,6 @@ final class StageView extends View {
         float w = text.measureText(s);
         if (w > width && width > 0) text.setTextSize(sp * dp * width / w);
         c.drawText(s, x, y, text);
-    }
-
-    /** Petals fly off the flower. */
-    private void burst() {
-        if (!moves() || getWidth() == 0) return;
-        sparks.clear();
-        for (int i = 0; i < 16; i++) {
-            Spark s = new Spark();
-            double a = 2 * Math.PI * (i + random.nextFloat()) / 16;
-            float v = (150 + 170 * random.nextFloat()) * dp;
-            s.x = cx() + flower() * (float) Math.sin(a);
-            s.y = cy() - flower() * (float) Math.cos(a);
-            s.vx = v * (float) Math.sin(a);
-            s.vy = -v * (float) Math.cos(a);
-            s.size = (4 + 6 * random.nextFloat()) * dp;
-            s.spin = random.nextFloat() * 2 - 1;
-            s.petals = i % 3 == 0 ? 4 : 5;
-            s.life = 0.7f + 0.3f * random.nextFloat();
-            sparks.add(s);
-        }
     }
 
     // ---- Touch

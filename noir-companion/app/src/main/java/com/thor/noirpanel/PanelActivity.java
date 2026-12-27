@@ -33,7 +33,7 @@ import java.util.function.Consumer;
 
 /** The bottom screen: NoirTV's sections and player controls as large buttons. */
 public final class PanelActivity extends Activity {
-    private static final int RED = Art.RED, CARD = 0xFF1C1C22, DARK = 0xFF2A2A32, GREY = 0xFFB4B4BE;
+    private static final int RED = Art.RED, DARK = 0xFF2A2A32, GREY = 0xFFB4B4BE;
     /** Over a picture: see-through buttons and lighter small print. */
     private static final int GLASS = 0x99000000, PALE = 0xFFE4E4EA;
 
@@ -47,6 +47,7 @@ public final class PanelActivity extends Activity {
     private FrameLayout root;
     private ArtView picture;
     private StageView stage; // kept from page to page, so that it never misses a beat
+    private GardenView garden;
     private Art art; // what the page was built with
 
     private static final long TICK_MS = 500;
@@ -72,6 +73,11 @@ public final class PanelActivity extends Activity {
         picture = new ArtView(this);
         screen.addView(picture, new FrameLayout.LayoutParams(-1, -1));
         stage = new StageView(this, new Controls());
+        garden = new GardenView(this, this::go);
+        // The colour of a chosen section reaches the very edges.
+        screen.setClipChildren(false);
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
         screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(
@@ -157,31 +163,56 @@ public final class PanelActivity extends Activity {
     private void say(String text) {
         message = text;
         if (status != null) status.setText(text);
+        else if (!text.startsWith("✓") && !text.equals("…")) garden.notice(text);
     }
 
     /** Sections while browsing; only the controls that make sense while something plays. */
     private View panel(Showing showing) {
         boolean browsing = showing.mode == Showing.Mode.BROWSING;
-        LinearLayout page = column();
-        if (browsing || menu) {
-            page.addView(header(showing), new LinearLayout.LayoutParams(-1, dp(52)));
-            page.addView(row(section("Inicio"), section("En Vivo"), section("Películas")), weight(1));
-            page.addView(row(section("Series"), sheet("Deportes"), sheet("Anime")), weight(1));
-            page.addView(row(sheet("Infantil"),
-                    button("Biblioteca", CARD, 17, ask(NoirService::library)),
-                    button("Buscar", CARD, 17, ask(NoirService::search))), weight(1));
-        } else {
-            return remote(page, showing);
-        }
-        page.addView(row(
-                button("Volver", DARK, 16, ask(NoirService::back)),
-                browsing
-                        ? button("Más…", DARK, 16, v -> open(tools()))
-                        : button("Mando", DARK, 16, v -> {
-                            menu = false;
-                            show();
-                        })), weight(0.8f));
+        return browsing || menu ? sections(browsing) : remote(column(), showing);
+    }
+
+    private View sections(boolean browsing) {
+        status = null;
+        FrameLayout page = new FrameLayout(this);
+        page.setClipChildren(false);
+        ViewGroup before = (ViewGroup) garden.getParent();
+        if (before != null) before.removeView(garden);
+        else garden.enter();
+        garden.setOverPicture(!browsing);
+        page.addView(garden, new FrameLayout.LayoutParams(-1, -1));
+        View back = chip(R.drawable.ic_back, "", "Volver", -1, false, ask(NoirService::back));
+        View other = browsing
+                ? chip(R.drawable.ic_more, "", "Más", -1, false, v -> open(tools()))
+                : chip(R.drawable.ic_player, "", "Mando", -1, false, v -> {
+                    menu = false;
+                    show();
+                });
+        FrameLayout.LayoutParams left = new FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP | Gravity.START);
+        FrameLayout.LayoutParams right = new FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP | Gravity.END);
+        left.setMargins(dp(6), dp(6), 0, 0);
+        right.setMargins(0, dp(6), dp(6), 0);
+        page.addView(back, left);
+        page.addView(other, right);
         return page;
+    }
+
+    /** Asks NoirTV for the section the user chose in the garden. */
+    private void go(Section section) {
+        garden.setState("Abriendo…");
+        ask((s, done) -> {
+            switch (section) {
+                case LIBRARY: s.library(done); break;
+                case SEARCH: s.search(done); break;
+                case SPORTS: case ANIME: case KIDS: s.sheetSection(section.label, done); break;
+                default: s.section(section.label, done); break;
+            }
+        }, text -> {
+            say(text);
+            if (garden.taken() != section) return;
+            if (text.startsWith("✓")) garden.setState("Listo, mira arriba");
+            else garden.release();
+        }).onClick(garden);
     }
 
     /** The page for what is playing: title, stage and options. */
@@ -192,6 +223,7 @@ public final class PanelActivity extends Activity {
         View back = chip(R.drawable.ic_back, "", "Volver", -1, false, ask(NoirService::back));
         View sections = chip(R.drawable.ic_menu, "", "Menú", -1, false, v -> {
             menu = true;
+            garden.reset();
             show();
         });
         top.addView(back, new LinearLayout.LayoutParams(dp(56), -1));
@@ -203,7 +235,7 @@ public final class PanelActivity extends Activity {
         stage.setSides(live ? "◀ Canal" : "−10", live ? "Canal ▶" : "+10");
         stage.setAccent(accent());
         if (stage.getParent() != null) ((ViewGroup) stage.getParent()).removeView(stage);
-        if (starts) stage.enter();
+        if (starts) stage.enter(garden.getParent() == null ? 0 : garden.homeRadius());
         page.addView(stage, weight(1));
 
         if (!showing.options.isEmpty()) {
@@ -399,14 +431,6 @@ public final class PanelActivity extends Activity {
 
     // ---- Actions
 
-    private Button section(String name) {
-        return button(name, CARD, 17, ask((s, done) -> s.section(name, done)));
-    }
-
-    private Button sheet(String name) {
-        return button(name, CARD, 17, ask((s, done) -> s.sheetSection(name, done)));
-    }
-
     private View.OnClickListener ask(Request request) {
         return ask(request, this::say);
     }
@@ -484,7 +508,7 @@ public final class PanelActivity extends Activity {
         b.setMinimumWidth(0);
         b.setStateListAnimator(null);
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(art != null && (color == DARK || color == CARD) ? GLASS : color);
+        shape.setColor(art != null && color == DARK ? GLASS : color);
         shape.setCornerRadius(dp(14));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), shape, null));
         b.setOnClickListener(action);
