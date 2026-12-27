@@ -1,6 +1,6 @@
 # Los diálogos de los personajes
 
-50 por personaje, y 31 más de Re:Zero para Michi. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
+50 por personaje, 31 más de Re:Zero para Michi y 25 "Para recordar" para cada uno de los demás. 🌙 solo de madrugada · 💤 cuando llevas rato sin tocar nada · `/` Zapi cambia de canal.
 Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, octavos del Mundial 2026.
 
 ## Michi
@@ -146,6 +146,34 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 49. 🌙 Fundido a negro. Es decir: váyase a dormir.
 50. 💤 Plano fijo. Sin diálogo. Diez minutos. Por fin, cine de autor.
 
+### Para recordar
+
+51. Ganó La La Land. No, ganó Moonlight. Revisen el sobre antes de hablar.
+52. DiCaprio peleó con un oso para ganar un Óscar. Yo peleo con el control.
+53. "Con ustedes, Adele Dazeem." Travolta, 2014. El mejor guion de esa noche.
+54. ¡No la golpeé! ¡No lo hice! …Ah, hola, Mark. The Room. Cine puro.
+55. ¡Me estás destrozando, Lisa! …Shakespeare jamás se atrevió.
+56. "Es hora de morbiar." Nadie lo dijo en la película. Una pena.
+57. ¡Las abejas no! ¡LAS ABEJAS NO! …Nicolas Cage. Método puro.
+58. Goncharov, de Scorsese, 1973. No existe. Aun así la vi. Magistral.
+59. El primer Sonic tenía dientes humanos. Yo no he vuelto a dormir igual.
+60. A Superman le borraron el bigote por computadora. Lo borraron mal.
+61. "¿Por qué dijiste ese nombre?" Se hicieron amigos por su mamá. Cine.
+62. El Batman con pezones. 1997. Hay trajes que no se perdonan.
+63. Barbie y Oppenheimer el mismo día. Lloré en las dos. En la equivocada.
+64. El balde de palomitas de Dune. No haré comentarios. Hay niños.
+65. Cats. La vi completa. Exijo una disculpa por escrito.
+66. Sharknado. Un tornado. Con tiburones. Por fin alguien con visión.
+67. Aragorn pateó un casco y se rompió dos dedos. Ese grito es real. Oficio.
+68. Shrek compitió en Cannes. El ogro. En Cannes. Y lo merecía.
+69. Jessica, hija única, Illinois, Chicago… Ya se le pegó. De nada.
+70. "Rosebud." Dos horas para eso. …Y qué dos horas.
+71. ¿Pastilla roja o azul? A mi edad, las dos, y después de comer.
+72. ¡Torito! …No me hable de Pepe el Toro. Se me metió un foco en el ojo.
+73. Cantinflas habló diez minutos y no dijo nada. Hoy se llama pódcast.
+74. Michael Bay: explota el auto, explota el puente, explota la trama.
+75. Once hombres para robar un casino. Yo solo entro al cine con mi torta.
+
 ## Maratón
 *Series · sin dormir desde el martes*
 
@@ -199,6 +227,34 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Ya canta un pájaro. Ponle pausa al pájaro.
 49. 🌙 Vete a dormir. Uno de los dos tiene que lograrlo.
 50. 💤 zzz… zzz… ¡NO ESTABA DORMIDO! Descansaba los ojos.
+
+### Para recordar
+
+51. Un vaso de café en Winterfell. Lo entiendo. Yo tampoco lo suelto.
+52. ¡PIVOTE! ¡PIVOTE! ¡PIVOOOTE!… Así subí el sillón donde no duermo.
+53. Aventó la pizza y se quedó en el techo. A la primera toma. Yo ni el sueño.
+54. Un episodio entero persiguiendo una mosca. Yo lo vi. Yo ERA la mosca.
+55. Ozymandias. Diez de diez. …Abrázame.
+56. ¿Una boda en Juego de Tronos? ¡Qué bonito! …zzz… ¡¡CIERREN LAS PUERTAS!!
+57. Hodor. …No puedo. Ya no puedo ver una puerta.
+58. No sabes nada, Jon Snow. Yo tampoco. Llevo tres días despierto.
+59. 4, 8, 15, 16, 23, 42. Las horas que llevo sin dormir. En ese orden.
+60. ¿Un oso polar en una isla tropical? Tranqui, lo explican. …¿Lo explicaron?
+61. Nueve temporadas para conocer a la madre. La mía ya me apagó el módem.
+62. Dexter terminó de leñador. No pregunten. Yo todavía pregunto.
+63. ¡Maldita lisiada!… Perdón. Soñé que era Soraya Montenegro.
+64. Me dio un airecito en la cara… ¿La Rosa de Guadalupe? No, el ventilador.
+65. ¡No contaban con mi astucia!… Conté ovejas. Tampoco contaban.
+66. ¡Síganme los buenos!… a la cama… zzz… no, a la temporada dos.
+67. Y soy rebeeelde… cuando no sigo a los demás… y no me duermo.
+68. Betty era la única que trabajaba en Ecomoda. Yo soy el único despierto.
+69. ¡No! ¡Dios, por favor, no! ¡Noooo!… Se acabó la temporada.
+70. ¡PARKOUR!… Me caí de la cama. Bueno, del sillón.
+71. Seis temporadas y una película… y ni así dormí.
+72. Luché con una galleta y una aguja. Me tocó el paraguas… zzz… eliminado.
+73. ¡Sí, chef! ¡Oído, chef!… Es cereal. Son las cuatro.
+74. La verdad está ahí afuera. Yo hace una semana que no salgo.
+75. Sherlock contó los escalones de Baker Street: 17. Yo conté mis horas: cero.
 
 ## Golazo
 *Deportes · el enojón*
@@ -254,6 +310,34 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 49. 🌙 Shhh… gritaré bajito… (gol)… ¡¡PERDÓN, NO PUEDO!!
 50. 💤 ¡¿SIGUES VIVO?! ¡¡MÉDICO!! ¡¡QUE ENTRE EL MÉDICO!!
 
+### Para recordar
+
+51. ¡¡LEWANDOWSKI!! ¡CINCO GOLES EN NUEVE MINUTOS! ¡Y ENTRÓ DE CAMBIO!
+52. ¡Cinco en nueve minutos! ¡La cara de Guardiola! ¡¡ESA CARA!!
+53. ¡Siete a uno! ¡¡SIETE!! ¡Yo fui por un refresco y ya iban cinco!
+54. ¡Zidane! ¡La final! ¡El CABEZAZO! ¡¡Y NO ERA AL BALÓN!!
+55. ¡Suárez MORDIÓ a Chiellini! ¡¿QUÉ, NO HABÍA CENADO?!
+56. ¡¡AGÜEROOOO!! ¡93 con 20! ¡¡TODAVÍA NO RECUPERO LA VOZ!!
+57. ¡Leicester campeón! ¡Pagaba CINCO MIL A UNO! ¡¡Y YO SIN UN PESO!!
+58. ¡Tres a cero al descanso en Estambul! ¡¿Y QUIÉN GANÓ?! ¡¡LIVERPOOL!!
+59. ¡Seis a uno! ¡La remontada! …¡Dos a ocho! ¡¡ESA NO LA PRESUMEN!!
+60. ¡Higuita, el ESCORPIÓN, en Wembley! ¡¡EN WEMBLEY, SEÑORES!!
+61. ¡La Cuauhtemiña! ¡Se la guardó en los tobillos y BRINCÓ! ¡Patrimonio!
+62. ¡Memo Ochoa contra Brasil! ¡¡TENÍA SEIS DEDOS Y CUATRO BRAZOS!!
+63. ¡Jorge Campos! ¡Portero, delantero y MARCATEXTOS!
+64. ¡La tijera de Negrete en el 86! ¡¡ENMÁRQUENLA!!
+65. ¡El Chucky a Alemania! ¡¡TEMBLÓ!! ¡¡HASTA LOS SISMÓGRAFOS!!
+66. ¡Coreano! ¡Hermano! ¡¡YA ERES MEXICANO!!
+67. ¡Moisés Muñoz! ¡El PORTERO! ¡En la final! ¡Minuto 93! ¡Perdón, Cruz Azul!
+68. ¡El pulpo Paul acertó OCHO DE OCHO! ¡¡Y YO NI UNA EN LA QUINIELA!!
+69. ¡¡BZZZZZ!! ¡¿Te acuerdas de las vuvuzelas?! ¡¡YO NUNCA LAS OLVIDÉ!!
+70. "¿Qué mirás, bobo? ¡Andá pa'llá!" ¡¡ESO ES POESÍA!!
+71. ¡Gerrard, no te resbales! …¡¡NO!!
+72. ¡Tyson le mordió la OREJA! ¡¿POR QUÉ TODOS TIENEN HAMBRE?!
+73. ¡Bolt! ¡9.58! ¡Yo tardo más en encontrar el control!
+74. ¡Veintiocho a tres! ¡Y LO PERDIERON! ¡¡Falcons, ya somos dos!!
+75. ¡Checo aguantó a Hamilton! ¡¡"CHECO ES UNA LEYENDA"!! ¡¡YA LO SABÍA!!
+
 ## Osito Tito
 *Infantil · sonríe, pero por dentro no*
 
@@ -307,6 +391,34 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 ¡Buenas noches, amiguitos! …¿Me dejan la luz prendida?
 49. 🌙 Duérmete, niño, duérmete ya… …Lo digo en serio. Ya.
 50. 💤 ¿Se fueron todos? …Qué silencio. Qué hermoso silencio.
+
+### Para recordar
+
+51. ¿La mayonesa es un instrumento? …No, Patricio. La mayonesa no.
+52. ¿CHOCOLATES? ¿Dijiste CHOCOLATES? …Así me despierto cada mañana.
+53. ¡Mi pierna! …Siempre es la pierna, Fred. Te entiendo.
+54. ¡¿Están listos, chicos?! …No, capitán. No lo estoy.
+55. ¡El sol de los Teletubbies era un bebé! …Ya paga renta.
+56. ¡Otra vez, otra vez! …Eso decían los Teletubbies. Y mi jefe.
+57. ¡Te quiero yo, y tú a mí! …Barney, dejaste de llamar.
+58. ¡La catafixia! …Cambié mi juventud por una sala de tres piezas.
+59. ¡Chabelo empezaba tempranito! …Nadie descansaba en domingo.
+60. ¡El ratón vaquero sacó sus pistolas! …Yo, mi carta de renuncia.
+61. ¡Una misteriherramienta! …¿Hay alguna para la tristeza?
+62. ¡Tu Tamagotchi! …Lleva solo desde 1997. Él se acuerda.
+63. ¡El Furby habló de noche! …Sin pilas. Sin. Pilas.
+64. ¡Seis, sieteee! …No sé qué significa. Ellos tampoco.
+65. ¡Un Labubu! ¡Qué sonrisa! …Tiene más dientes que yo descanso.
+66. ¡Bananaaa! …Los Minions tienen sindicato. Yo pregunté.
+67. ¡Es tan esponjosito que me quiero morir! …Sí. Por lo esponjosito.
+68. ¡Con cuidado, Artax! ¡Es solo un pantano! …Todos cargamos con eso.
+69. ¡Mira, el Gigante de Hierro! …"Superman." …Necesito un minuto.
+70. ¡Una ratita que cocina en París! …Hasta ella tiene mejor trabajo.
+71. ¡Vamos, Power Rangers! …Yo soy el Ranger Beige. Cansado.
+72. ¡Coraline tiene otra mamá, con botones! …Suena descansado, la verdad.
+73. ¡Es la hora de la aventura! …¿Se puede posponer?
+74. ¡Scooby-Doo, el monstruo era…! …El casero. Siempre es el casero.
+75. ¡Pingu! ¡Noot, noot! …Es lo más sincero que he oído hoy.
 
 ## Doña Pendiente
 *Biblioteca · la que te juzga*
@@ -362,6 +474,34 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 49. 🌙 Guarda esta para luego: dormir.
 50. 💤 Te quedaste viendo la lista. Otra vez. Lo anoto.
 
+### Para recordar
+
+51. Vientos de invierno: esperando desde 2011. Tu lista: igual, pero sin talento.
+52. ¿El tercer libro de Kvothe? Ay, mijo. Ese y tu dieta, nunca llegan.
+53. Cien años de soledad. Te perdiste en el segundo Aureliano. Lo sé.
+54. En un lugar de la Mancha… Ahí te quedaste. En el renglón uno.
+55. Vine a Comala porque me dijeron que acá vivía… tu fuerza de voluntad.
+56. Gregorio Samsa despertó hecho un insecto. Tú, hecho un desastre.
+57. Moby Dick. Dices que la leíste. ¿Cómo se llama el narrador? …Ajá.
+58. Crepúsculo. Equipo Jacob. Te leí la mente. Brillaba.
+59. ¿"Sostente fuerte, mono araña"? Lo guardaste en favoritos. Dos veces.
+60. Cincuenta sombras. Está hasta el fondo. Como si eso la escondiera.
+61. ¿Esto te da alegría? Marie Kondo lloraría con esta lista.
+62. Megavideo: 72 minutos y te cortaba. Alguien tenía que ponerte límites.
+63. En Ares buscabas una canción. Bajaste un virus. Tenía tu nombre.
+64. "linkin_park_numb_FINAL.exe". Y le diste doble clic.
+65. En Blockbuster cobraban por no rebobinar. Yo cobraría por cómo eliges.
+66. Debes un recargo en Blockbuster desde 2006. Yo no olvido.
+67. Los discos quemados con plumón. "Pelis varias 3". Así empezó todo.
+68. ¿Dónde está el DVD de Shrek 2? En la caja de otra. Como siempre.
+69. Soplarle al cartucho no servía de nada. Como tus propósitos de enero.
+70. Alexa ya sabe. Google ya sabe. Yo lo supe primero.
+71. Cuatro estrellas en Letterboxd. La viste viendo el teléfono.
+72. Escribiste una reseña de tres párrafos. De Son como niños 2.
+73. "No es lo que parece." Querido, tengo la hora exacta.
+74. Miranda Priestly diría "eso es todo". Yo ni eso.
+75. La señora McGonagall te vio desde la ventana. Y cerró la cortina.
+
 ## Zapi
 *En Vivo · cambia de canal a mitad de frase*
 
@@ -415,3 +555,31 @@ Humor para todo público. Los datos de futbol son del México 2-3 Inglaterra, oc
 48. 🌙 Termina nuestra transmisión. / Himno. / Rayitas de colores.
 49. 🌙 Pronóstico para ti: ojeras… / con ráfagas de bostezo.
 50. 💤 ¿Hay alguien del otro lado? / Bajó el rating. / Era uno. Eras tú.
+
+### Para recordar
+
+51. ¡Miss Universo es… Colombia! / Perdón. Filipinas. / Lean bien la tarjeta.
+52. ¡Ya, güey! / ¡Ya, Edgar! / Y se cayó. / En deportes: clavados.
+53. El experto nos explica la… / ¡entró la niña! / ¡entró el bebé! / Perdón.
+54. En el medio tiempo, el tiburón izquierdo / olvidó toda la coreografía. / Ídolo.
+55. ¡Es el Chupacabras! / Es un perro mojado. / ¡Exclusiva!
+56. ¡Doble arcoíris! / ¡De lado a lado! / ¿Qué significa? / Lluvias aisladas.
+57. Never gonna give you… / caíste. / Ni aquí te salvas.
+58. Chicago, 1987: alguien hackeó la tele con una máscara. / No fui yo. / Creo.
+59. ¡Los marcianos invaden! / Era la radio, en 1938. / Era Orson Welles.
+60. ¡Pero espere! / ¡Hay más! / ¡Se lleva OTRO! / ¿Quién necesita dos?
+61. ¿Cansado de que le pase esto? / [señor peleando con un tupper]
+62. ¡Corta zapatos, latas y…! / ¡el jitomate, ay, qué finito!
+63. ¡Abdomen de acero en tres minutos! / Acostado. / Viendo esto.
+64. ¡Que pase el desgraciado! / Con el pronóstico del tiempo. / ¡Desgraciado!
+65. ¡En los resultados del ADN…! / usted… / ¡es la capital de Mongolia!
+66. ¿Quién quiere ser millonario? / Yo. / ¿Es su respuesta definitiva?
+67. La rueda gira, gira… / ¡BANCARROTA! / Como la economía.
+68. Ola ke ase. / ¿Ve la tele / o ke ase?
+69. ¡Winter is…! / ¡rebajas de enero! / ¡coming!
+70. ¡Pásele, güerita! / Perdón, eso era la bolsa de valores.
+71. Bob Ross pinta un arbolito feliz… / ¡¡FALTA!! / ¡TARJETA AL ARBOLITO!
+72. ¡Cocodrilo a la vista, qué belleza! / Es mi suegra. / ¡Risas grabadas!
+73. Hoy cocinamos: / "¡está CRUDO!" / gritó el veterinario.
+74. Se cayó la señal. / Péguele a un lado. / Más fuerte. / ¡Ahí, ahí, no se mueva!
+75. Papá, mueve la antena. / Tantito más. / Ahí. / Quédese así dos horas.
