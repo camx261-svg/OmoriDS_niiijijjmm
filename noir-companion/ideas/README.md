@@ -37,3 +37,5 @@ Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del 
 
 Animaciones especiales: un tercio de los diálogos (177) lleva la suya, marcada con 🎬 en `dialogos.md`. Quince de
 muestra en `especiales.js`.
+
+Decidido: van las 177, pero poco frecuentes (propuesta: 1 de cada 8 frases, sin repetir hasta que salgan todas).
