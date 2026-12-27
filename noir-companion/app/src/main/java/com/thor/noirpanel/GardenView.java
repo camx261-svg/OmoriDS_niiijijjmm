@@ -17,14 +17,20 @@ import android.view.View;
 
 import java.util.Random;
 
-/** The sections as a garden: home in the middle and the rest around it. The one chosen takes over the screen. */
+/**
+ * The sections as a garden, which stands for NoirTV's home. The one chosen takes over the screen, and
+ * touching its icon leads back home.
+ */
 @SuppressLint("ViewConstructor")
 final class GardenView extends View {
-    interface Listener { void chosen(Section section); }
+    interface Listener {
+        /** {@link Section#HOME} when the user leaves the chosen one. */
+        void chosen(Section section);
+    }
 
     private static final Section[] ALL = Section.values();
     private static final long IDLE_FRAME_MS = 33, NOTICE_MS = 3500;
-    private static final float PETAL = 43, HOME = 60, TRICK_S = 0.9f;
+    private static final float PETAL = 43, HOME = 60, BIG = 300, TRICK_S = 0.9f;
 
     private final Listener listener;
     private final Icons icons = new Icons();
@@ -138,6 +144,11 @@ final class GardenView extends View {
         return i == 0 ? cy() : cy() - (float) Math.cos((i - 1) * Math.PI / 4) * (getHeight() / 2f - 61 * u) * spread;
     }
 
+    /** The middle of the chosen section's icon. */
+    private float bigX() { return getWidth() - 0.40f * BIG * u; }
+
+    private float bigY() { return getHeight() - 0.36f * BIG * u; }
+
     private float radius(int i) { return (i == 0 ? HOME : PETAL) * u; }
 
     @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
@@ -228,17 +239,24 @@ final class GardenView extends View {
         c.save();
         c.translate(x, y);
         fill.setColor(0xFFFFFFFF); // its alpha counts for the shaders too
-        fill.setShader(glow[i]);
-        c.drawCircle(0, 0, radius(i) * 1.75f, fill);
+        // Home is where the user already is: part of the background, not one more button.
+        boolean home = i == 0;
+        if (!home) {
+            fill.setShader(glow[i]);
+            c.drawCircle(0, 0, radius(i) * 1.75f, fill);
+        }
         StageView.flower(path, 0, 0, r, ALL[i].petals, ALL[i].depth * (1 + 0.8f * press[i].value), turn(i));
-        fill.setShader(skin[i]);
-        c.drawPath(path, fill);
-        fill.setShader(null);
+        if (!home) {
+            fill.setShader(skin[i]);
+            c.drawPath(path, fill);
+            fill.setShader(null);
+        }
         line.setStrokeWidth(1.7f * u);
-        line.setColor(0xCCFFFFFF);
+        line.setColor(home ? 0x40FFFFFF : 0xCCFFFFFF);
         c.drawPath(path, line);
-        icons.draw(c, ALL[i], 0, i == 0 ? -r * 0.15f : 0, r * (i == 0 ? 0.95f : 1.02f), 0xFFFFFFFF, ALL[i].main, trick[i]);
-        text.setAlpha((int) (255 * Math.min(1, in) * Math.max(0, 1 - 2 * t)));
+        icons.draw(c, ALL[i], 0, home ? -r * 0.15f : 0, r * (home ? 0.95f : 1.02f),
+                home ? 0xFF8A8A94 : 0xFFFFFFFF, home ? 0xFF000000 : ALL[i].main, trick[i]);
+        text.setAlpha((int) ((home ? 150 : 255) * Math.min(1, in) * Math.max(0, 1 - 2 * t)));
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(14 * u);
         text.setShadowLayer(4 * u, 0, 0, 0xFF000000);
@@ -273,7 +291,7 @@ final class GardenView extends View {
         line.setColor(0xCCFFFFFF);
         c.drawPath(path, line);
 
-        float big = 300 * u, ix = x + (w - 0.40f * big - x) * t, iy = y + (h - 0.36f * big - y) * t;
+        float big = BIG * u, ix = x + (bigX() - x) * t, iy = y + (bigY() - y) * t;
         iy += 4 * u * k * (float) Math.sin(seconds * 1.4);
         // A flower of light turns behind the icon.
         StageView.flower(path, ix, iy, 190 * u * t, s.petals, s.depth, seconds * 0.12f);
@@ -295,7 +313,7 @@ final class GardenView extends View {
         c.drawText(state, 29 * u, 150 * u, text);
         text.setTextSize(13 * u);
         text.setAlpha(alpha * 4 / 5);
-        c.drawText("Toca para ver el jardín", 26 * u, h - 20 * u, text);
+        c.drawText("Toca el icono para volver a Inicio", 26 * u, h - 20 * u, text);
         text.setAlpha(255);
     }
 
@@ -334,9 +352,14 @@ final class GardenView extends View {
             touched = -1;
             if (was >= 0) press[was].target = 0;
             if (action == MotionEvent.ACTION_UP) {
-                if (open) release();
-                else if (was >= 0 && was == find(e.getX(), e.getY())) choose(was);
-                if (was >= 0 || !open) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (open) {
+                    trick[taken.ordinal()] = 0;
+                    if (Math.hypot(e.getX() - bigX(), e.getY() - bigY()) < BIG * 0.55f * u) {
+                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                        release();
+                        listener.chosen(Section.HOME);
+                    }
+                } else if (was >= 0 && was == find(e.getX(), e.getY())) choose(was);
             }
         }
         wake();
@@ -344,6 +367,12 @@ final class GardenView extends View {
     }
 
     private void choose(int i) {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        trick[i] = 0;
+        if (i == 0) { // for when NoirTV has wandered off by itself
+            listener.chosen(Section.HOME);
+            return;
+        }
         taken = ALL[i];
         open = true;
         state = "";
@@ -351,7 +380,6 @@ final class GardenView extends View {
         take.target = 0;
         take.settle();
         take.target = 1;
-        trick[i] = 0;
         nextTrick = seconds + 4;
         if (moves()) sparks.burst(x(i, 1), y(i, 1), radius(i));
         listener.chosen(taken);

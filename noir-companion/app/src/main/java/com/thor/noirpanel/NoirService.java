@@ -223,13 +223,17 @@ public final class NoirService extends AccessibilityService {
 
     // ---- Requests from the panel (main thread). The result is a line of text for the user.
 
-    void section(String label, Consumer<String> done) { run(() -> openSection(label), done); }
-
-    void library(Consumer<String> done) { run(() -> openHeader(Finder.LIBRARY, "Biblioteca"), done); }
-
-    void search(Consumer<String> done) { run(() -> openHeader("Buscar", "Buscar"), done); }
-
-    void sheetSection(String label, Consumer<String> done) { run(() -> openSheetSection(label), done); }
+    /** @return false when another request is still being carried out */
+    boolean open(Section section, Consumer<String> done) {
+        return run(() -> {
+            switch (section) {
+                case LIBRARY: return openHeader(Finder.LIBRARY, section.label);
+                case SEARCH: return openHeader(section.label, section.label);
+                case SPORTS: case ANIME: case KIDS: return openSheetSection(section.label);
+                default: return openSection(section.label);
+            }
+        }, done);
+    }
 
     void playPause(Consumer<String> done) {
         run(() -> {

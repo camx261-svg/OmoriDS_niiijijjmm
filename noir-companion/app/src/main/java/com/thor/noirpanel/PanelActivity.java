@@ -104,6 +104,11 @@ public final class PanelActivity extends Activity {
         ticker.removeCallbacksAndMessages(null);
         skips = 0;
         seeking = false;
+        if (wanted != null) { // a retry may have been waiting
+            wanted = null;
+            going = false;
+            garden.reset();
+        }
         if (NoirService.instance != null) NoirService.instance.watch(false);
         super.onStop();
     }
@@ -209,22 +214,42 @@ public final class PanelActivity extends Activity {
         return page;
     }
 
-    /** Asks NoirTV for the section the user chose in the garden. */
+    private Section wanted; // the last section asked for; null once NoirTV has it
+    private boolean going; // NoirTV is on its way to one
+
+    /** The user chose a section in the garden, or went back home. */
     private void go(Section section) {
+        wanted = section;
         garden.setState("Abriendo…");
-        ask((s, done) -> {
-            switch (section) {
-                case LIBRARY: s.library(done); break;
-                case SEARCH: s.search(done); break;
-                case SPORTS: case ANIME: case KIDS: s.sheetSection(section.label, done); break;
-                default: s.section(section.label, done); break;
+        if (!going) goOn();
+    }
+
+    /** Takes NoirTV to the section wanted last, one request at a time: the user may be quicker than it. */
+    private void goOn() {
+        NoirService s = NoirService.instance;
+        Section to = wanted;
+        going = false;
+        if (to == null) return;
+        if (s == null) {
+            wanted = null;
+            show();
+            return;
+        }
+        going = true;
+        boolean accepted = s.open(to, text -> {
+            going = false;
+            if (current != this) return;
+            if (wanted != to) {
+                goOn();
+                return;
             }
-        }, text -> {
+            wanted = null;
             say(text);
-            if (garden.taken() != section) return;
+            if (garden.taken() != to) return;
             if (text.startsWith("✓")) garden.setState("Listo, mira arriba");
             else garden.release();
-        }).onClick(garden);
+        });
+        if (!accepted) ticker.postDelayed(this::goOn, 200); // something else is being carried out
     }
 
     /** What NoirTV has open: audio, subtitles, episodes… */

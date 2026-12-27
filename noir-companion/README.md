@@ -8,8 +8,8 @@ Proyecto independiente de OmoriDS: no comparte código ni se incluye en su APK.
 - Solo lee ventanas de `com.noir.tv` y no tiene permiso de Internet.
 - La barra de progreso usa la de NoirTV. NoirTV solo la muestra junto a sus controles; mientras
   están ocultos, el panel calcula el minuto por el tiempo transcurrido.
-- El menú (`GardenView`) son las secciones de NoirTV; la elegida ocupa la pantalla hasta que se toca
-  otra vez. Los iconos están dibujados en `Icons`.
+- El menú (`GardenView`) es el Inicio de NoirTV con sus secciones alrededor; la elegida ocupa la
+  pantalla, y al tocar su icono se vuelve a Inicio. Los iconos están dibujados en `Icons`.
 - Si NoirTV abre una lista (episodios, audio, subtítulos, calidad o «¿Continuar viendo?»), el panel la
   muestra (`Menu`, `ListPage`). Solo se puede leer lo que está a la vista, así que el panel desplaza la
   lista de NoirTV y junta los trozos (`Roll`).
