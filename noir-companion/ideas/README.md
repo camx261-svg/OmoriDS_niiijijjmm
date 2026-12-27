@@ -34,3 +34,6 @@ animado en `personajes.js` (Node con Playwright). Elegidos, todavía sin pasar a
 
 Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del personaje abajo. Boceto en
 `fondos.js`; con el personaje encima, en `junto.js` (Node con Playwright).
+
+Animaciones especiales: un tercio de los diálogos (177) lleva la suya, marcada con 🎬 en `dialogos.md`. Quince de
+muestra en `especiales.js`.
