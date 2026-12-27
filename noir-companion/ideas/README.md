@@ -33,4 +33,4 @@ Los iconos gigantes como personajes que hablan con la cabeza partida. Diálogos 
 animado en `personajes.js` (Node con Playwright). Elegidos, todavía sin pasar a la app.
 
 Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del personaje abajo. Boceto en
-`fondos.js` (Node con Playwright). Pendiente de que se elijan tamaño e intensidad.
+`fondos.js`; con el personaje encima, en `junto.js` (Node con Playwright).
