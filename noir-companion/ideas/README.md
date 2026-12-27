@@ -31,3 +31,6 @@ Descartado por ahora. Boceto: `minijardin.js`.
 
 Los iconos gigantes como personajes que hablan con la cabeza partida. Diálogos en `dialogos.md`; boceto
 animado en `personajes.js` (Node con Playwright). Elegidos, todavía sin pasar a la app.
+
+Fondos: dibujitos con referencias que se mueven como lunares, sin el nombre del personaje abajo. Boceto en
+`fondos.js` (Node con Playwright). Pendiente de que se elijan tamaño e intensidad.
